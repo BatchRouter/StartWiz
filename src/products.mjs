@@ -107,6 +107,43 @@ export const products = [
       },
     },
   },
+  {
+    id: 'zip',
+    name: 'ZipWiz',
+    version: 'v0.1.0',
+    summary: 'Create, inspect, verify, and extract lossless archives on your desktop or in your terminal.',
+    checksums: 'SHA256SUMS',
+    downloads: {
+      windows: {
+        primary: ['Setup for x64', 'zipwiz-windows-x64-setup.exe'],
+        portable: [
+          ['ZIP for x64', 'zipwiz-windows-x64-portable.zip'],
+          ['CLI ZIP for x64', 'zipwiz-windows-x64-cli.zip'],
+        ],
+      },
+      macos: {
+        primary: ['Universal DMG', 'zipwiz-macos-universal.dmg'],
+        installers: [
+          ['DMG for Apple silicon', 'zipwiz-macos-apple-silicon.dmg'],
+          ['DMG for Intel', 'zipwiz-macos-intel.dmg'],
+        ],
+        portable: [
+          ['Tar archive for Apple silicon', 'zipwiz-macos-apple-silicon.tar.gz'],
+          ['Tar archive for Intel', 'zipwiz-macos-intel.tar.gz'],
+          ['CLI tar archive for Apple silicon', 'zipwiz-macos-apple-silicon-cli.tar.gz'],
+          ['CLI tar archive for Intel', 'zipwiz-macos-intel-cli.tar.gz'],
+        ],
+      },
+      linux: {
+        primary: ['DEB for x64', 'zipwiz-linux-x64.deb'],
+        installers: [['RPM for x64', 'zipwiz-linux-x64.rpm']],
+        portable: [
+          ['Tar archive for x64', 'zipwiz-linux-x64.tar.gz'],
+          ['CLI tar archive for x64', 'zipwiz-linux-x64-cli.tar.gz'],
+        ],
+      },
+    },
+  },
 ];
 
 export function scriptFor(platform, version) {

@@ -1,6 +1,6 @@
 # StartWiz
 
-StartWiz is the download portal for [SpaceWiz](https://batchrouter.github.io/SpaceWiz/), [SearchWiz](https://batchrouter.github.io/SearchWiz/), and [CopyWiz](https://batchrouter.github.io/CopyWiz/). Choose an operating system to see installers, portable archives, and scripts. Each product links to the SHA-256 manifest for the displayed release.
+StartWiz is the download portal for [SpaceWiz](https://batchrouter.github.io/SpaceWiz/), [SearchWiz](https://batchrouter.github.io/SearchWiz/), [CopyWiz](https://batchrouter.github.io/CopyWiz/), and [ZipWiz](https://batchrouter.github.io/ZipWiz/). Choose an operating system to see installers, portable archives, and scripts. Each product links to the SHA-256 manifest for the displayed release.
 
 [Open StartWiz](https://batchrouter.github.io/StartWiz/) · [CoreWiz workspace](https://github.com/BatchRouter/CoreWiz) · [BatchRouter](https://batchrouter.com)
 
@@ -15,7 +15,7 @@ npm run build
 
 Open `dist/index.html` in a browser. The generated site also works under a GitHub Pages project path such as `/StartWiz/`.
 
-The product catalog in `src/products.mjs` defines the versions and filenames. Update it when adopting new product releases. Once those releases are public, run `npm run verify:downloads` to confirm that GitHub lists every linked asset and each SHA-256 manifest covers the linked downloads.
+The product catalog in `src/products.mjs` pins the version and published filenames for each product. Add a release after its product site and assets are publicly reachable. Choose the supported native installer as the primary link for each operating system. List other installers and portable archives under their platform and architecture, and use the exact tag in script commands. Run `npm run verify:downloads` to confirm that GitHub lists every linked asset and that its SHA-256 manifest covers the downloads.
 
 ## Deploy and release
 
