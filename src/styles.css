@@ -219,7 +219,7 @@ h2[id] { scroll-margin-top: .75rem; }
 
 .search { --accent: #c1d5ff; --accent-bg: #2a3950; }
 .copy { --accent: #ffda98; --accent-bg: #493b26; }
-.zip { --accent: #ddcaff; --accent-bg: #402f52; }
+.zip { --accent: #57dcca; --accent-bg: #21413c; }
 
 .product-top {
   display: flex;
