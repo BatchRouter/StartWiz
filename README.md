@@ -22,7 +22,7 @@ On Windows, the catalog lists Scoop commands for supported products. Those comma
 
 ## Research and benchmarks
 
-See the [SearchWiz performance methodology](https://github.com/BatchRouter/SearchWiz/blob/main/docs/performance.md), the [CopyWiz benchmark reports](https://github.com/BatchRouter/CopyWiz/tree/main/research) and [benchmark harness](https://github.com/BatchRouter/CopyWiz/tree/main/bench), and the [SpaceWiz scanning and cleanup sources](https://github.com/BatchRouter/SpaceWiz/tree/main/docs).
+See the [SearchWiz performance methodology](https://github.com/BatchRouter/SearchWiz/blob/main/docs/performance.md), the [CopyWiz benchmark reports](https://github.com/BatchRouter/CopyWiz/tree/main/research) and [benchmark harness](https://github.com/BatchRouter/CopyWiz/tree/main/bench), the [SpaceWiz scanning and cleanup sources](https://github.com/BatchRouter/SpaceWiz/tree/main/docs), and the [ZipWiz compression methods and benchmark data](https://batchrouter.github.io/ZipWiz/research/).
 
 ## Build from source
 
@@ -48,6 +48,7 @@ Tag a commit on `main` with the version in `package.json` to build the site and 
 - [SpaceWiz](https://batchrouter.github.io/SpaceWiz/) explores disk usage and helps review cleanup.
 - [SearchWiz](https://batchrouter.github.io/SearchWiz/) finds files and folders by name.
 - [CopyWiz](https://batchrouter.github.io/CopyWiz/) copies files with optional verification.
+- [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
 - [CoreWiz](https://github.com/BatchRouter/CoreWiz) provides shared libraries and the development workspace.
 
 ## License

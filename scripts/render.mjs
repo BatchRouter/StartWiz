@@ -15,8 +15,8 @@ export function productUrls({ name, version }) {
 }
 
 function renderPlatform(product, platform, asset) {
-  const { primary, installers, portable } = product.downloads[platform.id];
-  const script = scriptFor(platform.id, product.version);
+  const { primary, installers, portable, requirements } = product.downloads[platform.id];
+  const script = scriptFor(product, platform.id);
 
   const link = ([label, filename], primary = false) => {
     const accessibleName = `${label} – ${product.name} on ${platform.name}`;
@@ -33,21 +33,26 @@ function renderPlatform(product, platform, asset) {
                     <p>Requires ${escape(scoop.architecture)} and <a href="https://scoop.sh/">Scoop</a>.</p>
                     <code>scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/${escape(scoop.package)}.json</code>
                   </dd>` : '';
-
-  return `            <div class="platform-download ${platform.id}">
-              <h4>${platform.name}</h4>
-              ${link(primary, true)}
-              <details class="options">
-                <summary>Other downloads and install commands<span class="visually-hidden"> for ${product.name} on ${platform.name}</span></summary>
-                <dl class="alt-downloads">
-                  ${group('Other installers', installers)}
-                  ${group('Portable', portable)}${scoopOption}
+  const scriptOption = script ? `
                   <dt>Install script</dt>
                   <dd>
                     <p>${link([`Download ${script.file}`, script.file])} and <a href="#verify">verify its hash</a>. Then run it from your downloads folder.</p>
                     <p class="requirements">${escape(script.requirements)}</p>
                     <code>${escape(script.command)}</code>
-                  </dd>
+                  </dd>` : '';
+  const platformRequirements = requirements
+    ? `\n              <p class="requirements">${escape(requirements)}</p>`
+    : '';
+  const optionsLabel = script || scoop ? 'Other downloads and install commands' : 'Other downloads';
+
+  return `            <div class="platform-download ${platform.id}">
+              <h4>${platform.name}</h4>
+              ${link(primary, true)}${platformRequirements}
+              <details class="options">
+                <summary>${optionsLabel}<span class="visually-hidden"> for ${product.name} on ${platform.name}</span></summary>
+                <dl class="alt-downloads">
+                  ${group('Other installers', installers)}
+                  ${group('Portable', portable)}${scoopOption}${scriptOption}
                 </dl>
               </details>
             </div>`;
@@ -56,7 +61,7 @@ function renderPlatform(product, platform, asset) {
 function renderProduct(product) {
   const { id, name, version, summary, checksums, research = [] } = product;
   const { source, site, release, asset } = productUrls(product);
-  const evidence = research.map(([label, path]) => `\n              <a href="${source}/${escape(path)}">${escape(label)}</a>`).join('');
+  const evidence = research.map(([label, url]) => `\n              <a href="${escape(url)}">${escape(label)}</a>`).join('');
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}">
             <div class="product-top">
