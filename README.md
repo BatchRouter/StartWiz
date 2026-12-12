@@ -6,6 +6,8 @@ StartWiz is the web download portal for the Wiz file tools from [BatchRouter](ht
 
 Open [StartWiz](https://batchrouter.github.io/StartWiz/) and select your operating system. Each product lists its native installer, portable archives, and any available terminal install commands. StartWiz runs in your browser.
 
+On Windows, the catalog lists Scoop commands for supported products. Those commands require [Scoop](https://scoop.sh/) and install the version pinned in the published manifest.
+
 ## Quick start
 
 1. Choose the installer or archive for your operating system and processor.
