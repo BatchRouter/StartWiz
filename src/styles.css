@@ -301,6 +301,7 @@ h2[id] { scroll-margin-top: .75rem; }
 
 .version { font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .product h3 { font-size: 1.56rem; line-height: 1.15; letter-spacing: -.035em; }
+.requirements { margin: .55rem 0 0; color: var(--muted); font-size: .88rem; }
 
 .summary {
   flex: 1;

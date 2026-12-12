@@ -116,9 +116,12 @@ export const products = [
     downloads: {
       windows: {
         primary: ['Setup for x64', 'zipwiz-windows-x64-setup.exe'],
+        installers: [['Setup for ARM64', 'zipwiz-windows-arm64-setup.exe']],
         portable: [
           ['ZIP for x64', 'zipwiz-windows-x64-portable.zip'],
+          ['ZIP for ARM64', 'zipwiz-windows-arm64-portable.zip'],
           ['CLI ZIP for x64', 'zipwiz-windows-x64-cli.zip'],
+          ['CLI ZIP for ARM64', 'zipwiz-windows-arm64-cli.zip'],
         ],
       },
       macos: {
@@ -136,11 +139,18 @@ export const products = [
       },
       linux: {
         primary: ['DEB for x64', 'zipwiz-linux-x64.deb'],
-        installers: [['RPM for x64', 'zipwiz-linux-x64.rpm']],
+        installers: [
+          ['RPM for x64', 'zipwiz-linux-x64.rpm'],
+          ['DEB for ARM64', 'zipwiz-linux-arm64.deb'],
+          ['RPM for ARM64', 'zipwiz-linux-arm64.rpm'],
+        ],
         portable: [
           ['Tar archive for x64', 'zipwiz-linux-x64.tar.gz'],
+          ['Tar archive for ARM64', 'zipwiz-linux-arm64.tar.gz'],
           ['CLI tar archive for x64', 'zipwiz-linux-x64-cli.tar.gz'],
+          ['CLI tar archive for ARM64', 'zipwiz-linux-arm64-cli.tar.gz'],
         ],
+        requirements: 'Linux builds target Ubuntu 22.04 on x64 and Ubuntu 24.04 (glibc 2.39) on ARM64.',
       },
     },
   },

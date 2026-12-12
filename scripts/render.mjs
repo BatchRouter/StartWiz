@@ -15,7 +15,7 @@ export function productUrls({ name, version }) {
 }
 
 function renderPlatform(product, platform, asset) {
-  const { primary, installers, portable } = product.downloads[platform.id];
+  const { primary, installers, portable, requirements } = product.downloads[platform.id];
   const script = scriptFor(platform.id, product.version);
 
   const link = ([label, filename], primary = false) => {
@@ -26,10 +26,13 @@ function renderPlatform(product, platform, asset) {
   const group = (title, items) => items?.length
     ? `<dt>${title}</dt><dd><ul>${items.map((item) => `<li>${link(item)}</li>`).join('')}</ul></dd>`
     : '';
+  const platformRequirements = requirements
+    ? `\n              <p class="requirements">${escape(requirements)}</p>`
+    : '';
 
   return `            <div class="platform-download ${platform.id}">
               <h4>${platform.name}</h4>
-              ${link(primary, true)}
+              ${link(primary, true)}${platformRequirements}
               <details class="options">
                 <summary>More download options<span class="visually-hidden"> for ${product.name} on ${platform.name}</span></summary>
                 <dl class="alt-downloads">
