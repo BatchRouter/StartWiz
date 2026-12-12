@@ -1,12 +1,13 @@
 :root {
   color-scheme: dark;
-  font: 100%/1.55 ui-sans-serif, system-ui, sans-serif;
-  background: #101616;
-  color: #eff5f3;
-  --surface: #192121;
+  --font: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 100%/1.55 var(--font);
+  background: #101818;
+  color: #edf5f0;
+  --surface: #172121;
   --border: #354543;
   --muted: #b6c4c0;
-  --mint: #a7edd8;
+  --mint: #78e7bb;
 }
 
 * { box-sizing: border-box; }
@@ -17,7 +18,7 @@ h1, h2, h3, p { margin: 0; }
 h2[id] { scroll-margin-top: .75rem; }
 :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
-.shell { max-width: 77rem; margin-inline: auto; padding-inline: clamp(1.125rem, 3.8vw, 3.5rem); }
+.shell { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1.125rem, 3.8vw, 3.5rem); }
 
 .visually-hidden {
   position: absolute;
@@ -217,8 +218,8 @@ h2[id] { scroll-margin-top: .75rem; }
   background: var(--surface);
 }
 
-.search { --accent: #c1d5ff; --accent-bg: #2a3950; }
-.copy { --accent: #ffda98; --accent-bg: #493b26; }
+.search { --accent: #cdb5ff; --accent-bg: #33264a; }
+.copy { --accent: #ffc46b; --accent-bg: #493b26; }
 
 .product-top {
   display: flex;
@@ -285,6 +286,7 @@ h2[id] { scroll-margin-top: .75rem; }
 
 .version { font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .product h3 { font-size: 1.56rem; line-height: 1.15; letter-spacing: -.035em; }
+.requirements { margin-top: .55rem; color: var(--muted); font-size: .88rem; }
 
 .summary {
   flex: 1;

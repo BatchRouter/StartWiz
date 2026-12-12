@@ -31,10 +31,14 @@ for (const product of products) {
       }
       assert.ok(page.includes(`href="${asset(script.file)}"`));
       assert.ok(page.includes(`${id === 'windows' ? '-Version' : '--version'} ${product.version}</code>`));
+      assert.ok(page.includes(script.requirements));
     }
 
     for (const url of [source, release, site, asset(product.checksums)]) {
       assert.ok(page.includes(`href="${url}"`));
+    }
+    for (const [label, path] of product.research ?? []) {
+      assert.ok(page.includes(`href="${source}/${path}">${label}</a>`));
     }
     assert.doesNotMatch(page, /\/releases\/latest\/download/);
   });
