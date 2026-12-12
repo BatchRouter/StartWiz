@@ -1,0 +1,22 @@
+{
+    "version": "0.3.0",
+    "description": "Find files and folders by name from a local index.",
+    "homepage": "https://batchrouter.github.io/SearchWiz/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/BatchRouter/SearchWiz/releases/download/v0.3.0/searchwiz-windows-x64-portable.zip",
+            "hash": "1a391e642379061f0c94ad154bc7b4556d950eda8e4214f465567f7fa7103db2"
+        }
+    },
+    "bin": [
+        "searchwiz-cli.exe",
+        "srw.exe"
+    ],
+    "shortcuts": [
+        [
+            "searchwiz.exe",
+            "SearchWiz"
+        ]
+    ]
+}
