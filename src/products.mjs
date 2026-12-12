@@ -1,0 +1,124 @@
+export const platforms = [
+  { id: 'windows', name: 'Windows', hashCommand: "Get-FileHash -Algorithm SHA256 -LiteralPath 'filename'" },
+  { id: 'macos', name: 'macOS', hashCommand: "shasum -a 256 'filename'" },
+  { id: 'linux', name: 'Linux', hashCommand: "sha256sum 'filename'" },
+];
+
+export const products = [
+  {
+    id: 'space',
+    name: 'SpaceWiz',
+    version: 'v0.5.0',
+    summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
+    checksums: 'SHA256SUMS.txt',
+    downloads: {
+      windows: {
+        primary: ['Setup for x64', 'spacewiz-windows-x64-setup.exe'],
+        portable: [['ZIP for x64', 'spacewiz-x86_64-pc-windows-msvc.zip']],
+      },
+      macos: {
+        primary: ['Universal DMG', 'spacewiz-macos-universal.dmg'],
+        installers: [
+          ['DMG for Apple silicon', 'spacewiz-macos-apple-silicon.dmg'],
+          ['DMG for Intel', 'spacewiz-macos-intel.dmg'],
+        ],
+        portable: [
+          ['Tar archive for Apple silicon', 'spacewiz-aarch64-apple-darwin.tar.gz'],
+          ['Tar archive for Intel', 'spacewiz-x86_64-apple-darwin.tar.gz'],
+        ],
+      },
+      linux: {
+        primary: ['DEB for x64', 'spacewiz-linux-x64.deb'],
+        installers: [['RPM for x64', 'spacewiz-linux-x64.rpm']],
+        portable: [['Tar archive for x64', 'spacewiz-x86_64-unknown-linux-gnu.tar.gz']],
+      },
+    },
+  },
+  {
+    id: 'search',
+    name: 'SearchWiz',
+    version: 'v0.3.0',
+    summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
+    checksums: 'SHA256SUMS',
+    downloads: {
+      windows: {
+        primary: ['Setup for x64', 'searchwiz-windows-x64-setup.exe'],
+        portable: [['ZIP for x64', 'searchwiz-windows-x64-portable.zip']],
+      },
+      macos: {
+        primary: ['Universal DMG', 'searchwiz-macos-universal.dmg'],
+        installers: [
+          ['DMG for Apple silicon', 'searchwiz-macos-apple-silicon.dmg'],
+          ['DMG for Intel', 'searchwiz-macos-intel.dmg'],
+        ],
+        portable: [
+          ['Tar archive for Apple silicon', 'searchwiz-macos-apple-silicon.tar.gz'],
+          ['Tar archive for Intel', 'searchwiz-macos-intel.tar.gz'],
+        ],
+      },
+      linux: {
+        primary: ['DEB for x64', 'searchwiz-linux-x64.deb'],
+        installers: [['RPM for x64', 'searchwiz-linux-x64.rpm']],
+        portable: [['Tar archive for x64', 'searchwiz-linux-x64.tar.gz']],
+      },
+    },
+  },
+  {
+    id: 'copy',
+    name: 'CopyWiz',
+    version: 'v0.3.0',
+    summary: 'Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.',
+    checksums: 'SHA256SUMS',
+    downloads: {
+      windows: {
+        primary: ['Setup for x64', 'copywiz-windows-x64-setup.exe'],
+        installers: [['Setup for ARM64', 'copywiz-windows-arm64-setup.exe']],
+        portable: [
+          ['ZIP for x64', 'copywiz-windows-x64.zip'],
+          ['ZIP for ARM64', 'copywiz-windows-arm64.zip'],
+        ],
+      },
+      macos: {
+        primary: ['Universal DMG', 'copywiz-macos-universal.dmg'],
+        installers: [
+          ['DMG for Apple silicon', 'copywiz-macos-apple-silicon.dmg'],
+          ['DMG for Intel', 'copywiz-macos-intel.dmg'],
+          ['Universal PKG', 'copywiz-macos-universal.pkg'],
+          ['PKG for Apple silicon', 'copywiz-macos-apple-silicon.pkg'],
+          ['PKG for Intel', 'copywiz-macos-intel.pkg'],
+        ],
+        portable: [
+          ['Universal tar archive', 'copywiz-macos-universal.tar.gz'],
+          ['Tar archive for Apple silicon', 'copywiz-macos-apple-silicon.tar.gz'],
+          ['Tar archive for Intel', 'copywiz-macos-intel.tar.gz'],
+        ],
+      },
+      linux: {
+        primary: ['DEB for x64', 'copywiz-linux-x64.deb'],
+        installers: [
+          ['RPM for x64', 'copywiz-linux-x64.rpm'],
+          ['DEB for ARM64', 'copywiz-linux-arm64.deb'],
+          ['RPM for ARM64', 'copywiz-linux-arm64.rpm'],
+        ],
+        portable: [
+          ['Tar archive for x64', 'copywiz-linux-x64.tar.gz'],
+          ['Tar archive for ARM64', 'copywiz-linux-arm64.tar.gz'],
+        ],
+      },
+    },
+  },
+];
+
+export function scriptFor(platform, version) {
+  if (platform === 'windows') {
+    return {
+      file: 'install.ps1',
+      command: `powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 -Version ${version}`,
+    };
+  }
+
+  return {
+    file: 'install.sh',
+    command: `sh ./install.sh --version ${version}`,
+  };
+}
