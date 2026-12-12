@@ -11,6 +11,7 @@ export const products = [
     version: 'v0.5.0',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     checksums: 'SHA256SUMS.txt',
+    scoop: { package: 'spacewiz', architecture: 'Windows x64' },
     research: [
       ['Scan and cleanup sources', 'tree/main/docs'],
     ],
@@ -43,6 +44,7 @@ export const products = [
     version: 'v0.3.0',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     checksums: 'SHA256SUMS',
+    scoop: { package: 'searchwiz', architecture: 'Windows x64' },
     research: [
       ['Performance method', 'blob/main/docs/performance.md'],
     ],
@@ -75,6 +77,7 @@ export const products = [
     version: 'v0.3.0',
     summary: 'Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.',
     checksums: 'SHA256SUMS',
+    scoop: { package: 'copywiz', architecture: 'Windows x64 or ARM64' },
     research: [
       ['Benchmark reports', 'tree/main/research'],
       ['Benchmark source', 'tree/main/bench'],

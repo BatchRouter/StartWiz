@@ -32,6 +32,10 @@ for (const product of products) {
       assert.ok(page.includes(`href="${asset(script.file)}"`));
       assert.ok(page.includes(`${id === 'windows' ? '-Version' : '--version'} ${product.version}</code>`));
       assert.ok(page.includes(script.requirements));
+      if (id === 'windows' && product.scoop) {
+        assert.ok(page.includes(`scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/${product.scoop.package}.json</code>`));
+        assert.ok(page.includes(`Requires ${product.scoop.architecture} and <a href="https://scoop.sh/">Scoop</a>`));
+      }
     }
 
     for (const url of [source, release, site, asset(product.checksums)]) {
