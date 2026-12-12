@@ -31,13 +31,14 @@ function renderPlatform(product, platform, asset) {
               <h4>${platform.name}</h4>
               ${link(primary, true)}
               <details class="options">
-                <summary>More download options<span class="visually-hidden"> for ${product.name} on ${platform.name}</span></summary>
+                <summary>Other downloads and install commands<span class="visually-hidden"> for ${product.name} on ${platform.name}</span></summary>
                 <dl class="alt-downloads">
                   ${group('Other installers', installers)}
                   ${group('Portable', portable)}
                   <dt>Install script</dt>
                   <dd>
                     <p>${link([`Download ${script.file}`, script.file])} and <a href="#verify">verify its hash</a>. Then run it from your downloads folder.</p>
+                    <p class="requirements">${escape(script.requirements)}</p>
                     <code>${escape(script.command)}</code>
                   </dd>
                 </dl>
@@ -46,8 +47,9 @@ function renderPlatform(product, platform, asset) {
 }
 
 function renderProduct(product) {
-  const { id, name, version, summary, checksums } = product;
+  const { id, name, version, summary, checksums, research = [] } = product;
   const { source, site, release, asset } = productUrls(product);
+  const evidence = research.map(([label, path]) => `\n              <a href="${source}/${escape(path)}">${escape(label)}</a>`).join('');
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}">
             <div class="product-top">
@@ -61,7 +63,7 @@ ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n
               <a href="${site}" aria-label="${name} product site">Product site</a>
               <a href="${source}" aria-label="Source for ${name}">Source</a>
               <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
-              <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256</a>
+              <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256</a>${evidence}
             </div>
           </article>`;
 }

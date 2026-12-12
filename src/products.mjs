@@ -11,6 +11,9 @@ export const products = [
     version: 'v0.5.0',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     checksums: 'SHA256SUMS.txt',
+    research: [
+      ['Scan and cleanup sources', 'tree/main/docs'],
+    ],
     downloads: {
       windows: {
         primary: ['Setup for x64', 'spacewiz-windows-x64-setup.exe'],
@@ -40,6 +43,9 @@ export const products = [
     version: 'v0.3.0',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     checksums: 'SHA256SUMS',
+    research: [
+      ['Performance method', 'blob/main/docs/performance.md'],
+    ],
     downloads: {
       windows: {
         primary: ['Setup for x64', 'searchwiz-windows-x64-setup.exe'],
@@ -69,6 +75,10 @@ export const products = [
     version: 'v0.3.0',
     summary: 'Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.',
     checksums: 'SHA256SUMS',
+    research: [
+      ['Benchmark reports', 'tree/main/research'],
+      ['Benchmark source', 'tree/main/bench'],
+    ],
     downloads: {
       windows: {
         primary: ['Setup for x64', 'copywiz-windows-x64-setup.exe'],
@@ -114,11 +124,15 @@ export function scriptFor(platform, version) {
     return {
       file: 'install.ps1',
       command: `powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 -Version ${version}`,
+      requirements: 'Run in Windows PowerShell on a supported Windows system.',
     };
   }
 
   return {
     file: 'install.sh',
     command: `sh ./install.sh --version ${version}`,
+    requirements: platform === 'macos'
+      ? 'Requires a supported Mac, sh, curl, and shasum or sha256sum.'
+      : 'Requires a supported Linux system, sh, curl, tar, and sha256sum or shasum.',
   };
 }
