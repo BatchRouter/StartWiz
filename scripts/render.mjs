@@ -16,7 +16,7 @@ export function productUrls({ name, version }) {
 
 function renderPlatform(product, platform, asset) {
   const { primary, installers, portable, requirements } = product.downloads[platform.id];
-  const script = scriptFor(platform.id, product.version);
+  const script = scriptFor(product, platform.id);
 
   const link = ([label, filename], primary = false) => {
     const accessibleName = `${label} – ${product.name} on ${platform.name}`;
@@ -29,6 +29,12 @@ function renderPlatform(product, platform, asset) {
   const platformRequirements = requirements
     ? `\n              <p class="requirements">${escape(requirements)}</p>`
     : '';
+  const scriptOption = script ? `
+                  <dt>Install script</dt>
+                  <dd>
+                    <p>${link([`Download ${script.file}`, script.file])} and <a href="#verify">verify its hash</a>. Then run it from your downloads folder.</p>
+                    <code>${escape(script.command)}</code>
+                  </dd>` : '';
 
   return `            <div class="platform-download ${platform.id}">
               <h4>${platform.name}</h4>
@@ -37,12 +43,7 @@ function renderPlatform(product, platform, asset) {
                 <summary>More download options<span class="visually-hidden"> for ${product.name} on ${platform.name}</span></summary>
                 <dl class="alt-downloads">
                   ${group('Other installers', installers)}
-                  ${group('Portable', portable)}
-                  <dt>Install script</dt>
-                  <dd>
-                    <p>${link([`Download ${script.file}`, script.file])} and <a href="#verify">verify its hash</a>. Then run it from your downloads folder.</p>
-                    <code>${escape(script.command)}</code>
-                  </dd>
+                  ${group('Portable', portable)}${scriptOption}
                 </dl>
               </details>
             </div>`;

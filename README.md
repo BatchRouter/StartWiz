@@ -1,6 +1,6 @@
 # StartWiz
 
-StartWiz is the download portal for [SpaceWiz](https://batchrouter.github.io/SpaceWiz/), [SearchWiz](https://batchrouter.github.io/SearchWiz/), [CopyWiz](https://batchrouter.github.io/CopyWiz/), and [ZipWiz](https://batchrouter.github.io/ZipWiz/). Choose an operating system to see installers, portable archives, and scripts. Each product links to the SHA-256 manifest for the displayed release.
+StartWiz is the download portal for [SpaceWiz](https://batchrouter.github.io/SpaceWiz/), [SearchWiz](https://batchrouter.github.io/SearchWiz/), [CopyWiz](https://batchrouter.github.io/CopyWiz/), and [ZipWiz](https://batchrouter.github.io/ZipWiz/). Choose an operating system to see installers, portable archives, and any available scripts. Each product links to the SHA-256 manifest for the displayed release.
 
 [Open StartWiz](https://batchrouter.github.io/StartWiz/) · [CoreWiz workspace](https://github.com/BatchRouter/CoreWiz) · [BatchRouter](https://batchrouter.com)
 

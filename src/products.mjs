@@ -123,6 +123,7 @@ export const products = [
           ['CLI ZIP for x64', 'zipwiz-windows-x64-cli.zip'],
           ['CLI ZIP for ARM64', 'zipwiz-windows-arm64-cli.zip'],
         ],
+        installScript: false,
       },
       macos: {
         primary: ['Universal DMG', 'zipwiz-macos-universal.dmg'],
@@ -156,7 +157,10 @@ export const products = [
   },
 ];
 
-export function scriptFor(platform, version) {
+export function scriptFor(product, platform) {
+  const { version, downloads } = product;
+  if (downloads[platform].installScript === false) return null;
+
   if (platform === 'windows') {
     return {
       file: 'install.ps1',

@@ -24,13 +24,15 @@ for (const product of products) {
     const { asset, source, release, site } = productUrls(product);
     for (const { id } of platforms) {
       const { primary, installers = [], portable } = product.downloads[id];
-      const script = scriptFor(id, product.version);
+      const script = scriptFor(product, id);
       assert.ok(page.includes(`class="primary" href="${asset(primary[1])}"`));
       for (const [, file] of [...installers, ...portable]) {
         assert.ok(page.includes(`href="${asset(file)}"`));
       }
-      assert.ok(page.includes(`href="${asset(script.file)}"`));
-      assert.ok(page.includes(`${id === 'windows' ? '-Version' : '--version'} ${product.version}</code>`));
+      if (script) {
+        assert.ok(page.includes(`href="${asset(script.file)}"`));
+        assert.ok(page.includes(`${id === 'windows' ? '-Version' : '--version'} ${product.version}</code>`));
+      }
     }
 
     for (const url of [source, release, site, asset(product.checksums)]) {
@@ -39,3 +41,12 @@ for (const product of products) {
     assert.doesNotMatch(page, /\/releases\/latest\/download/);
   });
 }
+
+test('links the native Windows ZipWiz setup and CLI ZIP without a PowerShell bootstrap', () => {
+  const product = products.find(({ name }) => name === 'ZipWiz');
+  const { asset } = productUrls(product);
+  assert.ok(page.includes(asset('zipwiz-windows-x64-setup.exe')));
+  assert.ok(page.includes(asset('zipwiz-windows-arm64-cli.zip')));
+  assert.ok(page.includes(asset('install.sh')));
+  assert.ok(!page.includes(asset('install.ps1')));
+});
