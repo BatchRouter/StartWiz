@@ -26,6 +26,13 @@ function renderPlatform(product, platform, asset) {
   const group = (title, items) => items?.length
     ? `<dt>${title}</dt><dd><ul>${items.map((item) => `<li>${link(item)}</li>`).join('')}</ul></dd>`
     : '';
+  const scoop = platform.id === 'windows' && product.scoop;
+  const scoopOption = scoop ? `
+                  <dt>Scoop</dt>
+                  <dd>
+                    <p>Requires ${escape(scoop.architecture)} and <a href="https://scoop.sh/">Scoop</a>.</p>
+                    <code>scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/${escape(scoop.package)}.json</code>
+                  </dd>` : '';
 
   return `            <div class="platform-download ${platform.id}">
               <h4>${platform.name}</h4>
@@ -34,7 +41,7 @@ function renderPlatform(product, platform, asset) {
                 <summary>Other downloads and install commands<span class="visually-hidden"> for ${product.name} on ${platform.name}</span></summary>
                 <dl class="alt-downloads">
                   ${group('Other installers', installers)}
-                  ${group('Portable', portable)}
+                  ${group('Portable', portable)}${scoopOption}
                   <dt>Install script</dt>
                   <dd>
                     <p>${link([`Download ${script.file}`, script.file])} and <a href="#verify">verify its hash</a>. Then run it from your downloads folder.</p>
