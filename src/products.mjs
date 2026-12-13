@@ -74,7 +74,7 @@ export const products = [
   {
     id: 'copy',
     name: 'CopyWiz',
-    version: 'v0.3.0',
+    version: 'v0.4.0',
     summary: 'Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.',
     checksums: 'SHA256SUMS',
     scoop: { package: 'copywiz', architecture: 'Windows x64 or ARM64' },
