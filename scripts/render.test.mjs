@@ -24,14 +24,16 @@ for (const product of products) {
     const { asset, source, release, site } = productUrls(product);
     for (const { id } of platforms) {
       const { primary, installers = [], portable } = product.downloads[id];
-      const script = scriptFor(id, product.version);
+      const script = scriptFor(product, id);
       assert.ok(page.includes(`class="primary" href="${asset(primary[1])}"`));
       for (const [, file] of [...installers, ...portable]) {
         assert.ok(page.includes(`href="${asset(file)}"`));
       }
-      assert.ok(page.includes(`href="${asset(script.file)}"`));
-      assert.ok(page.includes(`${id === 'windows' ? '-Version' : '--version'} ${product.version}</code>`));
-      assert.ok(page.includes(script.requirements));
+      if (script) {
+        assert.ok(page.includes(`href="${asset(script.file)}"`));
+        assert.ok(page.includes(`${id === 'windows' ? '-Version' : '--version'} ${product.version}</code>`));
+        assert.ok(page.includes(script.requirements));
+      }
       if (id === 'windows' && product.scoop) {
         assert.ok(page.includes(`scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/${product.scoop.package}.json</code>`));
         assert.ok(page.includes(`Requires ${product.scoop.architecture} and <a href="https://scoop.sh/">Scoop</a>`));
@@ -41,9 +43,19 @@ for (const product of products) {
     for (const url of [source, release, site, asset(product.checksums)]) {
       assert.ok(page.includes(`href="${url}"`));
     }
-    for (const [label, path] of product.research ?? []) {
-      assert.ok(page.includes(`href="${source}/${path}">${label}</a>`));
+    for (const [label, url] of product.research ?? []) {
+      assert.ok(page.includes(`href="${url}">${label}</a>`));
     }
     assert.doesNotMatch(page, /\/releases\/latest\/download/);
   });
 }
+
+test('links the native Windows ZipWiz downloads and the Unix install command', () => {
+  const product = products.find(({ name }) => name === 'ZipWiz');
+  const { asset } = productUrls(product);
+  assert.ok(page.includes(asset('zipwiz-windows-x64-setup.exe')));
+  assert.ok(page.includes(asset('zipwiz-windows-arm64-cli.zip')));
+  assert.ok(page.includes(asset('install.sh')));
+  assert.ok(!page.includes(asset('install.ps1')));
+  assert.ok(page.includes('installer=$(curl -q -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; https://batchrouter.github.io/ZipWiz/install.sh) &amp;&amp; [ -n &quot;$installer&quot; ] &amp;&amp; sh -c &quot;$installer&quot; sh --version v0.1.0'));
+});

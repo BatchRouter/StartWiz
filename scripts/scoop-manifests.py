@@ -50,6 +50,20 @@ PRODUCTS = {
         "bin": ["spacewiz-scan.exe", "swz.exe"],
         "shortcuts": [["spacewiz.exe", "SpaceWiz"]],
     },
+    "zipwiz": {
+        "repo": "ZipWiz",
+        "description": "Create, inspect, verify, and extract lossless archives on your desktop or in your terminal.",
+        "license": "Apache-2.0",
+        "checksums": "SHA256SUMS",
+        "archives": {
+            "64bit": "zipwiz-windows-x64-portable.zip",
+            "arm64": "zipwiz-windows-arm64-portable.zip",
+        },
+        "bin": ["zwz.exe"],
+        "shortcuts": [["zipwiz-desktop.exe", "ZipWiz"]],
+        "backend_executable": "backends/7zip/7z.exe",
+        "backend_library": "backends/7zip/7z.dll",
+    },
 }
 
 
@@ -64,12 +78,18 @@ def asset_url(asset, product, tag, filename):
     return url
 
 
-def verify_executables(archive_path, machine, console, graphical):
+def verify_executables(archive_path, machine, spec):
+    console = spec["bin"][:]
+    graphical = [shortcut[0] for shortcut in spec.get("shortcuts", [])]
+    if backend_executable := spec.get("backend_executable"):
+        console.append(backend_executable)
     with ZipFile(archive_path) as archive:
         members = archive.namelist()
         bad_member = archive.testzip()
         if bad_member:
             raise ValueError(f"{archive_path.name}: bad CRC for {bad_member}")
+        if (library := spec.get("backend_library")) and library not in members:
+            raise ValueError(f"{archive_path.name}: missing {library}")
         for subsystem, executables in ((3, console), (2, graphical)):
             for entry in executables:
                 if sum(member.casefold() == entry.casefold() for member in members) != 1:
@@ -133,10 +153,7 @@ def verify_release(product, spec, requested_tag, temp):
             digest = hashlib.file_digest(archive, "sha256").hexdigest()
         if digest != digests[0] or archive_path.stat().st_size != asset["size"]:
             raise ValueError(f"{repo} {tag}: downloaded bytes differ for {filename}")
-        verify_executables(
-            archive_path, MACHINES[architecture], spec["bin"],
-            [shortcut[0] for shortcut in spec.get("shortcuts", [])],
-        )
+        verify_executables(archive_path, MACHINES[architecture], spec)
         manifest["architecture"][architecture] = {"url": url, "hash": digest}
         print(f"Verified {product} {tag} {architecture} {digest}")
     return manifest

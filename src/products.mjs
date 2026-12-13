@@ -13,7 +13,7 @@ export const products = [
     checksums: 'SHA256SUMS.txt',
     scoop: { package: 'spacewiz', architecture: 'Windows x64' },
     research: [
-      ['Scan and cleanup sources', 'tree/main/docs'],
+      ['Scan and cleanup sources', 'https://github.com/BatchRouter/SpaceWiz/tree/main/docs'],
     ],
     downloads: {
       windows: {
@@ -46,7 +46,7 @@ export const products = [
     checksums: 'SHA256SUMS',
     scoop: { package: 'searchwiz', architecture: 'Windows x64' },
     research: [
-      ['Performance method', 'blob/main/docs/performance.md'],
+      ['Performance method', 'https://github.com/BatchRouter/SearchWiz/blob/main/docs/performance.md'],
     ],
     downloads: {
       windows: {
@@ -79,8 +79,8 @@ export const products = [
     checksums: 'SHA256SUMS',
     scoop: { package: 'copywiz', architecture: 'Windows x64 or ARM64' },
     research: [
-      ['Benchmark reports', 'tree/main/research'],
-      ['Benchmark source', 'tree/main/bench'],
+      ['Benchmark reports', 'https://github.com/BatchRouter/CopyWiz/tree/main/research'],
+      ['Benchmark source', 'https://github.com/BatchRouter/CopyWiz/tree/main/bench'],
     ],
     downloads: {
       windows: {
@@ -120,9 +120,69 @@ export const products = [
       },
     },
   },
+  {
+    id: 'zip',
+    name: 'ZipWiz',
+    version: 'v0.1.0',
+    summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
+    checksums: 'SHA256SUMS',
+    scoop: {
+      package: 'zipwiz',
+      architecture: 'Windows x64 or ARM64',
+      scope: 'Installs the portable desktop app and zwz command. Use Setup for Explorer integration.',
+    },
+    unixInstallUrl: 'https://batchrouter.github.io/ZipWiz/install.sh',
+    research: [
+      ['Benchmark methods and data', 'https://batchrouter.github.io/ZipWiz/research/'],
+    ],
+    downloads: {
+      windows: {
+        primary: ['Setup for x64', 'zipwiz-windows-x64-setup.exe'],
+        installers: [['Setup for ARM64', 'zipwiz-windows-arm64-setup.exe']],
+        portable: [
+          ['ZIP for x64', 'zipwiz-windows-x64-portable.zip'],
+          ['ZIP for ARM64', 'zipwiz-windows-arm64-portable.zip'],
+          ['CLI ZIP for x64', 'zipwiz-windows-x64-cli.zip'],
+          ['CLI ZIP for ARM64', 'zipwiz-windows-arm64-cli.zip'],
+        ],
+        installScript: false,
+      },
+      macos: {
+        primary: ['Universal DMG', 'zipwiz-macos-universal.dmg'],
+        installers: [
+          ['DMG for Apple silicon', 'zipwiz-macos-apple-silicon.dmg'],
+          ['DMG for Intel', 'zipwiz-macos-intel.dmg'],
+        ],
+        portable: [
+          ['Tar archive for Apple silicon', 'zipwiz-macos-apple-silicon.tar.gz'],
+          ['Tar archive for Intel', 'zipwiz-macos-intel.tar.gz'],
+          ['CLI tar archive for Apple silicon', 'zipwiz-macos-apple-silicon-cli.tar.gz'],
+          ['CLI tar archive for Intel', 'zipwiz-macos-intel-cli.tar.gz'],
+        ],
+      },
+      linux: {
+        primary: ['DEB for x64', 'zipwiz-linux-x64.deb'],
+        installers: [
+          ['RPM for x64', 'zipwiz-linux-x64.rpm'],
+          ['DEB for ARM64', 'zipwiz-linux-arm64.deb'],
+          ['RPM for ARM64', 'zipwiz-linux-arm64.rpm'],
+        ],
+        portable: [
+          ['Tar archive for x64', 'zipwiz-linux-x64.tar.gz'],
+          ['Tar archive for ARM64', 'zipwiz-linux-arm64.tar.gz'],
+          ['CLI tar archive for x64', 'zipwiz-linux-x64-cli.tar.gz'],
+          ['CLI tar archive for ARM64', 'zipwiz-linux-arm64-cli.tar.gz'],
+        ],
+        requirements: 'Linux builds target Ubuntu 22.04 on x64 and Ubuntu 24.04 (glibc 2.39) on ARM64.',
+      },
+    },
+  },
 ];
 
-export function scriptFor(platform, version) {
+export function scriptFor(product, platform) {
+  const { version, downloads } = product;
+  if (downloads[platform].installScript === false) return null;
+
   if (platform === 'windows') {
     return {
       file: 'install.ps1',
@@ -134,8 +194,11 @@ export function scriptFor(platform, version) {
   return {
     file: 'install.sh',
     command: `sh ./install.sh --version ${version}`,
+    quickCommand: product.unixInstallUrl
+      ? `installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' ${product.unixInstallUrl}) && [ -n "$installer" ] && sh -c "$installer" sh --version ${version}`
+      : '',
     requirements: platform === 'macos'
-      ? 'Requires a supported Mac, sh, curl, and shasum or sha256sum.'
-      : 'Requires a supported Linux system, sh, curl, tar, and sha256sum or shasum.',
+      ? 'Use a POSIX shell on a supported Mac with curl and shasum or sha256sum.'
+      : 'Use a POSIX shell on a supported Linux system with curl, tar, and sha256sum or shasum.',
   };
 }

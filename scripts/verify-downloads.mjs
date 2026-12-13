@@ -6,7 +6,8 @@ function payloadFiles(product) {
   for (const platform of platforms) {
     const { primary, installers = [], portable } = product.downloads[platform.id];
     for (const [, filename] of [primary, ...installers, ...portable]) files.add(filename);
-    files.add(scriptFor(platform.id, product.version).file);
+    const script = scriptFor(product, platform.id);
+    if (script) files.add(script.file);
   }
   return files;
 }

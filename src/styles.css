@@ -200,7 +200,7 @@ h2[id] { scroll-margin-top: .75rem; }
 
 .products {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -220,6 +220,7 @@ h2[id] { scroll-margin-top: .75rem; }
 
 .search { --accent: #cdb5ff; --accent-bg: #33264a; }
 .copy { --accent: #ffc46b; --accent-bg: #493b26; }
+.zip { --accent: #57dcca; --accent-bg: #21413c; }
 
 .product-top {
   display: flex;
@@ -283,6 +284,21 @@ h2[id] { scroll-margin-top: .75rem; }
 
 .copy .glyph::before { transform: translate(-.19rem, -.18rem); }
 .copy .glyph::after { transform: translate(.19rem, .18rem); background: var(--accent-bg); }
+
+.zip .glyph::before {
+  width: 1.14rem;
+  height: 1rem;
+  border: 1.5px solid currentColor;
+  border-radius: .18rem;
+}
+
+.zip .glyph::after {
+  width: .32rem;
+  height: .42rem;
+  border-inline: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: translateY(-.23rem);
+}
 
 .version { font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .product h3 { font-size: 1.56rem; line-height: 1.15; letter-spacing: -.035em; }
