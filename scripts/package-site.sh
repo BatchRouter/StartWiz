@@ -14,6 +14,6 @@ archive="startwiz-$tag.tar.gz"
 commit_time=$(git show -s --format=%ct HEAD)
 
 tar --sort=name --mtime="@$commit_time" --owner=0 --group=0 --numeric-owner \
-  --mode='u=rw,go=r' -C dist -cf - LICENSE index.html platform.js styles.css \
+  --mode='u=rwX,go=rX' -C dist -cf - LICENSE index.html platform.js styles.css assets \
   | gzip -n > "release/$archive"
 (cd release && sha256sum "$archive" > SHA256SUMS)

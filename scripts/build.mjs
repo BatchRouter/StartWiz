@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { renderPage } from './render.mjs';
 
 const source = new URL('../src/', import.meta.url);
@@ -10,5 +10,6 @@ await Promise.all([
   writeFile(new URL('index.html', target), renderPage(template)),
   copyFile(new URL('styles.css', source), new URL('styles.css', target)),
   copyFile(new URL('platform.js', source), new URL('platform.js', target)),
+  cp(new URL('assets/', source), new URL('assets/', target), { recursive: true }),
   copyFile(new URL('../LICENSE', import.meta.url), new URL('LICENSE', target)),
 ]);
