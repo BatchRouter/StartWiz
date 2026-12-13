@@ -3,33 +3,95 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Download SpaceWiz, SearchWiz, CopyWiz, ZipWiz, and McpWiz for Windows, macOS, and Linux.">
-    <meta name="theme-color" content="#101818">
-    <title>StartWiz – Downloads for the Wiz tools</title>
+    <meta name="theme-color" content="#171916">
     <link rel="stylesheet" href="./styles.css">
+    <link rel="icon" type="image/png" sizes="128x128" href="./assets/startwiz-mark.png">
     <script defer src="./platform.js"></script>
+    <!-- wiz:assets -->
+    <link rel="stylesheet" href="./assets/wiz-shell.css">
+    <!-- /wiz:assets -->
+    <!-- wiz:seo -->
+    <title>StartWiz | Download the Wiz Tools</title>
+    <meta name="description" content="Download SpaceWiz, SearchWiz, CopyWiz, ZipWiz and McpWiz for Windows, macOS and Linux. Find installer options and verify packages with SHA-256 checksums.">
+    <link rel="canonical" href="https://batchrouter.github.io/StartWiz/">
+    <meta name="robots" content="max-image-preview:large">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="StartWiz">
+    <meta property="og:title" content="StartWiz | Download the Wiz Tools">
+    <meta property="og:description" content="Download SpaceWiz, SearchWiz, CopyWiz, ZipWiz and McpWiz for Windows, macOS and Linux. Find installer options and verify packages with SHA-256 checksums.">
+    <meta property="og:url" content="https://batchrouter.github.io/StartWiz/">
+    <meta property="og:image" content="https://batchrouter.github.io/StartWiz/assets/social-card.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="StartWiz installers, archives and SHA-256 manifests for Windows, macOS and Linux.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="StartWiz | Download the Wiz Tools">
+    <meta name="twitter:description" content="Download SpaceWiz, SearchWiz, CopyWiz, ZipWiz and McpWiz for Windows, macOS and Linux. Find installer options and verify packages with SHA-256 checksums.">
+    <meta name="twitter:image" content="https://batchrouter.github.io/StartWiz/assets/social-card.png">
+    <meta name="twitter:image:alt" content="StartWiz installers, archives and SHA-256 manifests for Windows, macOS and Linux.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "url": "https://batchrouter.github.io/StartWiz/",
+      "description": "Download SpaceWiz, SearchWiz, CopyWiz, ZipWiz and McpWiz for Windows, macOS and Linux. Find installer options and verify packages with SHA-256 checksums.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "BatchRouter",
+        "url": "https://batchrouter.com/"
+      },
+      "name": "StartWiz | Download the Wiz Tools"
+    }
+    </script>
+    <!-- /wiz:seo -->
   </head>
   <body>
-    <a class="skip" href="#downloads">Skip to downloads</a>
-    <header class="masthead">
-      <div class="shell masthead-inner">
-        <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>StartWiz</a>
-        <nav aria-label="Site">
-          <a href="#downloads">Downloads</a>
-          <a href="#verify">Verify files</a>
-        </nav>
-      </div>
+    <!-- wiz:header -->
+    <header class="wiz-chrome wiz-header" data-wiz-product="startwiz">
+      <a class="wiz-skip" href="#main">Skip to content</a>
+      <nav class="wiz-frame wiz-nav" aria-label="Main navigation">
+        <a class="wiz-brand" href="./">
+          <img src="./assets/startwiz-mark.png" width="32" height="32" alt="">
+          <span>StartWiz</span>
+        </a>
+        <div class="wiz-nav-links">
+          <a href="https://batchrouter.github.io/StartWiz/#downloads">Wiz tools</a>
+          <a href="#verify">Docs</a>
+          <a href="https://github.com/BatchRouter/StartWiz">GitHub</a>
+          <a class="wiz-action" href="#downloads">Downloads</a>
+        </div>
+      </nav>
     </header>
-    <main>
-      <section class="intro">
-        <div class="shell">
-          <h1>Download the Wiz tools</h1>
-          <p>Explore disk usage, find files by name, verify copies, manage archives, and connect your MCP client to the Wiz tools.</p>
+    <!-- /wiz:header -->
+    <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="intro-title">
+        <div class="shell intro-layout">
+          <div class="intro-copy">
+            <h1 id="intro-title">Download the Wiz tools</h1>
+            <p>Find the right installer for your computer. Each release includes a SHA-256 manifest so you can verify the file you download.</p>
+            <div class="intro-actions">
+              <a class="catalog-button" href="#downloads">Browse downloads</a>
+              <a href="#verify">Verify a download</a>
+            </div>
+          </div>
+          <nav class="tool-picker" aria-label="Find a tool">
+            <ul>
+              <li><a href="#product-space"><strong>SpaceWiz</strong><span>See what fills a drive</span></a></li>
+              <li><a href="#product-search"><strong>SearchWiz</strong><span>Find a file by name</span></a></li>
+              <li><a href="#product-copy"><strong>CopyWiz</strong><span>Copy and verify files</span></a></li>
+              <li><a href="#product-zip"><strong>ZipWiz</strong><span>Work with archives</span></a></li>
+              <li><a href="#product-mcp"><strong>McpWiz</strong><span>Connect an MCP client</span></a></li>
+            </ul>
+          </nav>
         </div>
       </section>
       <section class="shell downloads" aria-labelledby="downloads">
         <div class="download-header">
-          <h2 id="downloads" tabindex="-1">Downloads</h2>
+          <div>
+            <h2 id="downloads" tabindex="-1">Downloads</h2>
+            <p>Choose the operating system of the computer where you’ll install the tool.</p>
+          </div>
           <fieldset class="platform-picker">
             <legend>Operating system</legend>
             <div class="platforms">
@@ -44,7 +106,7 @@
       <section class="shell verify" aria-labelledby="verify">
         <h2 id="verify" tabindex="-1">Verify a download</h2>
         <ol>
-          <li>Download the SHA-256 manifest for the same product and version as your file.</li>
+          <li>Use the <strong>SHA-256 manifest</strong> link on the product card for the release you downloaded.</li>
           <li>Open a terminal in your downloads folder. Replace <code>filename</code> with the name of the installer, archive, or script you downloaded.
             <div class="hash-examples">
 <!-- HASH_COMMANDS -->
@@ -54,14 +116,36 @@
         </ol>
       </section>
     </main>
-    <footer>
-      <div class="shell footer-inner">
-        <p>Made by <a href="https://batchrouter.com">BatchRouter</a></p>
-        <nav aria-label="Developer resources">
-          <a href="https://github.com/BatchRouter/CoreWiz">CoreWiz for developers</a>
-          <a href="https://github.com/BatchRouter/StartWiz">StartWiz source</a>
-        </nav>
+    <!-- wiz:footer -->
+    <footer class="wiz-chrome wiz-footer" data-wiz-product="startwiz">
+      <div class="wiz-frame wiz-footer-inner">
+        <div class="wiz-footer-identity">
+          <a class="wiz-footer-home" href="https://batchrouter.github.io/StartWiz/#downloads">Wiz tools</a>
+          <p>Made by <a href="https://batchrouter.com">BatchRouter</a></p>
+        </div>
+        <div class="wiz-footer-nav">
+          <nav aria-label="Wiz projects">
+            <ul class="wiz-footer-list" role="list">
+              <li><a href="https://batchrouter.github.io/StartWiz/" aria-current="page">StartWiz</a></li>
+              <li><a href="https://batchrouter.github.io/SpaceWiz/">SpaceWiz</a></li>
+              <li><a href="https://batchrouter.github.io/SearchWiz/">SearchWiz</a></li>
+              <li><a href="https://batchrouter.github.io/CopyWiz/">CopyWiz</a></li>
+              <li><a href="https://batchrouter.github.io/ZipWiz/">ZipWiz</a></li>
+              <li><a href="https://batchrouter.github.io/McpWiz/">McpWiz</a></li>
+              <li><a href="https://batchrouter.github.io/CoreWiz/">CoreWiz</a></li>
+            </ul>
+          </nav>
+          <nav class="wiz-project-links" aria-label="Project links">
+            <ul class="wiz-footer-list" role="list">
+              <li><a href="https://github.com/BatchRouter/StartWiz">Source</a></li>
+              <li><a href="https://github.com/BatchRouter/StartWiz/issues">Report an issue</a></li>
+              <li><a href="https://github.com/BatchRouter/StartWiz/blob/main/LICENSE">License</a></li>
+              <li><a href="./sitemap.xml">Sitemap</a></li>
+            </ul>
+          </nav>
+        </div>
       </div>
     </footer>
+    <!-- /wiz:footer -->
   </body>
 </html>
