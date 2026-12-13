@@ -1,16 +1,16 @@
 {
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Copy files from the terminal with optional BLAKE3 verification.",
     "homepage": "https://batchrouter.github.io/CopyWiz/",
     "license": "MIT OR Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/BatchRouter/CopyWiz/releases/download/v0.3.0/copywiz-windows-x64.zip",
-            "hash": "4ddbe0a846863172f00520349de0451362b2bd7d7c0e56c0c0ebcdfca17cff1a"
+            "url": "https://github.com/BatchRouter/CopyWiz/releases/download/v0.4.0/copywiz-windows-x64.zip",
+            "hash": "cc33100c480411681c2e77b1e3aba7508b37edc1d5b1af9e654fbd06ddb45200"
         },
         "arm64": {
-            "url": "https://github.com/BatchRouter/CopyWiz/releases/download/v0.3.0/copywiz-windows-arm64.zip",
-            "hash": "2afe9a87a9614c4dfd6c8c50a23b86247386058a82d9e89d6f66987845f4ea6d"
+            "url": "https://github.com/BatchRouter/CopyWiz/releases/download/v0.4.0/copywiz-windows-arm64.zip",
+            "hash": "70d4d28d6a2bdf7a238299065d4ad4f25666574dbd1d116d4642bd346c5e2d2e"
         }
     },
     "bin": [
