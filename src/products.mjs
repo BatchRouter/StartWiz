@@ -207,7 +207,7 @@ export const products = [
       linux: {
         primary: ['Tar archive for x64', 'mcpwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz'],
         portable: [['Tar archive for ARM64', 'mcpwiz-0.1.0-aarch64-unknown-linux-gnu.tar.gz']],
-        requirements: 'Requires glibc 2.35 or later.',
+        requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
       },
     },
   },
