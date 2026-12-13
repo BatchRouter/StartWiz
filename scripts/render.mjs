@@ -50,7 +50,7 @@ function renderPlatform(product, platform, asset) {
   const platformRequirements = requirements
     ? `\n              <p class="requirements">${escape(requirements)}</p>`
     : '';
-  const optionsLabel = script || scoop ? 'Other downloads and install commands' : 'Other downloads';
+  const optionsLabel = script || scoop ? 'Other downloads and commands' : 'Other downloads';
 
   return `            <div class="platform-download ${platform.id}">
               <h4>${platform.name}</h4>
@@ -79,16 +79,18 @@ function renderProduct(product) {
   return `          <article class="product ${id}" aria-labelledby="product-${id}">
             <div class="product-top">
               ${glyph}
-              <span class="version">${version}</span>
+              <div class="product-title">
+                <h3 id="product-${id}" tabindex="-1">${name}</h3>
+                <p class="version">Release ${version}</p>
+              </div>
             </div>
-            <h3 id="product-${id}">${name}</h3>
             <p class="summary">${escape(summary)}</p>
 ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n')}
             <div class="product-links">
               <a href="${site}" aria-label="${name} product site">Product site</a>${setupLink}
               <a href="${source}" aria-label="Source for ${name}">Source</a>
               <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
-              <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256</a>${evidence}
+              <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256 manifest</a>${evidence}
             </div>
           </article>`;
 }
