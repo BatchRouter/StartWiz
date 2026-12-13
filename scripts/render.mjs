@@ -38,6 +38,7 @@ function renderPlatform(product, platform, asset) {
                   <dd>
                     <p class="requirements">${escape(script.requirements)}</p>
                     <code>${escape(script.quickCommand)}</code>
+                    ${script.verification ? `<p><a href="${escape(script.verification)}">Verify the installer first</a></p>` : ''}
                   </dd>` : '';
   const scriptOption = script ? `
                   <dt>Install script</dt>
