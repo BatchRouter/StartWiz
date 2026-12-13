@@ -57,7 +57,7 @@ test('links the native Windows ZipWiz downloads and the Unix install command', (
   assert.ok(page.includes(asset('zipwiz-windows-arm64-cli.zip')));
   assert.ok(page.includes(asset('install.sh')));
   assert.ok(!page.includes(asset('install.ps1')));
-  assert.ok(page.includes('installer=$(curl -q -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; https://batchrouter.github.io/ZipWiz/install.sh) &amp;&amp; [ -n &quot;$installer&quot; ] &amp;&amp; sh -c &quot;$installer&quot; sh --version v0.1.0'));
+  assert.ok(page.includes('installer=$(curl -q -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; https://batchrouter.github.io/ZipWiz/install.sh) &amp;&amp; [ -n &quot;$installer&quot; ] &amp;&amp; sh -c &quot;$installer&quot; sh --version v0.2.0'));
 });
 
 test('links the exact McpWiz archives, install commands, and client setup in its product card', () => {
