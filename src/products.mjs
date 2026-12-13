@@ -8,7 +8,7 @@ export const products = [
   {
     id: 'space',
     name: 'SpaceWiz',
-    version: 'v0.5.0',
+    version: 'v0.6.0',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     checksums: 'SHA256SUMS.txt',
     scoop: { package: 'spacewiz', architecture: 'Windows x64' },
@@ -41,7 +41,7 @@ export const products = [
   {
     id: 'search',
     name: 'SearchWiz',
-    version: 'v0.3.1',
+    version: 'v0.4.0',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     checksums: 'SHA256SUMS',
     scoop: { package: 'searchwiz', architecture: 'Windows x64' },
