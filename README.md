@@ -1,24 +1,30 @@
 # StartWiz
 
-StartWiz is the web download portal for the Wiz file tools from [BatchRouter](https://batchrouter.com).
+StartWiz helps you find the right Wiz file tool installer for your computer and verify it against the release published by [BatchRouter](https://batchrouter.com).
+
+[Browse downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Verify a download](https://batchrouter.github.io/StartWiz/#verify) · [Wiz suite](#the-wiz-family)
+
+![Example download workflow in StartWiz from Linux to the CopyWiz DEB and its SHA-256 manifest.](docs/media/readme.png)
+
+For example, select **Linux** on an x64 Debian or Ubuntu system, choose **DEB for x64** on the CopyWiz card, and use that card’s **SHA-256 manifest** to verify the file.
 
 ## Install
 
-Open [StartWiz](https://batchrouter.github.io/StartWiz/) and select your operating system. Each product lists the available installers, portable archives, and terminal install commands. StartWiz runs in your browser.
+Open [StartWiz](https://batchrouter.github.io/StartWiz/) in a browser and select your operating system. The site lists native installers, portable archives and terminal install commands where available.
 
-On Windows, the catalog lists Scoop commands for supported products. Those commands require [Scoop](https://scoop.sh/) and install the version pinned in the published manifest.
+On Windows, expand **Other downloads and commands** for the [Scoop](https://scoop.sh/) command and supported architectures. Scoop installs the version pinned in the published manifest. On macOS and Linux, the same panel shows archive variants and shell instructions where the release supports them.
 
 ## Quick start
 
 1. Choose the installer or archive for your operating system and processor.
-2. Compare its SHA-256 with the manifest for the displayed release.
-3. Run the native installer or follow the platform instructions under the download options.
+2. Download its product card’s **SHA-256 manifest**. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
+3. Check that the calculated hash matches the entry for that filename. Then run the native installer or follow the platform instructions under the download options.
 
 ## Features
 
-- Versioned download links for the supported Windows, macOS, and Linux releases.
-- Native packages and portable archives distinguished by their platform and architecture.
-- Prerequisites and checksum instructions beside the available terminal install commands.
+- Find the tool by task, then use the operating system picker to see its packages.
+- Compare native and portable downloads by architecture with prerequisites beside the terminal commands.
+- Find the exact release notes and checksums for every pinned release.
 
 ## Research and benchmarks
 
@@ -50,8 +56,10 @@ Tag a commit on `main` with the version in `package.json` to build the site and 
 - [CopyWiz](https://batchrouter.github.io/CopyWiz/) copies files with optional verification.
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
 - [McpWiz](https://batchrouter.github.io/McpWiz/) connects MCP clients to Wiz file tools.
-- [CoreWiz](https://github.com/BatchRouter/CoreWiz) provides shared libraries and the development workspace.
+- [CoreWiz](https://batchrouter.github.io/CoreWiz/) provides shared libraries and the development workspace.
 
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE).
+
+The download portal bundles Inter under the [SIL Open Font License 1.1](src/assets/Inter-LICENSE.txt).
