@@ -41,7 +41,7 @@ export const products = [
   {
     id: 'search',
     name: 'SearchWiz',
-    version: 'v0.3.0',
+    version: 'v0.3.1',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     checksums: 'SHA256SUMS',
     scoop: { package: 'searchwiz', architecture: 'Windows x64' },
