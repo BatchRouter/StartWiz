@@ -93,6 +93,7 @@ test('links the exact McpWiz archives, install commands, and client setup in its
     } else {
       assert.ok(pane.includes(`href="${release}install.sh"`));
       assert.ok(pane.includes('<code>sh ./install.sh v0.1.0</code>'));
+      assert.ok(pane.includes(`installer=$(curl -q -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; ${release}install.sh) &amp;&amp; [ -n &quot;$installer&quot; ] &amp;&amp; sh -c &quot;$installer&quot; sh v0.1.0`));
       assert.doesNotMatch(pane, /scoop install/);
     }
   }

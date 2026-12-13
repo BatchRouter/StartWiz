@@ -190,6 +190,7 @@ export const products = [
       architecture: 'Windows x64 or ARM64',
       scope: 'Installs the mcpwiz command. Use the client setup guide to connect it to your MCP client.',
     },
+    unixInstallUrl: 'https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/install.sh',
     unixVersionFlag: '',
     unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
     downloads: {
