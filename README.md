@@ -4,7 +4,7 @@ StartWiz is the web download portal for the Wiz file tools from [BatchRouter](ht
 
 ## Install
 
-Open [StartWiz](https://batchrouter.github.io/StartWiz/) and select your operating system. Each product lists its native installer, portable archives, and any available terminal install commands. StartWiz runs in your browser.
+Open [StartWiz](https://batchrouter.github.io/StartWiz/) and select your operating system. Each product lists the available installers, portable archives, and terminal install commands. StartWiz runs in your browser.
 
 On Windows, the catalog lists Scoop commands for supported products. Those commands require [Scoop](https://scoop.sh/) and install the version pinned in the published manifest.
 
@@ -35,7 +35,7 @@ npm run build
 
 Open `dist/index.html` in a browser. The generated site also works under a GitHub Pages project path such as `/StartWiz/`.
 
-The product catalog in `src/products.mjs` pins the version and published filenames for each product. Add a release after its product site and assets are publicly reachable. Choose the supported native installer as the primary link for each operating system. List other installers and portable archives under their platform and architecture, and use the exact tag in script commands. Run `npm run verify:downloads` to confirm that GitHub lists every linked asset and that its SHA-256 manifest covers the downloads.
+The product catalog in `src/products.mjs` pins the version and published filenames for each product. Add a release after its product site and assets are publicly reachable. Choose the supported native installer as the primary link for each operating system, or a portable archive for an archive-only release. List additional downloads under their platform and architecture, and use the exact tag in script commands. Run `npm run verify:downloads` to confirm that GitHub lists every linked asset and that its SHA-256 manifest covers the downloads.
 
 ### Deploy and release
 
@@ -49,6 +49,7 @@ Tag a commit on `main` with the version in `package.json` to build the site and 
 - [SearchWiz](https://batchrouter.github.io/SearchWiz/) finds files and folders by name.
 - [CopyWiz](https://batchrouter.github.io/CopyWiz/) copies files with optional verification.
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
+- [McpWiz](https://batchrouter.github.io/McpWiz/) connects MCP clients to Wiz file tools.
 - [CoreWiz](https://github.com/BatchRouter/CoreWiz) provides shared libraries and the development workspace.
 
 ## License

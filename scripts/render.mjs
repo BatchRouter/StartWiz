@@ -66,20 +66,26 @@ function renderPlatform(product, platform, asset) {
 }
 
 function renderProduct(product) {
-  const { id, name, version, summary, checksums, research = [] } = product;
+  const { id, name, version, summary, icon, clientSetup, checksums, research = [] } = product;
   const { source, site, release, asset } = productUrls(product);
+  const glyph = icon
+    ? `<img class="glyph" src="./assets/${escape(icon)}" alt="" width="48" height="48">`
+    : '<span class="glyph" aria-hidden="true"></span>';
+  const setupLink = clientSetup
+    ? `\n              <a href="${escape(clientSetup)}" aria-label="Client setup for ${name}">Client setup</a>`
+    : '';
   const evidence = research.map(([label, url]) => `\n              <a href="${escape(url)}">${escape(label)}</a>`).join('');
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}">
             <div class="product-top">
-              <span class="glyph" aria-hidden="true"></span>
+              ${glyph}
               <span class="version">${version}</span>
             </div>
             <h3 id="product-${id}">${name}</h3>
             <p class="summary">${escape(summary)}</p>
 ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n')}
             <div class="product-links">
-              <a href="${site}" aria-label="${name} product site">Product site</a>
+              <a href="${site}" aria-label="${name} product site">Product site</a>${setupLink}
               <a href="${source}" aria-label="Source for ${name}">Source</a>
               <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
               <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256</a>${evidence}
