@@ -221,6 +221,7 @@ h2[id] { scroll-margin-top: .75rem; }
 .search { --accent: #6fe2bd; --accent-bg: #171c25; }
 .copy { --accent: #ffc46b; --accent-bg: #493b26; }
 .zip { --accent: #57dcca; --accent-bg: #21413c; }
+.mcp { --accent: #8ab8ff; --accent-bg: #273952; }
 
 .product-top {
   display: flex;

@@ -177,6 +177,39 @@ export const products = [
       },
     },
   },
+  {
+    id: 'mcp',
+    name: 'McpWiz',
+    version: 'v0.1.0',
+    summary: 'Give MCP clients access to Wiz file tools through a local Model Context Protocol server.',
+    icon: 'mcpwiz.png',
+    clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
+    checksums: 'SHA256SUMS',
+    scoop: {
+      package: 'mcpwiz',
+      architecture: 'Windows x64 or ARM64',
+      scope: 'Installs the mcpwiz command. Use the client setup guide to connect it to your MCP client.',
+    },
+    unixVersionFlag: '',
+    unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
+    downloads: {
+      windows: {
+        primary: ['ZIP for x64', 'mcpwiz-0.1.0-x86_64-pc-windows-msvc.zip'],
+        portable: [['ZIP for ARM64', 'mcpwiz-0.1.0-aarch64-pc-windows-msvc.zip']],
+        installScript: false,
+      },
+      macos: {
+        primary: ['Tar archive for Apple silicon', 'mcpwiz-0.1.0-aarch64-apple-darwin.tar.gz'],
+        portable: [['Tar archive for Intel', 'mcpwiz-0.1.0-x86_64-apple-darwin.tar.gz']],
+        requirements: 'Requires macOS 12 or later.',
+      },
+      linux: {
+        primary: ['Tar archive for x64', 'mcpwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz'],
+        portable: [['Tar archive for ARM64', 'mcpwiz-0.1.0-aarch64-unknown-linux-gnu.tar.gz']],
+        requirements: 'Requires glibc 2.35 or later.',
+      },
+    },
+  },
 ];
 
 export function scriptFor(product, platform) {
@@ -191,14 +224,15 @@ export function scriptFor(product, platform) {
     };
   }
 
+  const versionArguments = [product.unixVersionFlag ?? '--version', version].filter(Boolean).join(' ');
   return {
     file: 'install.sh',
-    command: `sh ./install.sh --version ${version}`,
+    command: `sh ./install.sh ${versionArguments}`,
     quickCommand: product.unixInstallUrl
-      ? `installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' ${product.unixInstallUrl}) && [ -n "$installer" ] && sh -c "$installer" sh --version ${version}`
+      ? `installer=$(curl -q -fsSL --proto '=https' --proto-redir '=https' ${product.unixInstallUrl}) && [ -n "$installer" ] && sh -c "$installer" sh ${versionArguments}`
       : '',
-    requirements: platform === 'macos'
+    requirements: product.unixInstallRequirements ?? (platform === 'macos'
       ? 'Use a POSIX shell on a supported Mac with curl and shasum or sha256sum.'
-      : 'Use a POSIX shell on a supported Linux system with curl, tar, and sha256sum or shasum.',
+      : 'Use a POSIX shell on a supported Linux system with curl, tar, and sha256sum or shasum.'),
   };
 }

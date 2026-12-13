@@ -31,7 +31,7 @@ for (const product of products) {
       }
       if (script) {
         assert.ok(page.includes(`href="${asset(script.file)}"`));
-        assert.ok(page.includes(`${id === 'windows' ? '-Version' : '--version'} ${product.version}</code>`));
+        assert.ok(page.includes(`<code>${script.command}</code>`));
         assert.ok(page.includes(script.requirements));
       }
       if (id === 'windows' && product.scoop) {
@@ -58,4 +58,42 @@ test('links the native Windows ZipWiz downloads and the Unix install command', (
   assert.ok(page.includes(asset('install.sh')));
   assert.ok(!page.includes(asset('install.ps1')));
   assert.ok(page.includes('installer=$(curl -q -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; https://batchrouter.github.io/ZipWiz/install.sh) &amp;&amp; [ -n &quot;$installer&quot; ] &amp;&amp; sh -c &quot;$installer&quot; sh --version v0.1.0'));
+});
+
+test('links the exact McpWiz archives, install commands, and client setup in its product card', () => {
+  const card = page.match(/<article class="product mcp"[\s\S]+?<\/article>/)?.[0];
+  assert.ok(card);
+  const release = 'https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/';
+  const archives = {
+    windows: [
+      'mcpwiz-0.1.0-x86_64-pc-windows-msvc.zip',
+      'mcpwiz-0.1.0-aarch64-pc-windows-msvc.zip',
+    ],
+    macos: [
+      'mcpwiz-0.1.0-aarch64-apple-darwin.tar.gz',
+      'mcpwiz-0.1.0-x86_64-apple-darwin.tar.gz',
+    ],
+    linux: [
+      'mcpwiz-0.1.0-x86_64-unknown-linux-gnu.tar.gz',
+      'mcpwiz-0.1.0-aarch64-unknown-linux-gnu.tar.gz',
+    ],
+  };
+
+  assert.ok(card.includes('src="./assets/mcpwiz.png" alt=""'));
+  assert.ok(card.includes('href="https://batchrouter.github.io/McpWiz/#connect"'));
+  assert.ok(card.includes(`href="${release}SHA256SUMS"`));
+  for (const [platform, [primary, alternate]] of Object.entries(archives)) {
+    const pane = card.split(`class="platform-download ${platform}">`)[1].split('</div>')[0];
+    assert.ok(pane.includes(`class="primary" href="${release}${primary}"`));
+    assert.ok(pane.includes(`href="${release}${alternate}"`));
+    if (platform === 'windows') {
+      assert.ok(pane.includes('<code>scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json</code>'));
+      assert.ok(pane.includes('Windows x64 or ARM64'));
+      assert.doesNotMatch(pane, /install\.(ps1|sh)/);
+    } else {
+      assert.ok(pane.includes(`href="${release}install.sh"`));
+      assert.ok(pane.includes('<code>sh ./install.sh v0.1.0</code>'));
+      assert.doesNotMatch(pane, /scoop install/);
+    }
+  }
 });

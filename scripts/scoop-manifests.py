@@ -64,6 +64,17 @@ PRODUCTS = {
         "backend_executable": "backends/7zip/7z.exe",
         "backend_library": "backends/7zip/7z.dll",
     },
+    "mcpwiz": {
+        "repo": "McpWiz",
+        "description": "Connect MCP clients to Wiz file tools through a local server.",
+        "license": "Apache-2.0",
+        "checksums": "SHA256SUMS",
+        "archives": {
+            "64bit": "mcpwiz-{version}-x86_64-pc-windows-msvc.zip",
+            "arm64": "mcpwiz-{version}-aarch64-pc-windows-msvc.zip",
+        },
+        "bin": ["mcpwiz.exe"],
+    },
 }
 
 
@@ -138,7 +149,8 @@ def verify_release(product, spec, requested_tag, temp):
     }
     if "shortcuts" in spec:
         manifest["shortcuts"] = spec["shortcuts"]
-    for architecture, filename in spec["archives"].items():
+    for architecture, filename_template in spec["archives"].items():
+        filename = filename_template.format(version=tag[1:])
         asset = assets[filename]
         url = asset_url(asset, repo, tag, filename)
         checksum_pattern = re.compile(r"([0-9a-fA-F]{64})\s+\*?" + re.escape(filename))
