@@ -218,7 +218,7 @@ h2[id] { scroll-margin-top: .75rem; }
   background: var(--surface);
 }
 
-.search { --accent: #6fe2bd; --accent-bg: #171c25; }
+.search { --accent: #cdb5ff; --accent-bg: #33264a; }
 .copy { --accent: #ffc46b; --accent-bg: #493b26; }
 .zip { --accent: #57dcca; --accent-bg: #21413c; }
 
