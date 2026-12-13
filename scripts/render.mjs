@@ -33,11 +33,17 @@ function renderPlatform(product, platform, asset) {
                     <p>Requires ${escape(scoop.architecture)} and <a href="https://scoop.sh/">Scoop</a>.</p>
                     <code>scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/${escape(scoop.package)}.json</code>
                   </dd>` : '';
+  const quickOption = script?.quickCommand ? `
+                  <dt>Terminal install</dt>
+                  <dd>
+                    <p class="requirements">${escape(script.requirements)}</p>
+                    <code>${escape(script.quickCommand)}</code>
+                  </dd>` : '';
   const scriptOption = script ? `
                   <dt>Install script</dt>
                   <dd>
                     <p>${link([`Download ${script.file}`, script.file])} and <a href="#verify">verify its hash</a>. Then run it from your downloads folder.</p>
-                    <p class="requirements">${escape(script.requirements)}</p>
+                    ${script.quickCommand ? '' : `<p class="requirements">${escape(script.requirements)}</p>`}
                     <code>${escape(script.command)}</code>
                   </dd>` : '';
   const platformRequirements = requirements
@@ -52,7 +58,7 @@ function renderPlatform(product, platform, asset) {
                 <summary>${optionsLabel}<span class="visually-hidden"> for ${product.name} on ${platform.name}</span></summary>
                 <dl class="alt-downloads">
                   ${group('Other installers', installers)}
-                  ${group('Portable', portable)}${scoopOption}${scriptOption}
+                  ${group('Portable', portable)}${scoopOption}${quickOption}${scriptOption}
                 </dl>
               </details>
             </div>`;

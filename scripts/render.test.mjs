@@ -50,11 +50,12 @@ for (const product of products) {
   });
 }
 
-test('links the native Windows ZipWiz setup and CLI ZIP without a PowerShell bootstrap', () => {
+test('links the native Windows ZipWiz downloads and the Unix install command', () => {
   const product = products.find(({ name }) => name === 'ZipWiz');
   const { asset } = productUrls(product);
   assert.ok(page.includes(asset('zipwiz-windows-x64-setup.exe')));
   assert.ok(page.includes(asset('zipwiz-windows-arm64-cli.zip')));
   assert.ok(page.includes(asset('install.sh')));
   assert.ok(!page.includes(asset('install.ps1')));
+  assert.ok(page.includes('installer=$(curl -fsSL https://batchrouter.github.io/ZipWiz/install.sh) &amp;&amp; sh -c &quot;$installer&quot; sh --version v0.1.0'));
 });

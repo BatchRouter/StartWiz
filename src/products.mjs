@@ -126,6 +126,7 @@ export const products = [
     version: 'v0.1.0',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     checksums: 'SHA256SUMS',
+    unixInstallUrl: 'https://batchrouter.github.io/ZipWiz/install.sh',
     research: [
       ['Benchmark methods and data', 'https://batchrouter.github.io/ZipWiz/research/'],
     ],
@@ -188,8 +189,11 @@ export function scriptFor(product, platform) {
   return {
     file: 'install.sh',
     command: `sh ./install.sh --version ${version}`,
+    quickCommand: product.unixInstallUrl
+      ? `installer=$(curl -fsSL ${product.unixInstallUrl}) && sh -c "$installer" sh --version ${version}`
+      : '',
     requirements: platform === 'macos'
-      ? 'Requires a supported Mac, sh, curl, and shasum or sha256sum.'
-      : 'Requires a supported Linux system, sh, curl, tar, and sha256sum or shasum.',
+      ? 'Use a POSIX shell on a supported Mac with curl and shasum or sha256sum.'
+      : 'Use a POSIX shell on a supported Linux system with curl, tar, and sha256sum or shasum.',
   };
 }
