@@ -31,6 +31,7 @@ function renderPlatform(product, platform, asset) {
                   <dt>Scoop</dt>
                   <dd>
                     <p>Requires ${escape(scoop.architecture)} and <a href="https://scoop.sh/">Scoop</a>.</p>
+                    ${scoop.scope ? `<p>${escape(scoop.scope)}</p>` : ''}
                     <code>scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/${escape(scoop.package)}.json</code>
                   </dd>` : '';
   const quickOption = script?.quickCommand ? `
@@ -38,7 +39,6 @@ function renderPlatform(product, platform, asset) {
                   <dd>
                     <p class="requirements">${escape(script.requirements)}</p>
                     <code>${escape(script.quickCommand)}</code>
-                    ${script.verification ? `<p><a href="${escape(script.verification)}">Verify the installer first</a></p>` : ''}
                   </dd>` : '';
   const scriptOption = script ? `
                   <dt>Install script</dt>
