@@ -1,0 +1,19 @@
+{
+    "version": "0.1.0",
+    "description": "Connect MCP clients to Wiz file tools through a local server.",
+    "homepage": "https://batchrouter.github.io/McpWiz/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/mcpwiz-0.1.0-x86_64-pc-windows-msvc.zip",
+            "hash": "c87ea19e5ca8980896d2a0fd020c43b5546ba6225733bcf4c8ce00b75048d8eb"
+        },
+        "arm64": {
+            "url": "https://github.com/BatchRouter/McpWiz/releases/download/v0.1.0/mcpwiz-0.1.0-aarch64-pc-windows-msvc.zip",
+            "hash": "30d0872402b75d1218b8265f2ecfeafe636fa1a159680ef0642e0b0951c5dd29"
+        }
+    },
+    "bin": [
+        "mcpwiz.exe"
+    ]
+}

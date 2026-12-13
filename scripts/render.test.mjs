@@ -98,3 +98,23 @@ test('links the exact McpWiz archives, install commands, and client setup in its
     }
   }
 });
+
+test('pins McpWiz Scoop to both catalog ZIPs with a single console shim', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../bucket/mcpwiz.json', import.meta.url), 'utf8'));
+  const product = products.find(({ name }) => name === 'McpWiz');
+  const { primary, portable } = product.downloads.windows;
+  const { asset, site } = productUrls(product);
+
+  assert.deepEqual(Object.keys(manifest).sort(), ['architecture', 'bin', 'description', 'homepage', 'license', 'version']);
+  assert.equal(manifest.version, product.version.slice(1));
+  assert.equal(manifest.homepage, site);
+  assert.equal(manifest.license, 'Apache-2.0');
+  assert.deepEqual(manifest.bin, ['mcpwiz.exe']);
+  assert.deepEqual(Object.keys(manifest.architecture).sort(), ['64bit', 'arm64']);
+  for (const [architecture, [, filename]] of [['64bit', primary], ['arm64', portable[0]]]) {
+    const pin = manifest.architecture[architecture];
+    assert.deepEqual(Object.keys(pin).sort(), ['hash', 'url']);
+    assert.equal(pin.url, asset(filename));
+    assert.match(pin.hash, /^[a-f0-9]{64}$/);
+  }
+});
