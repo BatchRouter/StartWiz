@@ -4,7 +4,7 @@ import { productUrls } from './render.mjs';
 function payloadFiles(product) {
   const files = new Set();
   for (const platform of platforms) {
-    const { primary, installers = [], portable } = product.downloads[platform.id];
+    const { primary, installers = [], portable = [] } = product.downloads[platform.id];
     for (const [, filename] of [primary, ...installers, ...portable]) files.add(filename);
     const script = scriptFor(product, platform.id);
     if (script) files.add(script.file);
@@ -23,18 +23,26 @@ async function verify(product) {
   const { assets, draft } = await response.json();
   if (draft) throw new Error('Release is still a draft');
 
-  const assetNames = new Set(assets.map(({ name }) => name));
+  const releaseAssets = new Map(assets.map((asset) => [asset.name, asset]));
   const files = payloadFiles(product);
-  const missingAssets = [...files, checksums].filter((file) => !assetNames.has(file));
+  const missingAssets = [...files, checksums].filter((file) => !releaseAssets.has(file));
   if (missingAssets.length) throw new Error(`Missing release assets: ${missingAssets.join(', ')}`);
 
   const manifest = await fetch(productUrls(product).asset(checksums), {
     signal: AbortSignal.timeout(15_000),
   });
   if (!manifest.ok) throw new Error(`Checksum manifest returned HTTP ${manifest.status}`);
-  const hashed = new Set([...((await manifest.text()).matchAll(/^[a-f0-9]{64} [ *](.+)\r?$/gim))].map((match) => match[1]));
+  const hashed = new Map(
+    [...(await manifest.text()).matchAll(/^([a-f0-9]{64}) [ *](.+)\r?$/gim)]
+      .map(([, digest, file]) => [file, `sha256:${digest.toLowerCase()}`]),
+  );
   const missingHashes = [...files].filter((file) => !hashed.has(file));
   if (missingHashes.length) throw new Error(`Missing SHA-256 entries: ${missingHashes.join(', ')}`);
+  const mismatches = [...files].filter((file) => {
+    const digest = releaseAssets.get(file).digest;
+    return digest && digest !== hashed.get(file);
+  });
+  if (mismatches.length) throw new Error(`Release and manifest digests disagree: ${mismatches.join(', ')}`);
 
   console.log(`${name} ${version}: ${files.size} download filenames and hashes verified`);
 }
