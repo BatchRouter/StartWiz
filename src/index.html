@@ -77,6 +77,8 @@
               <a class="catalog-button" href="#downloads">Browse downloads</a>
               <a href="#verify">Verify a download</a>
               <a href="https://batchrouter.github.io/DocWiz/">Read the DocWiz manuals</a>
+              <a href="#windows-previews">Windows previews</a>
+              <a href="#developer-resources">Developer resources</a>
             </div>
           </div>
           <nav class="tool-picker" aria-label="Find a tool">
@@ -101,12 +103,33 @@
         </div>
         <div class="catalog-search" role="search" aria-label="Tool catalog" hidden>
           <label for="tool-query">Find a tool by name or task</label>
-          <input id="tool-query" type="search" placeholder="Try disk space or duplicate files" aria-controls="catalog-products" autocomplete="off">
+          <input id="tool-query" type="search" placeholder="Try disk space or duplicate files" aria-controls="catalog-products catalog-previews catalog-resources" autocomplete="off">
           <p id="catalog-status" role="status"></p>
         </div>
         <div class="products" id="catalog-products">
 <!-- PRODUCTS -->
         </div>
+        <section class="catalog-group" aria-labelledby="windows-previews">
+          <div class="download-header">
+            <div>
+              <h2 id="windows-previews" tabindex="-1">Windows 11 x64 previews</h2>
+              <p>Download a portable ZIP and follow the guide for each pre-release.</p>
+            </div>
+          </div>
+          <div class="products" id="catalog-previews">
+<!-- WINDOWS_PREVIEWS -->
+          </div>
+        </section>
+        <section class="catalog-group" aria-labelledby="developer-resources">
+          <div class="download-header">
+            <div>
+              <h2 id="developer-resources" tabindex="-1">Developer resources</h2>
+            </div>
+          </div>
+          <div class="products products-resource" id="catalog-resources">
+<!-- DEVELOPER_RESOURCES -->
+          </div>
+        </section>
       </section>
       <section class="shell verify" aria-labelledby="verify">
         <h2 id="verify" tabindex="-1">Verify a download</h2>

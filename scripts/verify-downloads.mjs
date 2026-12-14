@@ -1,7 +1,9 @@
-import { platforms, products, scriptFor } from '../src/products.mjs';
+import { pathToFileURL } from 'node:url';
+import { platforms, releaseCatalog, scriptFor } from '../src/products.mjs';
 import { productUrls } from './render.mjs';
 
 function payloadFiles(product) {
+  if (product.assets) return new Set(product.assets.map(([, filename]) => filename));
   const files = new Set();
   for (const platform of platforms) {
     const { primary, installers = [], portable = [] } = product.downloads[platform.id];
@@ -12,23 +14,26 @@ function payloadFiles(product) {
   return files;
 }
 
-async function verify(product) {
+export async function verify(product, request = fetch) {
   const { name, version, checksums } = product;
-  const response = await fetch(`https://api.github.com/repos/BatchRouter/${name}/releases/tags/${version}`, {
+  const response = await request(`https://api.github.com/repos/BatchRouter/${name}/releases/tags/${version}`, {
     signal: AbortSignal.timeout(15_000),
     headers: process.env.GH_TOKEN ? { Authorization: `Bearer ${process.env.GH_TOKEN}` } : {},
   });
   if (!response.ok) throw new Error(`GitHub API returned HTTP ${response.status}`);
 
-  const { assets, draft } = await response.json();
+  const { assets, draft, prerelease } = await response.json();
   if (draft) throw new Error('Release is still a draft');
+  if (product.prerelease !== undefined && prerelease !== product.prerelease) {
+    throw new Error(product.prerelease ? 'Expected a pre-release' : 'Expected a stable release');
+  }
 
   const releaseAssets = new Map(assets.map((asset) => [asset.name, asset]));
   const files = payloadFiles(product);
   const missingAssets = [...files, checksums].filter((file) => !releaseAssets.has(file));
   if (missingAssets.length) throw new Error(`Missing release assets: ${missingAssets.join(', ')}`);
 
-  const manifest = await fetch(productUrls(product).asset(checksums), {
+  const manifest = await request(productUrls(product).asset(checksums), {
     signal: AbortSignal.timeout(15_000),
   });
   if (!manifest.ok) throw new Error(`Checksum manifest returned HTTP ${manifest.status}`);
@@ -44,13 +49,18 @@ async function verify(product) {
   });
   if (mismatches.length) throw new Error(`Release and manifest digests disagree: ${mismatches.join(', ')}`);
 
-  console.log(`${name} ${version}: ${files.size} download filenames and hashes verified`);
+  return files.size;
 }
 
-const results = await Promise.allSettled(products.map(verify));
-for (const [index, result] of results.entries()) {
-  if (result.status === 'rejected') {
-    console.error(`${products[index].name} ${products[index].version}: ${result.reason.message}`);
-    process.exitCode = 1;
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const results = await Promise.allSettled(releaseCatalog.map((product) => verify(product)));
+  for (const [index, result] of results.entries()) {
+    const { name, version } = releaseCatalog[index];
+    if (result.status === 'fulfilled') {
+      console.log(`${name} ${version}: ${result.value} download filenames and hashes verified`);
+    } else {
+      console.error(`${name} ${version}: ${result.reason.message}`);
+      process.exitCode = 1;
+    }
   }
 }

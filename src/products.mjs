@@ -352,3 +352,51 @@ export function scriptFor(product, platform) {
       : 'Use a POSIX shell on a supported Linux system with curl, tar, and sha256sum or shasum.'),
   };
 }
+
+const windowsPreview = (product) => ({
+  ...product,
+  checksums: 'SHA256SUMS',
+  prerelease: true,
+  assets: [['Windows 11 x64 ZIP', `${product.name}-windows-x64.zip`]],
+});
+
+export const windowsPreviews = [
+  windowsPreview({
+    id: 'shellwiz',
+    name: 'ShellWiz',
+    version: 'v0.1.0',
+    summary: 'Use a customizable Windows taskbar and Start launcher with search and pinned apps.',
+    keywords: 'desktop shell taskbar start menu launcher windows 11 x64',
+  }),
+  windowsPreview({
+    id: 'filewiz',
+    name: 'FileWiz',
+    version: 'v0.1.0',
+    summary: 'Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.',
+    keywords: 'file manager explorer folders tabs windows 11 x64',
+  }),
+  windowsPreview({
+    id: 'keywiz',
+    name: 'KeyWiz',
+    version: 'v0.1.0',
+    summary: 'Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.',
+    keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64',
+  }),
+];
+
+export const developerResources = [{
+  id: 'designwiz',
+  name: 'DesignWiz',
+  version: 'v0.2.0',
+  summary: 'Explore Wiz palettes, accessible web controls and the Settings pattern gallery.',
+  keywords: 'developer design system css web patterns typography themes accessibility',
+  guide: '#settings',
+  checksums: 'SHA256SUMS',
+  prerelease: false,
+  assets: [
+    ['Offline gallery ZIP', 'DesignWiz-gallery-0.2.0.zip'],
+    ['npm package tarball', 'batchrouter-designwiz-0.2.0.tgz'],
+  ],
+}];
+
+export const releaseCatalog = [...products, ...windowsPreviews, ...developerResources];

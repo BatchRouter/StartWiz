@@ -10,6 +10,7 @@
     card,
     terms: words(card.dataset.search),
   }));
+  const groups = document.querySelectorAll('.catalog-group');
   const match = (word, term) => word === term
     || (term.length > 2 && (word.startsWith(term) || term === `${word}s`));
 
@@ -20,6 +21,7 @@
       entry.card.hidden = !terms.every((term) => entry.terms.some((word) => match(word, term)));
       if (!entry.card.hidden) count += 1;
     }
+    for (const group of groups) group.hidden = !group.querySelector('.product:not([hidden])');
     status.textContent = terms.length === 0 ? ''
       : count === 0 ? 'No tools found. Try a tool name or another task.'
         : `${count} ${count === 1 ? 'tool' : 'tools'} found.`;
@@ -31,9 +33,9 @@
 
   // Keep the task links useful when the current filter hides their target.
   document.getElementById('main').addEventListener('click', (event) => {
-    const anchor = event.target.closest('a[href^="#product-"]');
-    const card = anchor && document.getElementById(anchor.hash.slice(1))?.closest('.product');
-    if (card?.hidden) {
+    const anchor = event.target.closest('a[href^="#product-"], a[href="#windows-previews"], a[href="#developer-resources"]');
+    const target = anchor && document.getElementById(anchor.hash.slice(1));
+    if (target?.closest('[hidden]')) {
       query.value = '';
       filter();
     }
