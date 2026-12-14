@@ -4,11 +4,38 @@ export const platforms = [
   { id: 'linux', name: 'Linux', hashCommand: "sha256sum 'filename'" },
 ];
 
+function archiveRelease(product) {
+  const archive = `${product.name.toLowerCase()}-${product.version.slice(1)}`;
+  return {
+    ...product,
+    icon: `${product.name.toLowerCase()}-mark.svg`,
+    checksums: 'SHA256SUMS',
+    windowsVersionFlag: '',
+    windowsInstallRequirements: 'Use 64-bit PowerShell and curl.exe on x64 Windows.',
+    unixVersionFlag: '',
+    unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
+    downloads: {
+      windows: {
+        primary: ['ZIP for x64', `${archive}-x86_64-pc-windows-msvc.zip`],
+      },
+      macos: {
+        primary: ['Tar archive for Apple silicon', `${archive}-aarch64-apple-darwin.tar.gz`],
+        portable: [['Tar archive for Intel', `${archive}-x86_64-apple-darwin.tar.gz`]],
+      },
+      linux: {
+        primary: ['Tar archive for x64', `${archive}-x86_64-unknown-linux-gnu.tar.gz`],
+        requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
+      },
+    },
+  };
+}
+
 export const products = [
   {
     id: 'space',
     name: 'SpaceWiz',
     version: 'v0.6.0',
+    task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     checksums: 'SHA256SUMS.txt',
     scoop: { package: 'spacewiz', architecture: 'Windows x64' },
@@ -42,6 +69,7 @@ export const products = [
     id: 'search',
     name: 'SearchWiz',
     version: 'v0.4.0',
+    task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     checksums: 'SHA256SUMS',
     scoop: { package: 'searchwiz', architecture: 'Windows x64' },
@@ -75,6 +103,7 @@ export const products = [
     id: 'copy',
     name: 'CopyWiz',
     version: 'v0.4.0',
+    task: 'Copy and verify files',
     summary: 'Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.',
     checksums: 'SHA256SUMS',
     scoop: { package: 'copywiz', architecture: 'Windows x64 or ARM64' },
@@ -124,6 +153,7 @@ export const products = [
     id: 'zip',
     name: 'ZipWiz',
     version: 'v0.3.3',
+    task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     checksums: 'SHA256SUMS',
     scoop: {
@@ -181,6 +211,7 @@ export const products = [
     id: 'mcp',
     name: 'McpWiz',
     version: 'v0.1.1',
+    task: 'Connect an MCP client',
     summary: 'Give MCP clients access to Wiz file tools through a local Model Context Protocol server.',
     icon: 'mcpwiz.png',
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
@@ -211,6 +242,60 @@ export const products = [
       },
     },
   },
+  archiveRelease({
+    id: 'disk',
+    name: 'DiskWiz',
+    version: 'v0.1.0',
+    task: 'Inspect disks and partitions',
+    summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
+  }),
+  archiveRelease({
+    id: 'api',
+    name: 'ApiWiz',
+    version: 'v0.1.0',
+    task: 'Build and test HTTP requests',
+    summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
+  }),
+  archiveRelease({
+    id: 'grep',
+    name: 'GrepWiz',
+    version: 'v0.1.0',
+    task: 'Search inside files',
+    summary: 'Search the contents of files and streams, preview replacements and export structured matches.',
+    research: [
+      ['Search benchmarks', 'https://github.com/BatchRouter/GrepWiz/tree/v0.1.0/benchmarks'],
+    ],
+  }),
+  archiveRelease({
+    id: 'hash',
+    name: 'HashWiz',
+    version: 'v0.1.0',
+    task: 'Check hashes and duplicates',
+    summary: 'Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.',
+    research: [
+      ['Hashing benchmarks', 'https://github.com/BatchRouter/HashWiz/tree/v0.1.0/benchmarks'],
+    ],
+  }),
+  archiveRelease({
+    id: 'watch',
+    name: 'WatchWiz',
+    version: 'v0.1.0',
+    task: 'Watch a folder for changes',
+    summary: 'Stream file and folder changes from the terminal as readable lines or JSON events.',
+    research: [
+      ['Event latency benchmarks', 'https://github.com/BatchRouter/WatchWiz/tree/v0.1.0/bench'],
+    ],
+  }),
+  archiveRelease({
+    id: 'bench',
+    name: 'BenchWiz',
+    version: 'v0.1.0',
+    task: 'Time commands and file I/O',
+    summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
+    research: [
+      ['Timing measurements', 'https://github.com/BatchRouter/BenchWiz/tree/v0.1.0/research/startup-and-io'],
+    ],
+  }),
 ];
 
 export function scriptFor(product, platform) {
@@ -218,10 +303,11 @@ export function scriptFor(product, platform) {
   if (downloads[platform].installScript === false) return null;
 
   if (platform === 'windows') {
+    const versionArguments = [product.windowsVersionFlag ?? '-Version', version].filter(Boolean).join(' ');
     return {
       file: 'install.ps1',
-      command: `powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 -Version ${version}`,
-      requirements: 'Run in Windows PowerShell on a supported Windows system.',
+      command: `powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 ${versionArguments}`,
+      requirements: product.windowsInstallRequirements ?? 'Run in Windows PowerShell on a supported Windows system.',
     };
   }
 

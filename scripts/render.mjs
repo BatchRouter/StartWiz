@@ -9,6 +9,7 @@ export function productUrls({ name, version }) {
   return {
     source,
     site: `https://batchrouter.github.io/${name}/`,
+    manual: `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`,
     release: `${source}/releases/tag/${version}`,
     asset: (filename) => `${source}/releases/download/${version}/${filename}`,
   };
@@ -67,7 +68,7 @@ function renderPlatform(product, platform, asset) {
 
 function renderProduct(product) {
   const { id, name, version, summary, icon, clientSetup, checksums, research = [] } = product;
-  const { source, site, release, asset } = productUrls(product);
+  const { source, site, manual, release, asset } = productUrls(product);
   const glyph = icon
     ? `<img class="glyph" src="./assets/${escape(icon)}" alt="" width="48" height="48">`
     : '<span class="glyph" aria-hidden="true"></span>';
@@ -88,6 +89,7 @@ function renderProduct(product) {
 ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n')}
             <div class="product-links">
               <a href="${site}" aria-label="${name} product site">Product site</a>${setupLink}
+              <a href="${manual}" aria-label="DocWiz manual for ${name}">Manual</a>
               <a href="${source}" aria-label="Source for ${name}">Source</a>
               <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
               <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256 manifest</a>${evidence}
@@ -96,6 +98,10 @@ ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n
 }
 
 export function renderPage(template) {
+  const toolPicker = products.map(({ id, name, task }) => (
+    `              <li><a href="#product-${id}"><strong>${escape(name)}</strong><span>${escape(task)}</span></a></li>`
+  )).join('\n');
+
   const picker = platforms.map(({ id, name }, index) => `              <label class="platform">
                 <input type="radio" name="platform" id="platform-${id}" value="${id}"${index === 0 ? ' checked' : ''}>
                 <span>${name}</span>
@@ -106,6 +112,7 @@ export function renderPage(template) {
   )).join('\n');
 
   const substitutions = [
+    ['<!-- TOOL_PICKER -->', () => toolPicker],
     ['<!-- PLATFORM_PICKER -->', () => picker],
     ['<!-- PRODUCTS -->', () => products.map(renderProduct).join('\n')],
     ['<!-- HASH_COMMANDS -->', () => hashCommands],

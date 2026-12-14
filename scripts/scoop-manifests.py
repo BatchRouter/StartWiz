@@ -77,6 +77,27 @@ PRODUCTS = {
     },
 }
 
+for repo, description, desktop in (
+    ("DiskWiz", "Inspect disk layouts and plan partition changes.", True),
+    ("ApiWiz", "Build HTTP requests and inspect their responses.", True),
+    ("GrepWiz", "Search files and streams and preview text replacements.", False),
+    ("HashWiz", "Compute and verify checksums and find identical files.", False),
+    ("WatchWiz", "Watch files and folders for filesystem changes.", False),
+    ("BenchWiz", "Compare command timings and measure temporary-file I/O.", False),
+):
+    command = repo.lower()
+    executable = f"{command}.exe"
+    PRODUCTS[command] = {
+        "repo": repo,
+        "description": description,
+        "license": "Apache-2.0",
+        "checksums": "SHA256SUMS",
+        "archives": {"64bit": f"{command}-{{version}}-x86_64-pc-windows-msvc.zip"},
+        "bin": [executable],
+    }
+    if desktop:
+        PRODUCTS[command]["shortcuts"] = [[executable, repo]]
+
 
 def open_url(url):
     return urlopen(Request(url, headers={"User-Agent": "StartWiz-manifest-verifier"}), timeout=45)
@@ -91,7 +112,7 @@ def asset_url(asset, product, tag, filename):
 
 def verify_executables(archive_path, machine, spec):
     console = spec["bin"][:]
-    graphical = [shortcut[0] for shortcut in spec.get("shortcuts", [])]
+    graphical = [entry for entry, _ in spec.get("shortcuts", []) if entry not in console]
     if backend_executable := spec.get("backend_executable"):
         console.append(backend_executable)
     with ZipFile(archive_path) as archive:
