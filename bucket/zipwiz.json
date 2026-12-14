@@ -1,16 +1,16 @@
 {
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "Create, inspect, verify, and extract lossless archives on your desktop or in your terminal.",
     "homepage": "https://batchrouter.github.io/ZipWiz/",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/BatchRouter/ZipWiz/releases/download/v0.3.0/zipwiz-windows-x64-portable.zip",
-            "hash": "c9672a7b6c68101a2203ff6c445f200d5e6dbf2e910a331ac8bcb174ea8e4e03"
+            "url": "https://github.com/BatchRouter/ZipWiz/releases/download/v0.3.1/zipwiz-windows-x64-portable.zip",
+            "hash": "bad050d114eb29183423d329e5083b2c51ef4cff71efbbade968e513394779fa"
         },
         "arm64": {
-            "url": "https://github.com/BatchRouter/ZipWiz/releases/download/v0.3.0/zipwiz-windows-arm64-portable.zip",
-            "hash": "7d583f1d8077d2fbdcb1d759b4e8523afa0d6b1e1637cd7bdf8f39eb9abb9a09"
+            "url": "https://github.com/BatchRouter/ZipWiz/releases/download/v0.3.1/zipwiz-windows-arm64-portable.zip",
+            "hash": "a8bbd66680ad83227f7624c34e8ad003d0ebecdd4fac39578ae7d401e5032a31"
         }
     },
     "bin": [
