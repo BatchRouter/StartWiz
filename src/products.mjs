@@ -257,6 +257,11 @@ export const products = [
     summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
     keywords: 'view partition table drives hard disk gpt image disk inventory',
     related: ['space', 'Find what uses disk space with SpaceWiz'],
+    scoop: {
+      package: 'diskwiz',
+      architecture: 'Windows x64',
+      scope: 'Installs the diskwiz command and a Start menu shortcut.',
+    },
   }),
   archiveRelease({
     id: 'api',
