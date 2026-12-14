@@ -123,7 +123,7 @@ export const products = [
   {
     id: 'zip',
     name: 'ZipWiz',
-    version: 'v0.3.1',
+    version: 'v0.3.2',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     checksums: 'SHA256SUMS',
     scoop: {
