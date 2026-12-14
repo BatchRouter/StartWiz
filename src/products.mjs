@@ -270,6 +270,11 @@ export const products = [
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     keywords: 'send test rest json get post patch requests',
+    scoop: {
+      package: 'apiwiz',
+      architecture: 'Windows x64',
+      scope: 'Installs the apiwiz command and a Start menu shortcut.',
+    },
   }),
   archiveRelease({
     id: 'grep',
