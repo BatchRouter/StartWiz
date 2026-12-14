@@ -11,6 +11,7 @@
   ];
   const productByName = new Map(products.map(name => [name, name.toLowerCase()]));
   const routes = new Map(products.map(name => [`/${name}/`, name]));
+  routes.set("/", "Wiz tools");
   for (const [name, key] of productByName) {
     if (name !== "DocWiz") routes.set(`/DocWiz/${key}/`, name);
   }
@@ -36,7 +37,8 @@
   const path = canonicalPath(location.pathname);
   const pageName = location.origin === origin && routes.get(path);
   if (!pageName) return;
-  const site = path.startsWith("/DocWiz/") ? "docwiz" : productByName.get(pageName);
+  const pageProduct = path === "/" ? "wiz" : productByName.get(pageName);
+  const site = path.startsWith("/DocWiz/") ? "docwiz" : pageProduct;
   const settingsSlot = document.querySelector("[data-wiz-analytics-footer]")
     ?? document.querySelector(".wiz-footer-identity")
     ?? document.querySelector("footer");
@@ -182,7 +184,7 @@
     }
     if (!pageViewSent) {
       pageViewSent = true;
-      send("page_view", { wiz_product: productByName.get(pageName) });
+      send("page_view", { wiz_product: pageProduct });
     }
     for (const [name, fields] of pendingActions.splice(0)) send(name, fields);
   }
