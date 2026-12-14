@@ -75,14 +75,20 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 }
 .catalog-button:hover { color: var(--canvas); background: #ffe590; }
 
-.tool-picker ul { margin: 0; padding: 0; list-style: none; }
-.tool-picker li + li { border-top: 1px solid var(--border); }
+.tool-picker ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tool-picker li:nth-child(n + 3) { border-top: 1px solid var(--border); }
 .tool-picker a {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: .1rem 1rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: .1rem;
   min-height: 44px;
   padding-block: .62rem;
   text-decoration: none;
@@ -92,6 +98,32 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .tool-picker a span { color: var(--muted); font-size: .88rem; }
 
 .downloads { padding-block: clamp(2.35rem, 5vw, 4rem); }
+
+.catalog-search {
+  max-width: 32rem;
+  margin-bottom: 1.2rem;
+}
+
+.catalog-search label {
+  display: block;
+  margin-bottom: .35rem;
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.catalog-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: .55rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.catalog-search input::placeholder { color: var(--muted); }
+.catalog-search [role="status"]:not(:empty) { margin-top: .35rem; color: var(--muted); font-size: .9rem; }
 
 .download-header {
   display: flex;
@@ -182,6 +214,7 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 }
 
 .products:has(.options[open]) { align-items: start; }
+.product[hidden] { display: none; }
 
 .product {
   --accent: #78e7bb;
@@ -199,6 +232,12 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .copy { --accent: #ffc46b; --accent-bg: #493b26; }
 .zip { --accent: #57dcca; --accent-bg: #21413c; }
 .mcp { --accent: #8ab8ff; --accent-bg: #273952; }
+.disk { --accent: #6ed3f0; --accent-bg: #182833; }
+.api { --accent: #73e3ec; --accent-bg: #17292c; }
+.grep { --accent: #ffa97e; --accent-bg: #2a211c; }
+.hash { --accent: #f7d56f; --accent-bg: #2a2517; }
+.watch { --accent: #f79a9a; --accent-bg: #2b1d23; }
+.bench { --accent: #9bdc91; --accent-bg: #1e2a20; }
 
 .product-top {
   display: flex;
@@ -331,6 +370,26 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .alt-downloads dd { margin: .23rem 0 0; color: var(--muted); font-size: .88rem; }
 .alt-downloads ul { display: grid; gap: .16rem; padding-left: 1.2rem; margin: 0; }
 .alt-downloads p { margin-bottom: .35rem; }
+
+.install-command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .55rem;
+}
+
+.install-command code { min-width: 0; }
+.install-command [role="status"]:not(:empty) { flex-basis: 100%; }
+.command-copy {
+  padding: .3rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+}
+.command-copy:hover { border-color: var(--accent); color: var(--accent); }
 
 .platform-download { margin-bottom: .8rem; }
 

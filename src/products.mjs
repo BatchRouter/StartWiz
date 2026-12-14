@@ -4,12 +4,41 @@ export const platforms = [
   { id: 'linux', name: 'Linux', hashCommand: "sha256sum 'filename'" },
 ];
 
+function archiveRelease(product) {
+  const archive = `${product.name.toLowerCase()}-${product.version.slice(1)}`;
+  return {
+    ...product,
+    icon: `${product.name.toLowerCase()}-mark.svg`,
+    checksums: 'SHA256SUMS',
+    windowsVersionFlag: '',
+    windowsInstallRequirements: 'Use 64-bit PowerShell and curl.exe on x64 Windows.',
+    unixVersionFlag: '',
+    unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
+    downloads: {
+      windows: {
+        primary: ['ZIP for x64', `${archive}-x86_64-pc-windows-msvc.zip`],
+      },
+      macos: {
+        primary: ['Tar archive for Apple silicon', `${archive}-aarch64-apple-darwin.tar.gz`],
+        portable: [['Tar archive for Intel', `${archive}-x86_64-apple-darwin.tar.gz`]],
+      },
+      linux: {
+        primary: ['Tar archive for x64', `${archive}-x86_64-unknown-linux-gnu.tar.gz`],
+        requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
+      },
+    },
+  };
+}
+
 export const products = [
   {
     id: 'space',
     name: 'SpaceWiz',
     version: 'v0.6.0',
+    task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
+    keywords: 'disk space analyzer largest folders large files big files free up storage drive full cleanup treemap',
+    related: ['disk', 'Inspect partitions with DiskWiz'],
     checksums: 'SHA256SUMS.txt',
     scoop: { package: 'spacewiz', architecture: 'Windows x64' },
     research: [
@@ -42,7 +71,10 @@ export const products = [
     id: 'search',
     name: 'SearchWiz',
     version: 'v0.4.0',
+    task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
+    keywords: 'search filenames locate a directory local file finder',
+    related: ['grep', 'Search file contents with GrepWiz'],
     checksums: 'SHA256SUMS',
     scoop: { package: 'searchwiz', architecture: 'Windows x64' },
     research: [
@@ -75,7 +107,9 @@ export const products = [
     id: 'copy',
     name: 'CopyWiz',
     version: 'v0.4.0',
+    task: 'Copy and verify files',
     summary: 'Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.',
+    keywords: 'transfer backup folders command line verify file copy',
     checksums: 'SHA256SUMS',
     scoop: { package: 'copywiz', architecture: 'Windows x64 or ARM64' },
     research: [
@@ -124,7 +158,9 @@ export const products = [
     id: 'zip',
     name: 'ZipWiz',
     version: 'v0.3.3',
+    task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
+    keywords: 'open zip unzip 7z tar gzip compress files archive manager',
     checksums: 'SHA256SUMS',
     scoop: {
       package: 'zipwiz',
@@ -181,7 +217,9 @@ export const products = [
     id: 'mcp',
     name: 'McpWiz',
     version: 'v0.1.1',
+    task: 'Connect an MCP client',
     summary: 'Give MCP clients access to Wiz file tools through a local Model Context Protocol server.',
+    keywords: 'codex claude agent stdio mcp server',
     icon: 'mcpwiz.png',
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
     checksums: 'SHA256SUMS',
@@ -211,6 +249,82 @@ export const products = [
       },
     },
   },
+  archiveRelease({
+    id: 'disk',
+    name: 'DiskWiz',
+    version: 'v0.1.0',
+    task: 'Inspect disks and partitions',
+    summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
+    keywords: 'view partition table drives hard disk gpt image disk inventory',
+    related: ['space', 'Find what uses disk space with SpaceWiz'],
+    scoop: {
+      package: 'diskwiz',
+      architecture: 'Windows x64',
+      scope: 'Installs the diskwiz command and a Start menu shortcut.',
+    },
+  }),
+  archiveRelease({
+    id: 'api',
+    name: 'ApiWiz',
+    version: 'v0.1.0',
+    task: 'Build and test HTTP requests',
+    summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
+    keywords: 'send test rest json get post patch requests',
+    scoop: {
+      package: 'apiwiz',
+      architecture: 'Windows x64',
+      scope: 'Installs the apiwiz command and a Start menu shortcut.',
+    },
+  }),
+  archiveRelease({
+    id: 'grep',
+    name: 'GrepWiz',
+    version: 'v0.1.0',
+    task: 'Search inside files',
+    summary: 'Search the contents of files and streams, preview replacements and export structured matches.',
+    keywords: 'grep find file contents search text regex pattern replace matching lines',
+    related: ['search', 'Find files by name with SearchWiz'],
+    scoop: { package: 'grepwiz', architecture: 'Windows x64' },
+    research: [
+      ['Search benchmarks', 'https://github.com/BatchRouter/GrepWiz/tree/v0.1.0/benchmarks'],
+    ],
+  }),
+  archiveRelease({
+    id: 'hash',
+    name: 'HashWiz',
+    version: 'v0.1.0',
+    task: 'Check hashes and duplicates',
+    summary: 'Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.',
+    keywords: 'calculate sha256 file checksum duplicate files integrity compare hashes',
+    scoop: { package: 'hashwiz', architecture: 'Windows x64' },
+    research: [
+      ['Hashing benchmarks', 'https://github.com/BatchRouter/HashWiz/tree/v0.1.0/benchmarks'],
+    ],
+  }),
+  archiveRelease({
+    id: 'watch',
+    name: 'WatchWiz',
+    version: 'v0.1.0',
+    task: 'Watch a folder for changes',
+    summary: 'Stream file and folder changes from the terminal as readable lines or JSON events.',
+    keywords: 'monitor directory filesystem changes detect create modify rename delete files',
+    scoop: { package: 'watchwiz', architecture: 'Windows x64' },
+    research: [
+      ['Event latency benchmarks', 'https://github.com/BatchRouter/WatchWiz/tree/v0.1.0/bench'],
+    ],
+  }),
+  archiveRelease({
+    id: 'bench',
+    name: 'BenchWiz',
+    version: 'v0.1.0',
+    task: 'Time commands and file I/O',
+    summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
+    keywords: 'benchmark command runtime performance launch elapsed time read write speed',
+    scoop: { package: 'benchwiz', architecture: 'Windows x64' },
+    research: [
+      ['Timing measurements', 'https://github.com/BatchRouter/BenchWiz/tree/v0.1.0/research/startup-and-io'],
+    ],
+  }),
 ];
 
 export function scriptFor(product, platform) {
@@ -218,10 +332,11 @@ export function scriptFor(product, platform) {
   if (downloads[platform].installScript === false) return null;
 
   if (platform === 'windows') {
+    const versionArguments = [product.windowsVersionFlag ?? '-Version', version].filter(Boolean).join(' ');
     return {
       file: 'install.ps1',
-      command: `powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 -Version ${version}`,
-      requirements: 'Run in Windows PowerShell on a supported Windows system.',
+      command: `powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 ${versionArguments}`,
+      requirements: product.windowsInstallRequirements ?? 'Run in Windows PowerShell on a supported Windows system.',
     };
   }
 

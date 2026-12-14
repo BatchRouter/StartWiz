@@ -1,8 +1,8 @@
 # StartWiz
 
-StartWiz helps you find the right Wiz file tool installer for your computer and verify it against the release published by [BatchRouter](https://batchrouter.com).
+StartWiz helps you find the right Wiz tool installer for your computer and verify it against the release published by [BatchRouter](https://batchrouter.com).
 
-[Browse downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Verify a download](https://batchrouter.github.io/StartWiz/#verify) · [Wiz suite](#the-wiz-family)
+[Browse downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Verify a download](https://batchrouter.github.io/StartWiz/#verify) · [DocWiz manuals](https://batchrouter.github.io/DocWiz/)
 
 ![Example download workflow in StartWiz from Linux to the CopyWiz DEB and its SHA-256 manifest.](docs/media/readme.png)
 
@@ -12,7 +12,7 @@ For example, select **Linux** on an x64 Debian or Ubuntu system, choose **DEB fo
 
 Open [StartWiz](https://batchrouter.github.io/StartWiz/) in a browser and select your operating system. The site lists native installers, portable archives and terminal install commands where available.
 
-On Windows, expand **Other downloads and commands** for the [Scoop](https://scoop.sh/) command and supported architectures. Scoop installs the version pinned in the published manifest. On macOS and Linux, the same panel shows archive variants and shell instructions where the release supports them.
+On Windows, expand **Other downloads and commands** for the supported architectures and install commands. Where a [Scoop](https://scoop.sh/) command is available, it installs the version pinned in the published manifest. On macOS and Linux, the same panel shows archive variants and shell instructions where the release supports them.
 
 ## Quick start
 
@@ -22,9 +22,10 @@ On Windows, expand **Other downloads and commands** for the [Scoop](https://scoo
 
 ## Features
 
-- Find the tool by task, then use the operating system picker to see its packages.
+- Find tools by name or search for a task such as finding duplicate files. Use the operating system picker to see packages for your computer.
 - Compare native and portable downloads by architecture with prerequisites beside the terminal commands.
 - Find the exact release notes and checksums for every pinned release.
+- Open the corresponding DocWiz manual to learn how to use the tool.
 
 ## Research and benchmarks
 
@@ -43,6 +44,8 @@ Open `dist/index.html` in a browser. The generated site also works under a GitHu
 
 The product catalog in `src/products.mjs` pins the version and published filenames for each product. Add a release after its product site and assets are publicly reachable. Choose the supported native installer as the primary link for each operating system, or a portable archive for an archive-only release. List additional downloads under their platform and architecture, and use the exact tag in script commands. Run `npm run verify:downloads` to confirm that GitHub lists every linked asset and that its SHA-256 manifest covers the downloads.
 
+Generate a Scoop pin from the public Windows archive with `python scripts/scoop-manifests.py --write PRODUCT --version vX.Y.Z`. The generator checks the downloaded archive against its release digest and SHA-256 manifest before writing a pin.
+
 ### Deploy and release
 
 Select **GitHub Actions** as the Pages source in the repository settings. The Pages workflow builds and deploys updates from `main`. CI checks pushes and pull requests for `dev` and `main`.
@@ -57,6 +60,13 @@ Tag a commit on `main` with the version in `package.json` to build the site and 
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
 - [McpWiz](https://batchrouter.github.io/McpWiz/) connects MCP clients to Wiz file tools.
 - [CoreWiz](https://batchrouter.github.io/CoreWiz/) provides shared libraries and the development workspace.
+- [DiskWiz](https://batchrouter.github.io/DiskWiz/) inspects disks and plans partition layouts.
+- [ApiWiz](https://batchrouter.github.io/ApiWiz/) builds HTTP requests and inspects responses.
+- [GrepWiz](https://batchrouter.github.io/GrepWiz/) searches file contents and previews replacements.
+- [HashWiz](https://batchrouter.github.io/HashWiz/) computes and verifies checksums and finds identical files.
+- [WatchWiz](https://batchrouter.github.io/WatchWiz/) reports file and folder changes as they happen.
+- [BenchWiz](https://batchrouter.github.io/BenchWiz/) measures command runtimes and temporary-file I/O.
+- [DocWiz](https://batchrouter.github.io/DocWiz/) publishes manuals for the Wiz suite.
 
 ## License
 
