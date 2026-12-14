@@ -1,8 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { platforms, products, scriptFor } from '../src/products.mjs';
+import { runInNewContext } from 'node:vm';
+import { developerResources, platforms, products, releaseCatalog, scriptFor, windowsPreviews } from '../src/products.mjs';
 import { productUrls, renderPage } from './render.mjs';
+import { verify } from './verify-downloads.mjs';
 
 const template = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
 const page = renderPage(template);
@@ -16,17 +18,17 @@ test('exposes the native platform controls and all product/platform combinations
     assert.ok(css.includes(`#platform-${id}:checked`));
     assert.equal(page.split(`class="platform-download ${id}"`).length - 1, products.length);
   }
-  assert.doesNotMatch(page, /<!-- (TOOL_PICKER|PLATFORM_PICKER|PRODUCTS|HASH_COMMANDS) -->/);
+  assert.doesNotMatch(page, /<!-- (TOOL_PICKER|PLATFORM_PICKER|PRODUCTS|WINDOWS_PREVIEWS|DEVELOPER_RESOURCES|HASH_COMMANDS) -->/);
 });
 
 test('describes the complete crawlable catalog in the page schema', () => {
   const schema = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   assert.equal(schema['@type'], 'CollectionPage');
   assert.equal(schema.mainEntity['@type'], 'ItemList');
-  assert.equal(schema.mainEntity.numberOfItems, products.length);
+  assert.equal(schema.mainEntity.numberOfItems, releaseCatalog.length);
   assert.deepEqual(schema.mainEntity.itemListElement.map(({ position, item }) => ({
     position, name: item.name, url: item.url, version: item.softwareVersion,
-  })), products.map((product, index) => ({
+  })), releaseCatalog.map((product, index) => ({
     position: index + 1,
     name: product.name,
     url: productUrls(product).site,
@@ -34,8 +36,101 @@ test('describes the complete crawlable catalog in the page schema', () => {
   })));
   assert.ok(page.includes('href="#product-grep">Search file contents with GrepWiz</a>'));
   assert.ok(page.includes('href="#product-space">Find what uses disk space with SpaceWiz</a>'));
-  assert.ok(page.includes('aria-controls="catalog-products"'));
-  assert.equal((page.match(/data-search="/g) ?? []).length, products.length);
+  assert.ok(page.includes('aria-controls="catalog-products catalog-previews catalog-resources"'));
+  assert.equal((page.match(/data-search="/g) ?? []).length, releaseCatalog.length);
+  for (const { item } of schema.mainEntity.itemListElement.slice(products.length, -1)) {
+    assert.deepEqual(item.operatingSystem, ['Windows 11 x64']);
+  }
+  assert.equal(schema.mainEntity.itemListElement.at(-1).item['@type'], 'WebApplication');
+});
+
+test('links the independent Windows preview releases and developer downloads in separate groups', () => {
+  const previews = page.match(/<section class="catalog-group" aria-labelledby="windows-previews">[\s\S]+?<\/section>/)?.[0];
+  const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
+  assert.ok(previews && resources);
+  assert.match(previews, /Windows 11 x64 previews/);
+  assert.equal((previews.match(/Pre-release v0\.1\.0/g) ?? []).length, 3);
+  for (const name of ['ShellWiz', 'FileWiz', 'KeyWiz']) {
+    const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
+    assert.ok(card);
+    const repo = `https://github.com/BatchRouter/${name}`;
+    for (const url of [
+      `${repo}/releases/download/v0.1.0/${name}-windows-x64.zip`,
+      `${repo}/releases/download/v0.1.0/SHA256SUMS`,
+      `${repo}/releases/tag/v0.1.0`,
+      `https://batchrouter.github.io/${name}/`,
+    ]) assert.ok(card.includes(`href="${url}"`), url);
+    assert.doesNotMatch(card, /DocWiz|Scoop|install\.(ps1|sh)|platform-download/i);
+  }
+  const designWiz = 'https://github.com/BatchRouter/DesignWiz/releases';
+  for (const url of [
+    'https://batchrouter.github.io/DesignWiz/#settings',
+    `${designWiz}/tag/v0.2.0`,
+    `${designWiz}/download/v0.2.0/DesignWiz-gallery-0.2.0.zip`,
+    `${designWiz}/download/v0.2.0/batchrouter-designwiz-0.2.0.tgz`,
+    `${designWiz}/download/v0.2.0/SHA256SUMS`,
+  ]) assert.ok(resources.includes(`href="${url}"`), url);
+});
+
+test('catalog filtering keeps the live count and hides groups without matches', async () => {
+  const script = await readFile(new URL('../src/catalog.js', import.meta.url), 'utf8');
+  const cards = ['SpaceWiz disk space', 'FileWiz file manager', 'DesignWiz design gallery']
+    .map((search) => ({ dataset: { search }, hidden: false }));
+  const groups = cards.slice(1).map((card) => ({ querySelector: () => !card.hidden }));
+  let filter;
+  let openLink;
+  const field = { value: '', addEventListener: (_, listener) => { filter = listener; } };
+  const status = {};
+  const document = {
+    querySelector: () => ({}),
+    querySelectorAll: (selector) => selector === '.catalog-group' ? groups : cards,
+    getElementById: (id) => ({
+      'tool-query': field,
+      'catalog-status': status,
+      'developer-resources': { closest: () => groups[1].hidden ? groups[1] : null },
+      main: { addEventListener: (_, listener) => { openLink = listener; } },
+    })[id],
+  };
+
+  runInNewContext(script, { document, navigator: {} });
+  field.value = 'file manager';
+  filter();
+  assert.deepEqual(cards.map(({ hidden }) => hidden), [true, false, true]);
+  assert.deepEqual(groups.map(({ hidden }) => hidden), [false, true]);
+  assert.equal(status.textContent, '1 tool found.');
+
+  openLink({ target: { closest: () => ({ hash: '#developer-resources' }) } });
+  assert.equal(field.value, '');
+  assert.ok(cards.every(({ hidden }) => !hidden));
+  assert.equal(status.textContent, '');
+});
+
+test('verifies preview metadata and both developer artifacts against their release checksums', async () => {
+  const digest = '2'.repeat(64);
+  const fixture = (product, { prerelease = product.prerelease, omitHash } = {}) => {
+    const filenames = product.assets.map(([, filename]) => filename);
+    const urls = productUrls(product);
+    return async (url) => {
+      if (url === `https://api.github.com/repos/BatchRouter/${product.name}/releases/tags/${product.version}`) {
+        return Response.json({
+          draft: false,
+          prerelease,
+          assets: [...filenames, product.checksums].map((name) => ({ name, digest: `sha256:${digest}` })),
+        });
+      }
+      assert.equal(url, urls.asset(product.checksums));
+      return new Response(filenames.filter((filename) => filename !== omitHash).map((filename) => `${digest}  ${filename}\n`).join(''));
+    };
+  };
+  for (const preview of windowsPreviews) {
+    assert.equal(await verify(preview, fixture(preview)), 1);
+  }
+  const [preview] = windowsPreviews;
+  await assert.rejects(verify(preview, fixture(preview, { prerelease: false })), /Expected a pre-release/);
+  const [designWiz] = developerResources;
+  assert.equal(await verify(designWiz, fixture(designWiz)), 2);
+  const omitHash = 'batchrouter-designwiz-0.2.0.tgz';
+  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.2\.0\.tgz/);
 });
 
 test('renders copy controls with fixed product, platform and command method values', () => {
