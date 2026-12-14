@@ -22,7 +22,7 @@ On Windows, expand **Other downloads and commands** for the supported architectu
 
 ## Features
 
-- Find the tool by task, then use the operating system picker to see its packages.
+- Find tools by name or search for a task such as finding duplicate files. Use the operating system picker to see packages for your computer.
 - Compare native and portable downloads by architecture with prerequisites beside the terminal commands.
 - Find the exact release notes and checksums for every pinned release.
 - Open the corresponding DocWiz manual to learn how to use the tool.

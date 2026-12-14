@@ -37,6 +37,8 @@ export const products = [
     version: 'v0.6.0',
     task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
+    keywords: 'disk space analyzer largest folders large files big files free up storage drive full cleanup treemap',
+    related: ['disk', 'Inspect partitions with DiskWiz'],
     checksums: 'SHA256SUMS.txt',
     scoop: { package: 'spacewiz', architecture: 'Windows x64' },
     research: [
@@ -71,6 +73,8 @@ export const products = [
     version: 'v0.4.0',
     task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
+    keywords: 'search filenames locate a directory local file finder',
+    related: ['grep', 'Search file contents with GrepWiz'],
     checksums: 'SHA256SUMS',
     scoop: { package: 'searchwiz', architecture: 'Windows x64' },
     research: [
@@ -105,6 +109,7 @@ export const products = [
     version: 'v0.4.0',
     task: 'Copy and verify files',
     summary: 'Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.',
+    keywords: 'transfer backup folders command line verify file copy',
     checksums: 'SHA256SUMS',
     scoop: { package: 'copywiz', architecture: 'Windows x64 or ARM64' },
     research: [
@@ -155,6 +160,7 @@ export const products = [
     version: 'v0.3.3',
     task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
+    keywords: 'open zip unzip 7z tar gzip compress files archive manager',
     checksums: 'SHA256SUMS',
     scoop: {
       package: 'zipwiz',
@@ -213,6 +219,7 @@ export const products = [
     version: 'v0.1.1',
     task: 'Connect an MCP client',
     summary: 'Give MCP clients access to Wiz file tools through a local Model Context Protocol server.',
+    keywords: 'codex claude agent stdio mcp server',
     icon: 'mcpwiz.png',
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
     checksums: 'SHA256SUMS',
@@ -248,6 +255,8 @@ export const products = [
     version: 'v0.1.0',
     task: 'Inspect disks and partitions',
     summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
+    keywords: 'view partition table drives hard disk gpt image disk inventory',
+    related: ['space', 'Find what uses disk space with SpaceWiz'],
   }),
   archiveRelease({
     id: 'api',
@@ -255,6 +264,7 @@ export const products = [
     version: 'v0.1.0',
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
+    keywords: 'send test rest json get post patch requests',
   }),
   archiveRelease({
     id: 'grep',
@@ -262,6 +272,9 @@ export const products = [
     version: 'v0.1.0',
     task: 'Search inside files',
     summary: 'Search the contents of files and streams, preview replacements and export structured matches.',
+    keywords: 'grep find file contents search text regex pattern replace matching lines',
+    related: ['search', 'Find files by name with SearchWiz'],
+    scoop: { package: 'grepwiz', architecture: 'Windows x64' },
     research: [
       ['Search benchmarks', 'https://github.com/BatchRouter/GrepWiz/tree/v0.1.0/benchmarks'],
     ],
@@ -272,6 +285,8 @@ export const products = [
     version: 'v0.1.0',
     task: 'Check hashes and duplicates',
     summary: 'Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.',
+    keywords: 'calculate sha256 file checksum duplicate files integrity compare hashes',
+    scoop: { package: 'hashwiz', architecture: 'Windows x64' },
     research: [
       ['Hashing benchmarks', 'https://github.com/BatchRouter/HashWiz/tree/v0.1.0/benchmarks'],
     ],
@@ -282,6 +297,8 @@ export const products = [
     version: 'v0.1.0',
     task: 'Watch a folder for changes',
     summary: 'Stream file and folder changes from the terminal as readable lines or JSON events.',
+    keywords: 'monitor directory filesystem changes detect create modify rename delete files',
+    scoop: { package: 'watchwiz', architecture: 'Windows x64' },
     research: [
       ['Event latency benchmarks', 'https://github.com/BatchRouter/WatchWiz/tree/v0.1.0/bench'],
     ],
@@ -292,6 +309,8 @@ export const products = [
     version: 'v0.1.0',
     task: 'Time commands and file I/O',
     summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
+    keywords: 'benchmark command runtime performance launch elapsed time read write speed',
+    scoop: { package: 'benchwiz', architecture: 'Windows x64' },
     research: [
       ['Timing measurements', 'https://github.com/BatchRouter/BenchWiz/tree/v0.1.0/research/startup-and-io'],
     ],

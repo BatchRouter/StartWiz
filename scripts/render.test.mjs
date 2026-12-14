@@ -19,6 +19,40 @@ test('exposes the native platform controls and all product/platform combinations
   assert.doesNotMatch(page, /<!-- (TOOL_PICKER|PLATFORM_PICKER|PRODUCTS|HASH_COMMANDS) -->/);
 });
 
+test('describes the complete crawlable catalog in the page schema', () => {
+  const schema = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  assert.equal(schema['@type'], 'CollectionPage');
+  assert.equal(schema.mainEntity['@type'], 'ItemList');
+  assert.equal(schema.mainEntity.numberOfItems, products.length);
+  assert.deepEqual(schema.mainEntity.itemListElement.map(({ position, item }) => ({
+    position, name: item.name, url: item.url, version: item.softwareVersion,
+  })), products.map((product, index) => ({
+    position: index + 1,
+    name: product.name,
+    url: productUrls(product).site,
+    version: product.version.slice(1),
+  })));
+  assert.ok(page.includes('href="#product-grep">Search file contents with GrepWiz</a>'));
+  assert.ok(page.includes('href="#product-space">Find what uses disk space with SpaceWiz</a>'));
+  assert.ok(page.includes('aria-controls="catalog-products"'));
+  assert.equal((page.match(/data-search="/g) ?? []).length, products.length);
+});
+
+test('renders copy controls with fixed product, platform and command method values', () => {
+  const entries = [...page.matchAll(/data-wiz-install-copy data-wiz-product="([^"]+)" data-wiz-os="([^"]+)" data-wiz-method="([^"]+)"/g)]
+    .map(([, product, os, method]) => `${product}/${os}/${method}`);
+  const expected = products.flatMap((product) => platforms.flatMap(({ id }) => {
+    const script = scriptFor(product, id);
+    const prefix = `${product.name.toLowerCase()}/${id}`;
+    return [
+      ...(script ? [`${prefix}/script`] : []),
+      ...(script?.quickCommand ? [`${prefix}/quick-install`] : []),
+      ...(id === 'windows' && product.scoop ? [`${prefix}/scoop`] : []),
+    ];
+  }));
+  assert.deepEqual(entries.sort(), expected.sort());
+});
+
 for (const product of products) {
   test(`renders pinned installers, archives, scripts and SHA-256 link for ${product.name}`, () => {
     const { asset, source, manual, release, site } = productUrls(product);
@@ -112,7 +146,7 @@ test('links the exact McpWiz archives, install commands, and client setup in its
   assert.ok(card.includes('href="https://batchrouter.github.io/McpWiz/#connect"'));
   assert.ok(card.includes(`href="${release}SHA256SUMS"`));
   for (const [platform, [primary, alternate]] of Object.entries(archives)) {
-    const pane = card.split(`class="platform-download ${platform}">`)[1].split('</div>')[0];
+    const pane = card.split(`class="platform-download ${platform}">`)[1].split('\n            </div>')[0];
     assert.ok(pane.includes(`class="primary" href="${release}${primary}"`));
     assert.ok(pane.includes(`href="${release}${alternate}"`));
     if (platform === 'windows') {

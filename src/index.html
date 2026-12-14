@@ -7,18 +7,19 @@
     <link rel="stylesheet" href="./styles.css">
     <link rel="icon" type="image/png" sizes="128x128" href="./assets/startwiz-mark.png">
     <script defer src="./platform.js"></script>
+    <script defer src="./catalog.js"></script>
     <!-- wiz:assets -->
     <link rel="stylesheet" href="./assets/wiz-shell.css">
     <!-- /wiz:assets -->
     <!-- wiz:seo -->
-    <title>StartWiz | Download the Wiz Tools</title>
-    <meta name="description" content="Download the Wiz tools for Windows, macOS and Linux. Find installers, portable archives and SHA-256 checksums, and read the DocWiz manuals.">
+    <title>Wiz Tools for Windows, macOS and Linux | StartWiz</title>
+    <meta name="description" content="Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.">
     <link rel="canonical" href="https://batchrouter.github.io/StartWiz/">
     <meta name="robots" content="max-image-preview:large">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="StartWiz">
-    <meta property="og:title" content="StartWiz | Download the Wiz Tools">
-    <meta property="og:description" content="Download the Wiz tools for Windows, macOS and Linux. Find installers, portable archives and SHA-256 checksums, and read the DocWiz manuals.">
+    <meta property="og:title" content="Wiz Tools for Windows, macOS and Linux | StartWiz">
+    <meta property="og:description" content="Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.">
     <meta property="og:url" content="https://batchrouter.github.io/StartWiz/">
     <meta property="og:image" content="https://batchrouter.github.io/StartWiz/assets/social-card.png">
     <meta property="og:image:type" content="image/png">
@@ -26,8 +27,8 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="StartWiz installers, archives and SHA-256 manifests for Windows, macOS and Linux.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="StartWiz | Download the Wiz Tools">
-    <meta name="twitter:description" content="Download the Wiz tools for Windows, macOS and Linux. Find installers, portable archives and SHA-256 checksums, and read the DocWiz manuals.">
+    <meta name="twitter:title" content="Wiz Tools for Windows, macOS and Linux | StartWiz">
+    <meta name="twitter:description" content="Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.">
     <meta name="twitter:image" content="https://batchrouter.github.io/StartWiz/assets/social-card.png">
     <meta name="twitter:image:alt" content="StartWiz installers, archives and SHA-256 manifests for Windows, macOS and Linux.">
     <script type="application/ld+json">
@@ -35,13 +36,13 @@
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       "url": "https://batchrouter.github.io/StartWiz/",
-      "description": "Download the Wiz tools for Windows, macOS and Linux. Find installers, portable archives and SHA-256 checksums, and read the DocWiz manuals.",
+      "description": "Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.",
       "publisher": {
         "@type": "Organization",
         "name": "BatchRouter",
         "url": "https://batchrouter.com/"
       },
-      "name": "StartWiz | Download the Wiz Tools"
+      "name": "Wiz Tools for Windows, macOS and Linux | StartWiz"
     }
     </script>
     <!-- /wiz:seo -->
@@ -69,7 +70,7 @@
         <div class="shell intro-layout">
           <div class="intro-copy">
             <h1 id="intro-title">Download the Wiz tools</h1>
-            <p>Find the right installer for your computer. Each release includes a SHA-256 manifest so you can verify the file you download.</p>
+            <p>Find open-source tools for disk usage, file search, checksums, archives and API testing. Choose an installer or portable package and verify it with SHA-256.</p>
             <div class="intro-actions">
               <a class="catalog-button" href="#downloads">Browse downloads</a>
               <a href="#verify">Verify a download</a>
@@ -96,7 +97,12 @@
             </div>
           </fieldset>
         </div>
-        <div class="products">
+        <div class="catalog-search" role="search" aria-label="Tool catalog" hidden>
+          <label for="tool-query">Find a tool by name or task</label>
+          <input id="tool-query" type="search" placeholder="Try disk space or duplicate files" aria-controls="catalog-products" autocomplete="off">
+          <p id="catalog-status" role="status"></p>
+        </div>
+        <div class="products" id="catalog-products">
 <!-- PRODUCTS -->
         </div>
       </section>
