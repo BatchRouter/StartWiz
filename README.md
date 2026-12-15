@@ -1,8 +1,20 @@
-<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> StartWiz</h1>
-
-Pick and install Wiz tools from one terminal menu.
+<p align="center"><img src=".github/wiz-mark.svg" width="96" height="96" alt=""></p>
+<h1 align="center">StartWiz</h1>
+<p align="center">Choose and install Wiz tools from your desktop or terminal.</p>
 
 ## Install
+
+### Universal installer
+
+[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.11/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.11/SHA256SUMS)
+
+Open the file with the [ExeWiz launcher](https://batchrouter.github.io/ExeWiz/#download). You’ll need an internet connection. StartWiz supports Windows, macOS and Linux on x64 and ARM64. Available tools vary by system. You can also use the [native downloads](https://batchrouter.github.io/StartWiz/#downloads).
+
+Choose a tool, review its version and confirm the installation. StartWiz downloads the package and verifies its SHA-256 checksum. You can also open a tool’s own .ewz file from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads) to go straight to its review screen. ShellWiz, FileWiz and KeyWiz require Windows 11 x64.
+
+<p align="center"><img src="docs/media/startwiz-setup.png" width="500" alt="StartWiz Setup lists the tools available for this Windows x64 computer."></p>
+
+### Terminal picker
 
 Run the command for your system in an interactive terminal.
 
@@ -45,17 +57,17 @@ Use Windows PowerShell 5.1 or PowerShell 7 with curl.exe, or a POSIX shell with 
 
 ## Quick start
 
-Use the web catalog for a specific package, architecture, or portable archive.
+Use the web catalog for a tool-specific .ewz installer or a native package, architecture, or portable archive.
 
 1. Choose the installer or archive for your operating system and processor.
-2. Download its product card’s **SHA-256 manifest**. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
-3. Check that the calculated hash matches the entry for that filename. Then run the native installer or follow the platform instructions under the download options.
+2. Use **Installer SHA-256** for an .ewz file or the product card’s **SHA-256 manifest** for a native package. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
+3. Check that the calculated hash matches the entry for that filename. Open .ewz files in ExeWiz. For native packages, run the installer or follow the platform instructions under the download options.
 
 On Windows, expand **Other downloads and commands** for the supported architectures and install commands. Where a [Scoop](https://scoop.sh/) command is available, it installs the version pinned in the published manifest. On macOS and Linux, the same panel shows archive variants and shell instructions where the release supports them.
 
 ## Features
 
-- Pick one or more compatible Wiz tools and review the plan in the terminal before installing.
+- Pick one or more compatible Wiz tools and review the plan in StartWiz before installing.
 - Find tools by name or search for a task such as finding duplicate files. Use the operating system picker to see packages for your computer.
 - Compare native and portable downloads by architecture with prerequisites beside the terminal commands.
 - Find the exact release notes and checksums for every pinned release.
@@ -92,7 +104,15 @@ Select **GitHub Actions** as the Pages source in the repository settings. The Pa
 
 Refresh the terminal recipes with `node scripts/terminal-catalog.mjs --refresh ProductName` when changing a product pin. Omit the product name to refresh all installable products, or use `--generate` to update the Rust catalog from existing pins after a wording change. Review the asset digests and generated Rust data. Keep the launcher URLs, `package.json`, and `terminal/Cargo.toml` on the same release version.
 
-Tag the reviewed `main` commit to build the six native pickers, hash-pinned launch scripts, site archive and SHA-256 manifest. The release workflow checks each native binary before publication. After the immutable release is public, run the Pages workflow on `main`. It compares the launcher bytes to the published digests before deployment. For `v0.2.10`, the archive is `startwiz-v0.2.10.tar.gz`. To reproduce the site package locally, put the six native files in `release/` and run `bash scripts/package-site.sh v0.2.10` with GNU tar.
+Tag the reviewed `main` commit to build the six terminal pickers and six desktop setup binaries. The release workflow checks each native binary, then uses the pinned [ExeWiz packager](https://github.com/BatchRouter/ExeWiz) to build the general installer and each tool’s focused installer. All installers, terminal pickers, launch scripts and the site archive are listed in `SHA256SUMS`.
+
+After the immutable release is public, run the Pages workflow on `main`. It checks the package list, checksums and launcher bytes against the release before deploying.
+
+To reproduce the release files, put the six terminal binaries in `release/` and the desktop binaries in `setup-binaries/`. Name each desktop binary `startwiz-setup-{windows,linux,macos}-{x64,arm64}` with an additional `.exe` on Windows. Use GNU tar and the same ExeWiz revision as the release workflow.
+
+```sh
+EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.11 setup-binaries
+```
 
 ## The Wiz family
 

@@ -25,6 +25,13 @@ jobs:
       - run: cargo fmt --manifest-path terminal/Cargo.toml --all -- --check
       - run: cargo clippy --locked --manifest-path terminal/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --locked --manifest-path terminal/Cargo.toml --all-targets
+      - name: Test the ExeWiz installer on Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libgl1-mesa-dev libxkbcommon-dev libwayland-dev
+          cargo fmt --manifest-path desktop/Cargo.toml --all -- --check
+          cargo clippy --locked --manifest-path desktop/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --manifest-path desktop/Cargo.toml --all-targets
 
   windows:
     runs-on: windows-2022
@@ -35,5 +42,6 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo test --locked --manifest-path terminal/Cargo.toml --all-targets
+      - run: cargo test --locked --manifest-path desktop/Cargo.toml --all-targets
       - run: |
           $null = [scriptblock]::Create((Get-Content -Raw src/install.ps1))

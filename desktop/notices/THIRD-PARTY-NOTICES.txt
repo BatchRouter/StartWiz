@@ -1,0 +1,23 @@
+Wiz UI
+See CoreWiz-LICENSE.txt and Wiz-UI-NOTICE.txt.
+Sources are from https://github.com/BatchRouter/CoreWiz/tree/1fa481a1c7085cf87942520ec73e61e03dbf0997
+
+Wiz Inter
+See Inter-LICENSE.txt. CoreWiz ships an Inter 4.1 subset for desktop apps.
+
+The following font license files accompany epaint_default_fonts 0.34.3.
+See https://crates.io/crates/epaint_default_fonts/0.34.3
+
+Hack Regular
+See Hack-Regular-LICENSE.txt.
+
+Noto Emoji Regular
+Copyright 2013 Google Inc. All Rights Reserved.
+See Noto-Emoji-OFL.txt.
+
+Ubuntu Light
+Copyright 2011 Canonical Ltd.
+See Ubuntu-Light-UFL.txt.
+
+emoji-icon-font
+See Emoji-Icon-Font-LICENSE.txt.

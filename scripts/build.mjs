@@ -5,10 +5,11 @@ import { renderPage } from './render.mjs';
 const source = new URL('../src/', import.meta.url);
 const target = new URL('../dist/', import.meta.url);
 const template = await readFile(new URL('index.html', source), 'utf8');
+const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
 await mkdir(target, { recursive: true });
 await Promise.all([
-  writeFile(new URL('index.html', target), renderPage(template)),
+  writeFile(new URL('index.html', target), renderPage(template, version)),
   copyFile(new URL('styles.css', source), new URL('styles.css', target)),
   copyFile(new URL('platform.js', source), new URL('platform.js', target)),
   copyFile(new URL('catalog.js', source), new URL('catalog.js', target)),
@@ -17,5 +18,4 @@ await Promise.all([
   copyFile(new URL('../LICENSE', import.meta.url), new URL('LICENSE', target)),
 ]);
 
-const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
 await launchers(target, version, process.env.STARTWIZ_BINARIES);

@@ -5,7 +5,7 @@ static RELEASES: &[Release] = &[
         id: "spacewiz",
         name: "SpaceWiz",
         summary: "See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.",
-        version: "v0.6.3",
+        version: "v0.6.4",
         preview: false,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell("-Version"), "install.ps1", 4305, "1dcaea73caaa368b2f4d9dec63207c23a2fa483cccb6313b1935a45138e03e74"),
@@ -18,7 +18,7 @@ static RELEASES: &[Release] = &[
         id: "searchwiz",
         name: "SearchWiz",
         summary: "Find files and folders by name from a local index, on your desktop or in your terminal.",
-        version: "v0.4.3",
+        version: "v0.4.4",
         preview: false,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell("-Version"), "install.ps1", 4515, "3911c928644dae34681bd99ccc6eec3d5d9c0370256f8c74bf8683d33d05da18"),
@@ -31,7 +31,7 @@ static RELEASES: &[Release] = &[
         id: "copywiz",
         name: "CopyWiz",
         summary: "Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.",
-        version: "v0.4.0",
+        version: "v0.4.1",
         preview: false,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell("-Version"), "install.ps1", 4946, "6d40a6a7de3deb72852384e68edf8b885532b4ba61c58cde11945026a8056887"),
@@ -46,11 +46,11 @@ static RELEASES: &[Release] = &[
         id: "zipwiz",
         name: "ZipWiz",
         summary: "Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.",
-        version: "v0.3.6",
+        version: "v0.3.7",
         preview: false,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Setup, "zipwiz-windows-x64-setup.exe", 9793264, "da131db34ef9a953598b3671660d257ee82584df96dc26ca788c3ca84d866865"),
-            Recipe::new("windows", "aarch64", Method::Setup, "zipwiz-windows-arm64-setup.exe", 9010202, "d6b435a1fcb547824969f199e853164754ac20dc3f718756e679112075d3f67c"),
+            Recipe::new("windows", "x86_64", Method::Setup, "zipwiz-windows-x64-setup.exe", 10314009, "2842a2454cb7097e250325da495e6d6698a33559effde8691db3135665506504"),
+            Recipe::new("windows", "aarch64", Method::Setup, "zipwiz-windows-arm64-setup.exe", 9525379, "bbd7ddc759706a02ff3455a190b2d3eb40eabfb56f5e712488fc510473d62930"),
             Recipe::new("macos", "x86_64", Method::Shell("--version"), "install.sh", 9290, "a00585db2436ab80b13301fd476bc1dda71708c01af7d7e00a1d3cc49fadf9e4"),
             Recipe::new("macos", "aarch64", Method::Shell("--version"), "install.sh", 9290, "a00585db2436ab80b13301fd476bc1dda71708c01af7d7e00a1d3cc49fadf9e4"),
             Recipe::new("linux", "x86_64", Method::Shell("--version"), "install.sh", 9290, "a00585db2436ab80b13301fd476bc1dda71708c01af7d7e00a1d3cc49fadf9e4"),
@@ -61,11 +61,11 @@ static RELEASES: &[Release] = &[
         id: "mcpwiz",
         name: "McpWiz",
         summary: "Find guides for all 18 Wiz projects and use installed Wiz commands from an MCP client. Workspace tools start in read-only mode.",
-        version: "v0.2.0",
+        version: "v0.2.1",
         preview: false,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.2.0-x86_64-pc-windows-msvc.zip", 2141097, "07ae9b5ce8ed2755c05f5b17f3c25c3edf80abcf628b19f1a05b30bce22d1c09"),
-            Recipe::new("windows", "aarch64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.2.0-aarch64-pc-windows-msvc.zip", 1996680, "f8a24c5b32bbfdc183348e1a4cf75335381fe400347cdde8ae6766dbae79c338"),
+            Recipe::new("windows", "x86_64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.2.1-x86_64-pc-windows-msvc.zip", 2181789, "dfb0d9d3c37ee0ff34d21be25f7bffa8bcfd006a8528fd4431ea56e516197c2c"),
+            Recipe::new("windows", "aarch64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.2.1-aarch64-pc-windows-msvc.zip", 2037531, "8de193c1b2dccc8f993f16ecd2c91d6ed81cad8d99af9224d29219ae918515a0"),
             Recipe::new("macos", "x86_64", Method::Shell(""), "install.sh", 2885, "a1b24b8c8a9b457fda18992cec2b48a9141b0921553e45cd0196686b78181c05"),
             Recipe::new("macos", "aarch64", Method::Shell(""), "install.sh", 2885, "a1b24b8c8a9b457fda18992cec2b48a9141b0921553e45cd0196686b78181c05"),
             Recipe::new("linux", "x86_64", Method::Shell(""), "install.sh", 2885, "a1b24b8c8a9b457fda18992cec2b48a9141b0921553e45cd0196686b78181c05"),
@@ -76,7 +76,7 @@ static RELEASES: &[Release] = &[
         id: "diskwiz",
         name: "DiskWiz",
         summary: "Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.",
-        version: "v0.1.3",
+        version: "v0.1.4",
         preview: false,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3512, "b39c5f8c63f92c5b45429fa9f848c80ed29b3f0ed5c233b46a37a913c5fe1ed0"),
@@ -89,7 +89,7 @@ static RELEASES: &[Release] = &[
         id: "apiwiz",
         name: "ApiWiz",
         summary: "Build HTTP requests and inspect response status, headers and body in a local API client.",
-        version: "v0.1.3",
+        version: "v0.1.4",
         preview: false,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3500, "e2e79df6a18d3af0fca50ae8a3bb77e891f92b44b52327585749050efe575e25"),
@@ -102,7 +102,7 @@ static RELEASES: &[Release] = &[
         id: "grepwiz",
         name: "GrepWiz",
         summary: "Search the contents of files and streams, preview replacements and export structured matches.",
-        version: "v0.1.0",
+        version: "v0.1.1",
         preview: false,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3091, "e774ff99e308cd435d12287b8ba340ee4a2836353c751008f39b59b0bf6085ef"),
@@ -115,7 +115,7 @@ static RELEASES: &[Release] = &[
         id: "hashwiz",
         name: "HashWiz",
         summary: "Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.",
-        version: "v0.1.0",
+        version: "v0.1.1",
         preview: false,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3091, "a2f44db58544f3d9ca16064c24cb424a7db6a7c01865e1ee99b573339c4cf26c"),
@@ -128,7 +128,7 @@ static RELEASES: &[Release] = &[
         id: "watchwiz",
         name: "WatchWiz",
         summary: "Stream file and folder changes from the terminal as readable lines or JSON events.",
-        version: "v0.1.0",
+        version: "v0.1.1",
         preview: false,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3101, "dabba063f14decf4318236026c5c35ac6664b71b3b8698732c2809418894389e"),
@@ -141,7 +141,7 @@ static RELEASES: &[Release] = &[
         id: "benchwiz",
         name: "BenchWiz",
         summary: "Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.",
-        version: "v0.1.0",
+        version: "v0.1.1",
         preview: false,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3101, "0122c29eb5376ff7c02af7d34f6f72899d519f0e8b30a381852032e18a7ad3c4"),
@@ -154,30 +154,30 @@ static RELEASES: &[Release] = &[
         id: "shellwiz",
         name: "ShellWiz",
         summary: "Replace the Windows taskbar, open tray apps and search active services. Manage settings, network and audio.",
-        version: "v0.1.10",
+        version: "v0.1.11",
         preview: true,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Portable("ShellWiz.exe"), "ShellWiz-windows-x64.zip", 26789398, "c7536ed019d3dafde8ad0a16c6fbb8ad3c6bfe0d59c031fc5e2ab41e74096d54"),
+            Recipe::new("windows", "x86_64", Method::Portable("ShellWiz.exe"), "ShellWiz-windows-x64.zip", 28774278, "d6f7d48bc275339b54c706050622bf88a0319e7acbd631795d068d6e5e90b967"),
         ],
     },
     Release {
         id: "filewiz",
         name: "FileWiz",
         summary: "Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.",
-        version: "v0.1.2",
+        version: "v0.1.3",
         preview: true,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Portable("FileWiz.exe"), "FileWiz-windows-x64.zip", 6120384, "6ce3153a479e14d9d661f7c8b0e0e262566c452481450b4d2bf8bfad6f5f065f"),
+            Recipe::new("windows", "x86_64", Method::Portable("FileWiz.exe"), "FileWiz-windows-x64.zip", 6570055, "daabdf2a3b86cc2f9bf72ae900a0b8cf927aee90c7ffc27399b0708c7f4f69a4"),
         ],
     },
     Release {
         id: "keywiz",
         name: "KeyWiz",
         summary: "Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.",
-        version: "v0.1.2",
+        version: "v0.1.3",
         preview: true,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Portable("KeyWiz.exe"), "KeyWiz-windows-x64.zip", 3655817, "a62ff5b7ea4b414e83972db0cbe8c39b391e002c3f8d4fac89ce5eead19cab71"),
+            Recipe::new("windows", "x86_64", Method::Portable("KeyWiz.exe"), "KeyWiz-windows-x64.zip", 6289741, "8863adc05c5a7783bd511b196a7d4868ec513aa0c6f7462ee5e036535fc1c837"),
         ],
     },
 ];

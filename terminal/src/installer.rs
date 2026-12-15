@@ -1,12 +1,14 @@
 use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 use std::env;
+use std::fmt::{Display, Write};
 use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use tempfile::{Builder, tempdir};
 
+#[derive(Clone, Copy)]
 pub struct Tool {
     pub id: &'static str,
     pub name: &'static str,
@@ -73,10 +75,10 @@ impl Recipe {
 include!("installer_catalog.rs");
 
 #[cfg(windows)]
-fn windows_preview_available() -> bool {
+fn windows_preview_available(hide_console: bool) -> bool {
     // Windows 11 still identifies itself as OS version 10.0. Use its build number.
     // https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information
-    Command::new("reg.exe")
+    configure_console(&mut Command::new("reg.exe"), hide_console)
         .args([
             "query",
             r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion",
@@ -97,7 +99,7 @@ fn windows_preview_available() -> bool {
 }
 
 #[cfg(not(windows))]
-fn windows_preview_available() -> bool {
+fn windows_preview_available(_: bool) -> bool {
     false
 }
 
@@ -119,10 +121,19 @@ fn compatible(
 }
 
 pub fn catalog() -> Vec<Tool> {
+    catalog_for(false)
+}
+
+#[allow(dead_code)] // Used by the desktop installer.
+pub fn catalog_for_window() -> Vec<Tool> {
+    catalog_for(true)
+}
+
+fn catalog_for(hide_console: bool) -> Vec<Tool> {
     compatible(
         env::consts::OS,
         env::consts::ARCH,
-        windows_preview_available(),
+        windows_preview_available(hide_console),
     )
     .map(|(release, recipe)| Tool {
         id: release.id,
@@ -152,12 +163,49 @@ fn verify(path: &Path, recipe: &Recipe) -> Result<()> {
     Ok(())
 }
 
-fn run(command: &mut Command, label: &str) -> Result<()> {
-    let status = command
-        .status()
-        .with_context(|| format!("Could not start {label}"))?;
-    ensure!(status.success(), "{label} failed ({status})");
-    Ok(())
+fn configure_console(command: &mut Command, _hide_console: bool) -> &mut Command {
+    #[cfg(windows)]
+    if _hide_console {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
+}
+
+pub enum Output<'a> {
+    Terminal,
+    #[allow(dead_code)] // Used by the desktop installer.
+    Captured(&'a mut String),
+}
+
+impl Output<'_> {
+    fn line(&mut self, line: impl Display) {
+        match self {
+            Self::Terminal => println!("{line}"),
+            Self::Captured(details) => writeln!(details, "{line}").expect("write to string"),
+        }
+    }
+
+    fn run(&mut self, command: &mut Command, label: &str) -> Result<()> {
+        let start_error = || format!("Could not start {label}");
+        let status = match self {
+            Self::Terminal => command.status().with_context(start_error)?,
+            Self::Captured(_) => {
+                let output = configure_console(command, true)
+                    .output()
+                    .with_context(start_error)?;
+                for stream in [&output.stdout, &output.stderr] {
+                    if !stream.is_empty() {
+                        self.line(String::from_utf8_lossy(stream).trim_end());
+                    }
+                }
+                output.status
+            }
+        };
+        ensure!(status.success(), "{label} failed ({status})");
+        Ok(())
+    }
 }
 
 fn powershell() -> Command {
@@ -178,7 +226,12 @@ fn portable_directory(release: &Release) -> Result<PathBuf> {
         .join(release.version))
 }
 
-fn extract_portable(archive: &Path, destination: &Path, entry_point: &str) -> Result<()> {
+fn extract_portable(
+    archive: &Path,
+    destination: &Path,
+    entry_point: &str,
+    output: &mut Output<'_>,
+) -> Result<()> {
     let parent = destination
         .parent()
         .context("Portable install directory has no parent")?;
@@ -186,7 +239,7 @@ fn extract_portable(archive: &Path, destination: &Path, entry_point: &str) -> Re
     let working = Builder::new().prefix(".staging-").tempdir_in(parent)?;
     let extracted = working.path().join("app");
     // The pinned ZIP goes to a private, fresh directory. .NET rejects paths outside it.
-    run(
+    output.run(
         powershell()
             .arg("-Command")
             .arg(concat!(
@@ -217,10 +270,14 @@ fn extract_portable(archive: &Path, destination: &Path, entry_point: &str) -> Re
 }
 
 pub fn install(tool: &Tool) -> Result<()> {
+    install_with_output(tool, &mut Output::Terminal)
+}
+
+pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
     let (release, recipe) = compatible(
         env::consts::OS,
         env::consts::ARCH,
-        windows_preview_available(),
+        windows_preview_available(matches!(output, Output::Captured(_))),
     )
     .find(|(release, _)| release.id == tool.id && release.version == tool.version)
     .context("This package is unavailable on your platform")?;
@@ -234,7 +291,7 @@ pub fn install(tool: &Tool) -> Result<()> {
                 "A folder already exists at {}",
                 destination.display()
             );
-            show_portable(&installed, release.id, true);
+            show_portable(&installed, release.id, true, output);
             return Ok(());
         }
         Some(destination)
@@ -248,8 +305,11 @@ pub fn install(tool: &Tool) -> Result<()> {
         "https://github.com/BatchRouter/{}/releases/download/{}/{}",
         release.name, release.version, recipe.file
     );
-    println!("Downloading {} {}…", release.name, release.version);
-    run(
+    output.line(format_args!(
+        "Downloading {} {}…",
+        release.name, release.version
+    ));
+    output.run(
         Command::new(if cfg!(windows) { "curl.exe" } else { "curl" })
             .args([
                 "-q",
@@ -286,7 +346,7 @@ pub fn install(tool: &Tool) -> Result<()> {
             if !flag.is_empty() {
                 command.arg(flag);
             }
-            run(command.arg(release.version), release.name)?;
+            output.run(command.arg(release.version), release.name)?;
         }
         Method::Shell(flag) => {
             let mut command = Command::new("sh");
@@ -294,10 +354,10 @@ pub fn install(tool: &Tool) -> Result<()> {
             if !flag.is_empty() {
                 command.arg(flag);
             }
-            run(command.arg(release.version), release.name)?;
+            output.run(command.arg(release.version), release.name)?;
         }
         Method::Setup => {
-            run(
+            output.run(
                 Command::new(&file).args([
                     "/VERYSILENT",
                     "/SUPPRESSMSGBOXES",
@@ -307,30 +367,30 @@ pub fn install(tool: &Tool) -> Result<()> {
                 ]),
                 release.name,
             )?;
-            println!("Open ZipWiz from the Start menu or run zwz in a new terminal.");
+            output.line("Open ZipWiz from the Start menu or run zwz in a new terminal.");
         }
         Method::Portable(entry_point) => {
             let destination = portable.context("Portable install directory is missing")?;
-            extract_portable(&file, &destination, entry_point)?;
-            show_portable(&destination.join(entry_point), release.id, false);
+            extract_portable(&file, &destination, entry_point, output)?;
+            show_portable(&destination.join(entry_point), release.id, false, output);
         }
     }
     if release.id == "mcpwiz" && !matches!(recipe.method, Method::Portable(_)) {
-        println!("Connect an MCP client at https://batchrouter.github.io/McpWiz/#connect");
+        output.line("Connect an MCP client at https://batchrouter.github.io/McpWiz/#connect");
     }
     Ok(())
 }
 
-fn show_portable(executable: &Path, id: &str, already_extracted: bool) {
+fn show_portable(executable: &Path, id: &str, already_extracted: bool, output: &mut Output<'_>) {
     if already_extracted {
-        println!("This version is already extracted.");
+        output.line("This version is already extracted.");
     }
     if id == "mcpwiz" {
-        println!("Use this executable path in your MCP client");
-        println!("{}", executable.display());
-        println!("Client setup guide https://batchrouter.github.io/McpWiz/#connect");
+        output.line("Use this executable path in your MCP client");
+        output.line(executable.display());
+        output.line("Client setup guide https://batchrouter.github.io/McpWiz/#connect");
     } else {
-        println!("Open {}", executable.display());
+        output.line(format_args!("Open {}", executable.display()));
     }
 }
 
@@ -372,5 +432,24 @@ mod tests {
         assert!(verify(&file, &recipe).is_err());
         fs::write(&file, "abc")?;
         verify(&file, &recipe)
+    }
+
+    #[test]
+    fn captured_output_keeps_both_streams_and_failure() {
+        let mut details = String::new();
+        let mut output = Output::Captured(&mut details);
+        let mut command = if cfg!(windows) {
+            let mut command = Command::new("cmd.exe");
+            command.args(["/d", "/c", "echo progress & echo reason 1>&2 & exit /b 4"]);
+            command
+        } else {
+            let mut command = Command::new("sh");
+            command.args(["-c", "echo progress; echo reason >&2; exit 4"]);
+            command
+        };
+        let error = output.run(&mut command, "sample setup").unwrap_err();
+        assert!(details.contains("progress"), "{details}");
+        assert!(details.contains("reason"), "{details}");
+        assert!(error.to_string().contains("sample setup failed"), "{error}");
     }
 }

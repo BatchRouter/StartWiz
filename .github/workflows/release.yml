@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   native:
-    name: Picker on ${{ matrix.file }}
+    name: Picker and setup on ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -20,17 +20,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-2022, target: x86_64-pc-windows-msvc, file: startwiz-windows-x64.exe }
-          - { os: windows-11-arm, target: aarch64-pc-windows-msvc, file: startwiz-windows-arm64.exe }
-          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, file: startwiz-linux-x64 }
-          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, file: startwiz-linux-arm64 }
-          - { os: macos-15, target: aarch64-apple-darwin, file: startwiz-macos-arm64 }
-          - { os: macos-15-intel, target: x86_64-apple-darwin, file: startwiz-macos-x64 }
-    timeout-minutes: 20
+          - { os: windows-2022, target: x86_64-pc-windows-msvc, platform: windows-x64 }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc, platform: windows-arm64 }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, platform: linux-x64 }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, platform: linux-arm64 }
+          - { os: macos-15, target: aarch64-apple-darwin, platform: macos-arm64 }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, platform: macos-x64 }
+    timeout-minutes: 40
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/build
       TARGET: ${{ matrix.target }}
-      FILE: ${{ matrix.file }}
+      PLATFORM: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,22 +42,48 @@ jobs:
           rustup toolchain install stable --profile minimal --target "$TARGET"
           cargo +stable test --manifest-path terminal/Cargo.toml --locked --target "$TARGET"
           cargo +stable build --manifest-path terminal/Cargo.toml --locked --release --target "$TARGET"
-          mkdir binaries
+          mkdir -p binaries/picker
           suffix=''
-          if [[ "$FILE" == *.exe ]]; then suffix=.exe; fi
-          cp "build/$TARGET/release/startwiz$suffix" "binaries/$FILE"
-          test "$("binaries/$FILE" --version)" = "startwiz ${GITHUB_REF_NAME#v}"
-          "binaries/$FILE" --list
-          "binaries/$FILE" --dry-run CopyWiz ZipWiz McpWiz
+          if [[ "$PLATFORM" == windows-* ]]; then suffix=.exe; fi
+          picker="binaries/picker/startwiz-$PLATFORM$suffix"
+          cp "build/$TARGET/release/startwiz$suffix" "$picker"
+          test "$("$picker" --version)" = "startwiz ${GITHUB_REF_NAME#v}"
+          "$picker" --list
+          "$picker" --dry-run CopyWiz ZipWiz McpWiz
+      - name: Install Linux GUI build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1-mesa-dev libwayland-dev libxkbcommon-dev pkg-config
+      - name: Test and build the native setup window
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo +stable test --manifest-path desktop/Cargo.toml --locked --release --target "$TARGET"
+          cargo +stable build --manifest-path desktop/Cargo.toml --locked --release --target "$TARGET" --bin startwiz-setup
+          mkdir -p binaries/setup setup-smoke
+          suffix=''
+          if [[ "$PLATFORM" == windows-* ]]; then suffix=.exe; fi
+          setup="build/$TARGET/release/startwiz-setup$suffix"
+          cp "$setup" "setup-smoke/StartWiz-Setup$suffix"
+          cp "$setup" "setup-smoke/ZipWiz-Setup$suffix"
+          version=$("setup-smoke/StartWiz-Setup$suffix" --version)
+          generic=$("setup-smoke/StartWiz-Setup$suffix" --dry-run)
+          focused=$("setup-smoke/ZipWiz-Setup$suffix" --dry-run)
+          [[ "${version%$'\r'}" == "startwiz-setup ${GITHUB_REF_NAME#v}" ]]
+          [[ "$generic" == 'Choose a tool'* ]]
+          [[ "$focused" == 'Review ZipWiz '* ]]
+          cp "$setup" "binaries/setup/startwiz-setup-$PLATFORM$suffix"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: picker-${{ matrix.file }}
-          path: binaries/*
+          name: native-${{ matrix.platform }}
+          path: binaries/
           if-no-files-found: error
 
   package:
     needs: native
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -71,16 +97,35 @@ jobs:
         with:
           node-version: '24'
       - run: npm test
+      - name: Fetch the pinned ExeWiz packager source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BatchRouter/ExeWiz
+          ref: fed999f19ac1398e019bc96eeb25f30482b6f006
+          path: exewiz-source
+          persist-credentials: false
+      - name: Build the ExeWiz CLI
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/exewiz-build
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable build --manifest-path exewiz-source/Cargo.toml --locked --release --no-default-features --bin ewiz
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: picker-*
-          path: release/
+          pattern: native-*
+          path: native-artifacts/
           merge-multiple: true
-      - run: bash scripts/package-site.sh "$GITHUB_REF_NAME"
+      - name: Package the site and universal installers
+        env:
+          EWIZ: ${{ github.workspace }}/exewiz-build/release/ewiz
+        run: |
+          mv native-artifacts/picker release
+          bash scripts/package-site.sh "$GITHUB_REF_NAME" native-artifacts/setup
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: startwiz-release
           path: release/
+          compression-level: 0
           if-no-files-found: error
 
   publish:
@@ -93,7 +138,7 @@ jobs:
         with:
           name: startwiz-release
           path: release/
-      - name: Publish picker binaries, launchers, site and checksums
+      - name: Publish universal installers, picker binaries, launchers, site and checksums
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: release
@@ -102,4 +147,4 @@ jobs:
           gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" \
             --target main --verify-tag --title "StartWiz $GITHUB_REF_NAME" --generate-notes \
             "startwiz-$GITHUB_REF_NAME.tar.gz" SHA256SUMS install.ps1 install.sh \
-            startwiz-{linux,macos}-{x64,arm64} startwiz-windows-{x64,arm64}.exe
+            startwiz-{linux,macos}-{x64,arm64} startwiz-windows-{x64,arm64}.exe *-Setup.ewz
