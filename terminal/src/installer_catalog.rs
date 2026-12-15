@@ -153,11 +153,11 @@ static RELEASES: &[Release] = &[
     Release {
         id: "shellwiz",
         name: "ShellWiz",
-        summary: "Replace the Windows taskbar across displays, open Wiz Start with the Windows key and keep your apps running.",
-        version: "v0.1.7",
+        summary: "Replace the Windows taskbar, preview grouped windows and manage running apps with right-click menus.",
+        version: "v0.1.8",
         preview: true,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Portable("ShellWiz.exe"), "ShellWiz-windows-x64.zip", 26271412, "352b79c83b1b39712461414b9b2ff7c92090fa2f3e5a5a73ec8c3a2862c32b27"),
+            Recipe::new("windows", "x86_64", Method::Portable("ShellWiz.exe"), "ShellWiz-windows-x64.zip", 26317978, "0c543dbc45bb5d680722f0c91927998dbaa1d6e24bc8590636948adee21c8e2d"),
         ],
     },
     Release {
