@@ -34,7 +34,7 @@ export const products = [
   {
     id: 'space',
     name: 'SpaceWiz',
-    version: 'v0.6.2',
+    version: 'v0.6.3',
     task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     keywords: 'disk space analyzer largest folders large files big files free up storage drive full cleanup treemap',
@@ -70,7 +70,7 @@ export const products = [
   {
     id: 'search',
     name: 'SearchWiz',
-    version: 'v0.4.2',
+    version: 'v0.4.3',
     task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     keywords: 'search filenames locate a directory local file finder',
@@ -157,7 +157,7 @@ export const products = [
   {
     id: 'zip',
     name: 'ZipWiz',
-    version: 'v0.3.5',
+    version: 'v0.3.6',
     task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     keywords: 'open zip unzip 7z tar gzip compress files archive manager',
@@ -253,7 +253,7 @@ export const products = [
   archiveRelease({
     id: 'disk',
     name: 'DiskWiz',
-    version: 'v0.1.2',
+    version: 'v0.1.3',
     task: 'Inspect disks and partitions',
     summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
     keywords: 'view partition table drives hard disk gpt image disk inventory',
@@ -267,7 +267,7 @@ export const products = [
   archiveRelease({
     id: 'api',
     name: 'ApiWiz',
-    version: 'v0.1.2',
+    version: 'v0.1.3',
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     keywords: 'send test rest json get post patch requests',
@@ -372,14 +372,14 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'filewiz',
     name: 'FileWiz',
-    version: 'v0.1.1',
+    version: 'v0.1.2',
     summary: 'Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.',
     keywords: 'file manager explorer folders tabs windows 11 x64',
   }),
   windowsPreview({
     id: 'keywiz',
     name: 'KeyWiz',
-    version: 'v0.1.1',
+    version: 'v0.1.2',
     summary: 'Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.',
     keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64',
   }),
@@ -388,25 +388,25 @@ export const windowsPreviews = [
 export const developerResources = [{
   id: 'docwiz',
   name: 'DocWiz',
-  version: 'v0.1.2',
+  version: 'v0.1.3',
   summary: 'Find install steps, examples and manuals for the Wiz suite. Keep the offline ZIP for use without a connection.',
   keywords: 'docs documentation manuals guides help offline mcp clients',
   guide: '',
   checksums: 'SHA256SUMS',
   prerelease: false,
-  assets: [['Offline manuals ZIP', 'docwiz-v0.1.2.zip']],
+  assets: [['Offline manuals ZIP', 'docwiz-v0.1.3.zip']],
 }, {
   id: 'designwiz',
   name: 'DesignWiz',
-  version: 'v0.3.0',
+  version: 'v0.3.1',
   summary: 'Explore Wiz palettes, accessible web controls and the Settings pattern gallery.',
   keywords: 'developer design system css web patterns typography themes accessibility',
   guide: '#settings',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Offline gallery ZIP', 'DesignWiz-gallery-0.3.0.zip'],
-    ['npm package tarball', 'batchrouter-designwiz-0.3.0.tgz'],
+    ['Offline gallery ZIP', 'DesignWiz-gallery-0.3.1.zip'],
+    ['npm package tarball', 'batchrouter-designwiz-0.3.1.tgz'],
   ],
 }];
 
