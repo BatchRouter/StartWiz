@@ -92,7 +92,7 @@ Select **GitHub Actions** as the Pages source in the repository settings. The Pa
 
 Refresh the terminal recipes with `node scripts/terminal-catalog.mjs --refresh ProductName` when changing a product pin. Omit the product name to refresh all installable products, or use `--generate` to update the Rust catalog from existing pins after a wording change. Review the asset digests and generated Rust data. Keep the launcher URLs, `package.json`, and `terminal/Cargo.toml` on the same release version.
 
-Tag the reviewed `main` commit to build the six native pickers, hash-pinned launch scripts, site archive and SHA-256 manifest. The release workflow checks each native binary before publication. After the immutable release is public, run the Pages workflow on `main`. It compares the launcher bytes to the published digests before deployment. For `v0.2.2`, the archive is `startwiz-v0.2.2.tar.gz`. To reproduce the site package locally, put the six native files in `release/` and run `bash scripts/package-site.sh v0.2.2` with GNU tar.
+Tag the reviewed `main` commit to build the six native pickers, hash-pinned launch scripts, site archive and SHA-256 manifest. The release workflow checks each native binary before publication. After the immutable release is public, run the Pages workflow on `main`. It compares the launcher bytes to the published digests before deployment. For `v0.2.3`, the archive is `startwiz-v0.2.3.tar.gz`. To reproduce the site package locally, put the six native files in `release/` and run `bash scripts/package-site.sh v0.2.3` with GNU tar.
 
 ## The Wiz family
 
