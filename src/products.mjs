@@ -34,7 +34,7 @@ export const products = [
   {
     id: 'space',
     name: 'SpaceWiz',
-    version: 'v0.6.1',
+    version: 'v0.6.2',
     task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     keywords: 'disk space analyzer largest folders large files big files free up storage drive full cleanup treemap',
@@ -70,7 +70,7 @@ export const products = [
   {
     id: 'search',
     name: 'SearchWiz',
-    version: 'v0.4.1',
+    version: 'v0.4.2',
     task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     keywords: 'search filenames locate a directory local file finder',
@@ -157,7 +157,7 @@ export const products = [
   {
     id: 'zip',
     name: 'ZipWiz',
-    version: 'v0.3.4',
+    version: 'v0.3.5',
     task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     keywords: 'open zip unzip 7z tar gzip compress files archive manager',
@@ -252,7 +252,7 @@ export const products = [
   archiveRelease({
     id: 'disk',
     name: 'DiskWiz',
-    version: 'v0.1.1',
+    version: 'v0.1.2',
     task: 'Inspect disks and partitions',
     summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
     keywords: 'view partition table drives hard disk gpt image disk inventory',
@@ -364,21 +364,21 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'shellwiz',
     name: 'ShellWiz',
-    version: 'v0.1.0',
+    version: 'v0.1.1',
     summary: 'Use a customizable Windows taskbar and Start launcher with search and pinned apps.',
     keywords: 'desktop shell taskbar start menu launcher windows 11 x64',
   }),
   windowsPreview({
     id: 'filewiz',
     name: 'FileWiz',
-    version: 'v0.1.0',
+    version: 'v0.1.1',
     summary: 'Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.',
     keywords: 'file manager explorer folders tabs windows 11 x64',
   }),
   windowsPreview({
     id: 'keywiz',
     name: 'KeyWiz',
-    version: 'v0.1.0',
+    version: 'v0.1.1',
     summary: 'Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.',
     keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64',
   }),
@@ -387,15 +387,15 @@ export const windowsPreviews = [
 export const developerResources = [{
   id: 'designwiz',
   name: 'DesignWiz',
-  version: 'v0.2.0',
+  version: 'v0.3.0',
   summary: 'Explore Wiz palettes, accessible web controls and the Settings pattern gallery.',
   keywords: 'developer design system css web patterns typography themes accessibility',
   guide: '#settings',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Offline gallery ZIP', 'DesignWiz-gallery-0.2.0.zip'],
-    ['npm package tarball', 'batchrouter-designwiz-0.2.0.tgz'],
+    ['Offline gallery ZIP', 'DesignWiz-gallery-0.3.0.zip'],
+    ['npm package tarball', 'batchrouter-designwiz-0.3.0.tgz'],
   ],
 }];
 

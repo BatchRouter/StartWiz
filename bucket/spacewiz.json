@@ -1,12 +1,12 @@
 {
-    "version": "0.6.1",
+    "version": "0.6.2",
     "description": "See what's taking up disk space with a live map of your files and folders.",
     "homepage": "https://batchrouter.github.io/SpaceWiz/",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/BatchRouter/SpaceWiz/releases/download/v0.6.1/spacewiz-x86_64-pc-windows-msvc.zip",
-            "hash": "5ab405fa7c97be0300b93a366fcc93d91e9a1fcc115b06ac6f707d897d7133d9"
+            "url": "https://github.com/BatchRouter/SpaceWiz/releases/download/v0.6.2/spacewiz-x86_64-pc-windows-msvc.zip",
+            "hash": "87f35d51cffc4725844730d38bb3ed0ed411f33c533c47d6a9a59e283350850c"
         }
     },
     "bin": [
