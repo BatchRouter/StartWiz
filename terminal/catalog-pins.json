@@ -124,35 +124,35 @@
     }
   },
   "McpWiz": {
-    "version": "v0.1.1",
+    "version": "v0.2.0",
     "files": {
       "install.sh": {
         "sha256": "a1b24b8c8a9b457fda18992cec2b48a9141b0921553e45cd0196686b78181c05",
         "size": 2885
       },
-      "mcpwiz-0.1.1-aarch64-apple-darwin.tar.gz": {
-        "sha256": "64f845797e349e28f36b1daba71f28ce1a4c7418d151fa42fef06714640c97b5",
-        "size": 1832218
+      "mcpwiz-0.2.0-aarch64-apple-darwin.tar.gz": {
+        "sha256": "c97e154d4f8350178c323073002068d1985954ccaf3f67f0420c2e38a0c140b3",
+        "size": 2149958
       },
-      "mcpwiz-0.1.1-aarch64-pc-windows-msvc.zip": {
-        "sha256": "95743463c4b656218c5231715e8640012bb668d364c5b0a490f0b58ffcdcd522",
-        "size": 1651125
+      "mcpwiz-0.2.0-aarch64-pc-windows-msvc.zip": {
+        "sha256": "f8a24c5b32bbfdc183348e1a4cf75335381fe400347cdde8ae6766dbae79c338",
+        "size": 1996680
       },
-      "mcpwiz-0.1.1-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "af0281d8ec54e0e4f676ddc69d327452d959eba4d1fd00df48d82f38fc90b0c4",
-        "size": 1982623
+      "mcpwiz-0.2.0-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "29abc950b06e977b0c053c2afadc337e503f71d0a19bfffbfa79a9cf68a70209",
+        "size": 2339676
       },
-      "mcpwiz-0.1.1-x86_64-apple-darwin.tar.gz": {
-        "sha256": "95b3d5da21c80b4a836d22a061b6c9b802b33f87fdc5eab3c7e01b6829f22bb9",
-        "size": 1884435
+      "mcpwiz-0.2.0-x86_64-apple-darwin.tar.gz": {
+        "sha256": "c293e81b1db010ec1b21b0625bab0f5dcc4a301650394188ff671699d3ac66e9",
+        "size": 2222424
       },
-      "mcpwiz-0.1.1-x86_64-pc-windows-msvc.zip": {
-        "sha256": "8c59bd543ef7922ec79fe3cecf041ff14f1195de9e0dc0685e6d291266f04ec7",
-        "size": 1765232
+      "mcpwiz-0.2.0-x86_64-pc-windows-msvc.zip": {
+        "sha256": "07ae9b5ce8ed2755c05f5b17f3c25c3edf80abcf628b19f1a05b30bce22d1c09",
+        "size": 2141097
       },
-      "mcpwiz-0.1.1-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "47294941021ebfed7af77d37d8668b3319ae5c56054940a199ee06dfc25653cc",
-        "size": 2021807
+      "mcpwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "ba7e224e7cf5e7b5e3196ab54c2a6fffaa4cc78cc1df06ebabca87e38db9afb9",
+        "size": 2368150
       }
     }
   },

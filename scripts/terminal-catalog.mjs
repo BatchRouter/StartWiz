@@ -5,9 +5,9 @@ import { products, scriptFor, windowsPreviews } from '../src/products.mjs';
 const releaseRoot = 'https://github.com/BatchRouter';
 const pinsFile = new URL('../terminal/catalog-pins.json', import.meta.url);
 const rustFile = new URL('../terminal/src/installer_catalog.rs', import.meta.url);
-const [mode, ...rest] = process.argv.slice(2);
-if (rest.length || !['--check', '--refresh'].includes(mode)) {
-  throw new Error('Use --check to verify the generated Rust catalog or --refresh to read published digests.');
+const [mode, ...names] = process.argv.slice(2);
+if (!['--check', '--refresh', '--generate'].includes(mode) || (mode !== '--refresh' && names.length)) {
+  throw new Error('Use --check to verify, --generate to render from checked pins, or --refresh [Product ...] to read published digests.');
 }
 
 const targets = [
@@ -161,13 +161,19 @@ function rust(pins) {
 }
 
 if (mode === '--refresh') {
-  const pins = Object.fromEntries(await Promise.all(catalog.map(refresh)));
+  const selected = names.length ? catalog.filter(({ name }) => names.includes(name)) : catalog;
+  if (names.length && selected.length !== names.length) throw new Error('Unknown or repeated product in --refresh');
+  const existing = names.length ? JSON.parse(await readFile(pinsFile, 'utf8')) : {};
+  const refreshed = new Map(await Promise.all(selected.map(refresh)));
+  const pins = Object.fromEntries(catalog.map(({ name }) => [name, refreshed.get(name) ?? existing[name]]));
   const source = rust(pins);
   await writeFile(pinsFile, JSON.stringify(pins, null, 2) + '\n');
   await writeFile(rustFile, source);
 } else {
   const pins = JSON.parse(await readFile(pinsFile, 'utf8'));
-  if (rust(pins) !== await readFile(rustFile, 'utf8')) {
+  const source = rust(pins);
+  if (mode === '--generate') await writeFile(rustFile, source);
+  else if (source !== (await readFile(rustFile, 'utf8')).replaceAll('\r\n', '\n')) {
     throw new Error('The Rust terminal catalog has drifted. Refresh it from the official releases.');
   }
   console.log(`Checked ${catalog.length} releases against the web catalog`);

@@ -80,7 +80,7 @@ function productMark(name) {
 }
 
 function renderProduct(product) {
-  const { id, name, version, task, summary, keywords, clientSetup, checksums, related, research = [] } = product;
+  const { id, name, version, task, summary, keywords, clientSetup, checksums, related, research = [], additionalAssets = [] } = product;
   const { source, site, manual, release, asset } = productUrls(product);
   const glyph = productMark(name);
   const setupLink = clientSetup
@@ -90,6 +90,8 @@ function renderProduct(product) {
   const relatedLink = related
     ? `\n              <a href="#product-${related[0]}">${escape(related[1])}</a>`
     : '';
+  const extraLinks = additionalAssets.map(([label, filename]) =>
+    `\n              <a href="${asset(filename)}">${escape(label)}</a>`).join('');
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, task, summary, keywords].join(' '))}">
             <div class="product-top">
@@ -102,7 +104,7 @@ function renderProduct(product) {
             <p class="summary">${escape(summary)}</p>
 ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n')}
             <div class="product-links">
-              <a href="${site}">About ${name}</a>${setupLink}
+              <a href="${site}">About ${name}</a>${setupLink}${extraLinks}
               <a href="${manual}">${name} manual</a>
               <a href="${source}" aria-label="Source for ${name}">Source</a>
               <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
@@ -113,7 +115,7 @@ ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n
 
 function renderArtifact(product) {
   const { id, name, version, summary, keywords, assets, prerelease, checksums, guide = '' } = product;
-  const { source, site, release, asset } = productUrls(product);
+  const { source, site, manual, release, asset } = productUrls(product);
   const links = assets.map(([label, filename], index) =>
     `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
 
@@ -130,7 +132,8 @@ function renderArtifact(product) {
 ${links.join('\n')}
             </div>
             <div class="product-links">
-              <a href="${site}${guide}">${name} ${guide ? 'gallery' : 'guide'}</a>
+              <a href="${site}${guide}">${name} ${guide ? 'gallery' : 'website'}</a>
+              <a href="${manual}">${name} manual</a>
               <a href="${source}" aria-label="Source for ${name}">Source</a>
               <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
               <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256 manifest</a>
@@ -151,7 +154,7 @@ function addCatalogSchema(template) {
         '@type': 'ListItem',
         position: index + 1,
         item: {
-          '@type': product.guide ? 'WebApplication' : 'SoftwareApplication',
+          '@type': developerResources.includes(product) ? 'WebApplication' : 'SoftwareApplication',
           name: product.name,
           description: product.summary,
           url: productUrls(product).site,

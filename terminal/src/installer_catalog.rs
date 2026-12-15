@@ -60,12 +60,12 @@ static RELEASES: &[Release] = &[
     Release {
         id: "mcpwiz",
         name: "McpWiz",
-        summary: "Give MCP clients access to Wiz file tools through a local Model Context Protocol server.",
-        version: "v0.1.1",
+        summary: "Find guides for all 18 Wiz projects and use installed Wiz commands from an MCP client. Workspace tools start in read-only mode.",
+        version: "v0.2.0",
         preview: false,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.1.1-x86_64-pc-windows-msvc.zip", 1765232, "8c59bd543ef7922ec79fe3cecf041ff14f1195de9e0dc0685e6d291266f04ec7"),
-            Recipe::new("windows", "aarch64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.1.1-aarch64-pc-windows-msvc.zip", 1651125, "95743463c4b656218c5231715e8640012bb668d364c5b0a490f0b58ffcdcd522"),
+            Recipe::new("windows", "x86_64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.2.0-x86_64-pc-windows-msvc.zip", 2141097, "07ae9b5ce8ed2755c05f5b17f3c25c3edf80abcf628b19f1a05b30bce22d1c09"),
+            Recipe::new("windows", "aarch64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.2.0-aarch64-pc-windows-msvc.zip", 1996680, "f8a24c5b32bbfdc183348e1a4cf75335381fe400347cdde8ae6766dbae79c338"),
             Recipe::new("macos", "x86_64", Method::Shell(""), "install.sh", 2885, "a1b24b8c8a9b457fda18992cec2b48a9141b0921553e45cd0196686b78181c05"),
             Recipe::new("macos", "aarch64", Method::Shell(""), "install.sh", 2885, "a1b24b8c8a9b457fda18992cec2b48a9141b0921553e45cd0196686b78181c05"),
             Recipe::new("linux", "x86_64", Method::Shell(""), "install.sh", 2885, "a1b24b8c8a9b457fda18992cec2b48a9141b0921553e45cd0196686b78181c05"),
