@@ -55,10 +55,13 @@ test('describes the complete crawlable catalog in the page schema', () => {
   assert.ok(page.includes('href="#product-space">Find what uses disk space with SpaceWiz</a>'));
   assert.ok(page.includes('aria-controls="catalog-products catalog-previews catalog-resources"'));
   assert.equal((page.match(/data-search="/g) ?? []).length, releaseCatalog.length);
-  for (const { item } of schema.mainEntity.itemListElement.slice(products.length, -1)) {
+  for (const { item } of schema.mainEntity.itemListElement.slice(products.length, products.length + windowsPreviews.length)) {
     assert.deepEqual(item.operatingSystem, ['Windows 11 x64']);
   }
-  assert.equal(schema.mainEntity.itemListElement.at(-1).item['@type'], 'WebApplication');
+  for (const { item } of schema.mainEntity.itemListElement.slice(-developerResources.length)) {
+    assert.equal(item['@type'], 'WebApplication');
+    assert.equal(item.operatingSystem, undefined);
+  }
 });
 
 test('links the independent Windows preview releases and developer downloads in separate groups', () => {
@@ -77,7 +80,7 @@ test('links the independent Windows preview releases and developer downloads in 
       `${repo}/releases/tag/v0.1.1`,
       `https://batchrouter.github.io/${name}/`,
     ]) assert.ok(card.includes(`href="${url}"`), url);
-    assert.doesNotMatch(card, /DocWiz|Scoop|install\.(ps1|sh)|platform-download/i);
+    assert.doesNotMatch(card, /Scoop|install\.(ps1|sh)|platform-download/i);
   }
   const designWiz = 'https://github.com/BatchRouter/DesignWiz/releases';
   for (const url of [
@@ -87,6 +90,13 @@ test('links the independent Windows preview releases and developer downloads in 
     `${designWiz}/download/v0.3.0/batchrouter-designwiz-0.3.0.tgz`,
     `${designWiz}/download/v0.3.0/SHA256SUMS`,
   ]) assert.ok(resources.includes(`href="${url}"`), url);
+  const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
+  const docUrls = productUrls(docWiz);
+  const card = resources.match(/<article class="product docwiz"[\s\S]+?<\/article>/)?.[0];
+  assert.ok(card);
+  for (const url of [docUrls.site, docUrls.release, docUrls.asset(docWiz.checksums),
+    docUrls.asset(`docwiz-${docWiz.version}.zip`)]) assert.ok(card.includes(`href="${url}"`), url);
+  assert.doesNotMatch(card, /scoop install|platform-download/);
 });
 
 test('catalog filtering keeps the live count and hides groups without matches', async () => {
@@ -144,8 +154,10 @@ test('verifies preview metadata and both developer artifacts against their relea
   }
   const [preview] = windowsPreviews;
   await assert.rejects(verify(preview, fixture(preview, { prerelease: false })), /Expected a pre-release/);
-  const [designWiz] = developerResources;
+  const designWiz = developerResources.find(({ name }) => name === 'DesignWiz');
   assert.equal(await verify(designWiz, fixture(designWiz)), 2);
+  const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
+  assert.equal(await verify(docWiz, fixture(docWiz)), 1);
   const omitHash = 'batchrouter-designwiz-0.3.0.tgz';
   await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.3\.0\.tgz/);
 });
@@ -240,25 +252,28 @@ test('links the native Windows ZipWiz downloads and the Unix install command', (
 test('links the exact McpWiz archives, install commands, and client setup in its product card', () => {
   const card = page.match(/<article class="product mcp"[\s\S]+?<\/article>/)?.[0];
   assert.ok(card);
-  const release = 'https://github.com/BatchRouter/McpWiz/releases/download/v0.1.1/';
+  const product = products.find(({ name }) => name === 'McpWiz');
+  const version = product.version.slice(1);
+  const release = `https://github.com/BatchRouter/McpWiz/releases/download/v${version}/`;
   const archives = {
     windows: [
-      'mcpwiz-0.1.1-x86_64-pc-windows-msvc.zip',
-      'mcpwiz-0.1.1-aarch64-pc-windows-msvc.zip',
+      `mcpwiz-${version}-x86_64-pc-windows-msvc.zip`,
+      `mcpwiz-${version}-aarch64-pc-windows-msvc.zip`,
     ],
     macos: [
-      'mcpwiz-0.1.1-aarch64-apple-darwin.tar.gz',
-      'mcpwiz-0.1.1-x86_64-apple-darwin.tar.gz',
+      `mcpwiz-${version}-aarch64-apple-darwin.tar.gz`,
+      `mcpwiz-${version}-x86_64-apple-darwin.tar.gz`,
     ],
     linux: [
-      'mcpwiz-0.1.1-x86_64-unknown-linux-gnu.tar.gz',
-      'mcpwiz-0.1.1-aarch64-unknown-linux-gnu.tar.gz',
+      `mcpwiz-${version}-x86_64-unknown-linux-gnu.tar.gz`,
+      `mcpwiz-${version}-aarch64-unknown-linux-gnu.tar.gz`,
     ],
   };
 
   assert.ok(card.includes('src="./assets/mcpwiz-mark.svg" alt=""'));
   assert.ok(card.includes('href="https://batchrouter.github.io/McpWiz/#connect"'));
   assert.ok(card.includes(`href="${release}SHA256SUMS"`));
+  assert.ok(card.includes(`href="${release}mcpwiz-${version}.mcpb"`));
   for (const [platform, [primary, alternate]] of Object.entries(archives)) {
     const pane = card.split(`class="platform-download ${platform}">`)[1].split('\n            </div>')[0];
     assert.ok(pane.includes(`class="primary" href="${release}${primary}"`));
@@ -269,8 +284,8 @@ test('links the exact McpWiz archives, install commands, and client setup in its
       assert.doesNotMatch(pane, /install\.(ps1|sh)/);
     } else {
       assert.ok(pane.includes(`href="${release}install.sh"`));
-      assert.ok(pane.includes('<code>sh ./install.sh v0.1.1</code>'));
-      assert.ok(pane.includes(`installer=$(curl -q -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; ${release}install.sh) &amp;&amp; [ -n &quot;$installer&quot; ] &amp;&amp; sh -c &quot;$installer&quot; sh v0.1.1`));
+      assert.ok(pane.includes(`<code>sh ./install.sh v${version}</code>`));
+      assert.ok(pane.includes(`installer=$(curl -q -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; ${release}install.sh) &amp;&amp; [ -n &quot;$installer&quot; ] &amp;&amp; sh -c &quot;$installer&quot; sh v${version}`));
       assert.doesNotMatch(pane, /scoop install/);
     }
   }
@@ -313,5 +328,12 @@ test('links each checked-in Scoop pin from the matching product release', async 
       assert.ok(archives.includes(url), url);
       assert.match(hash, /^[a-f0-9]{64}$/);
     }
+  }
+});
+
+test('the installer links every catalog manual plus the picker and workspace guides', () => {
+  for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
+    const url = `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
+    assert.ok(page.includes(`href="${url}"`), url);
   }
 });

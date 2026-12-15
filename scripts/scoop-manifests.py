@@ -8,6 +8,7 @@ manifest. For a new pin, run with --write PRODUCT [--version vX.Y.Z].
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import struct
@@ -66,7 +67,7 @@ PRODUCTS = {
     },
     "mcpwiz": {
         "repo": "McpWiz",
-        "description": "Connect MCP clients to Wiz file tools through a local server.",
+        "description": "Connect an MCP client to the Wiz suite for local search, file checks, archives and project guides.",
         "license": "Apache-2.0",
         "checksums": "SHA256SUMS",
         "archives": {
@@ -100,7 +101,11 @@ for repo, description, desktop in (
 
 
 def open_url(url):
-    return urlopen(Request(url, headers={"User-Agent": "StartWiz-manifest-verifier"}), timeout=45)
+    request = Request(url, headers={"User-Agent": "StartWiz-manifest-verifier"})
+    # Authenticate metadata only. The public file downloads stay anonymous.
+    if url.startswith("https://api.github.com/repos/BatchRouter/") and os.environ.get("GH_TOKEN"):
+        request.add_unredirected_header("Authorization", "Bearer " + os.environ["GH_TOKEN"])
+    return urlopen(request, timeout=45)
 
 
 def asset_url(asset, product, tag, filename):

@@ -4,7 +4,7 @@
 startwiz_main() (
   set -eu
   umask 077
-  base='https://github.com/BatchRouter/StartWiz/releases/download/v0.2.0'
+  base='https://github.com/BatchRouter/StartWiz/releases/download/v0.2.1'
   case "$(uname -s):$(uname -m)" in
     Linux:x86_64|Linux:amd64) file=startwiz-linux-x64 ;;
     Linux:arm64|Linux:aarch64) file=startwiz-linux-arm64 ;;
@@ -37,7 +37,7 @@ startwiz_main() (
   trap 'rm -f -- "$dir/startwiz"; rmdir -- "$dir"' EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM HUP
-  printf '%s\n' 'Downloading StartWiz 0.2.0…' >&2
+  printf '%s\n' 'Downloading StartWiz 0.2.1…' >&2
   curl -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 120 --retry 2 -o "$dir/startwiz" "$base/$file"
   actual=$(hash "$dir/startwiz")
   [ "${actual%% *}" = "$expected" ] || { echo 'StartWiz checksum mismatch. Nothing was run.' >&2; exit 1; }
