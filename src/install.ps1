@@ -1,7 +1,7 @@
 # Windows PowerShell 5.1 or PowerShell 7. The temporary picker installs only confirmed tools.
 & {
     $ErrorActionPreference = 'Stop'
-    $base = 'https://github.com/BatchRouter/StartWiz/releases/download/v0.2.6'
+    $base = 'https://github.com/BatchRouter/StartWiz/releases/download/v0.2.7'
     $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
     switch ($arch) {
         'AMD64' { $file = 'startwiz-windows-x64.exe'; $expected = '@windows-x64@' }
@@ -14,7 +14,7 @@
     $null = New-Item -ItemType Directory -Path $dir
     try {
         $ProgressPreference = 'SilentlyContinue'
-        Write-Host 'Downloading StartWiz 0.2.6...'
+        Write-Host 'Downloading StartWiz 0.2.7...'
         & curl.exe -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 120 --retry 2 -o $exe "$base/$file"
         if ($LASTEXITCODE -ne 0) { throw 'Could not download StartWiz. Check your connection and try again.' }
         if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $expected) {

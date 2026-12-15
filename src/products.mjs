@@ -365,8 +365,8 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'shellwiz',
     name: 'ShellWiz',
-    version: 'v0.1.6',
-    summary: 'Open Wiz Start with the Windows key and use a personalized taskbar across your displays.',
+    version: 'v0.1.7',
+    summary: 'Replace the Windows taskbar across displays, open Wiz Start with the Windows key and keep your apps running.',
     keywords: 'desktop shell taskbar start menu launcher windows 11 x64',
   }),
   windowsPreview({

@@ -69,7 +69,7 @@ test('links the independent Windows preview releases and developer downloads in 
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   assert.ok(previews && resources);
   assert.match(previews, /Windows 11 x64 previews/);
-  const expectedVersions = { ShellWiz: 'v0.1.6', FileWiz: 'v0.1.2', KeyWiz: 'v0.1.2' };
+  const expectedVersions = { ShellWiz: 'v0.1.7', FileWiz: 'v0.1.2', KeyWiz: 'v0.1.2' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
   for (const [name, version] of Object.entries(expectedVersions)) {
     const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
