@@ -250,75 +250,7 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
   gap: .8rem;
 }
 
-.glyph {
-  display: grid;
-  position: relative;
-  place-items: center;
-  flex: none;
-  width: 3rem;
-  height: 3rem;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border-radius: .75rem;
-}
-
-.glyph::before, .glyph::after { content: ""; position: absolute; }
-
-.space .glyph::before {
-  width: 1.16rem;
-  height: 1.16rem;
-  border: 1.5px solid currentColor;
-  border-radius: .22rem;
-  background: linear-gradient(90deg, currentColor 1.5px, transparent 0) 58% 0 / 1.5px 100% no-repeat;
-}
-
-.space .glyph::after {
-  width: .44rem;
-  height: 1.5px;
-  left: .85rem;
-  top: 1.43rem;
-  background: currentColor;
-}
-
-.search .glyph::before {
-  width: .78rem;
-  height: .78rem;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  transform: translate(-.12rem, -.14rem);
-}
-
-.search .glyph::after {
-  width: .5rem;
-  height: 1.5px;
-  background: currentColor;
-  transform: translate(.43rem, .45rem) rotate(45deg);
-}
-
-.copy .glyph::before, .copy .glyph::after {
-  width: .68rem;
-  height: .86rem;
-  border: 1.5px solid currentColor;
-  border-radius: .14rem;
-}
-
-.copy .glyph::before { transform: translate(-.19rem, -.18rem); }
-.copy .glyph::after { transform: translate(.19rem, .18rem); background: var(--accent-bg); }
-
-.zip .glyph::before {
-  width: 1.14rem;
-  height: 1rem;
-  border: 1.5px solid currentColor;
-  border-radius: .18rem;
-}
-
-.zip .glyph::after {
-  width: .32rem;
-  height: .42rem;
-  border-inline: 1.5px solid currentColor;
-  border-block-end: 1.5px solid currentColor;
-  transform: translateY(-.23rem);
-}
+.glyph { display: block; flex: none; width: 3rem; height: 3rem; }
 
 .product .version { margin-top: .3rem; font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .product h3 { font-size: 1.56rem; letter-spacing: -.035em; }
