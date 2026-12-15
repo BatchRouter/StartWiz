@@ -25,8 +25,8 @@ test('leads with the versioned universal installer and keeps both terminal comma
   assert.ok(intro.includes(`href="${startWiz.asset('SHA256SUMS')}"`));
   assert.ok(firstSection.includes(startWiz.asset('SHA256SUMS')));
   assert.match(intro, /Windows, macOS and Linux · x64 and ARM64/);
-  assert.match(intro, /https:\/\/github\.com\/BatchRouter\/ExeWiz/);
-  assert.match(intro, /On macOS or ARM64, use the <a href="#downloads">native downloads<\/a> while the ExeWiz preview supports Windows and Linux x64/);
+  assert.ok(intro.includes('href="https://batchrouter.github.io/ExeWiz/#download"'));
+  assert.match(intro, /Available tools vary by system/);
   const commands = {
     'install.ps1': 'irm https://batchrouter.github.io/StartWiz/install.ps1 | iex',
     'install.sh': 'curl -fsSL https://batchrouter.github.io/StartWiz/install.sh | sh',
@@ -96,7 +96,7 @@ test('describes the complete crawlable catalog in the page schema', () => {
   for (const { item } of schema.mainEntity.itemListElement.slice(-developerResources.length)) {
     if (item.name === 'ExeWiz') {
       assert.equal(item['@type'], 'SoftwareApplication');
-      assert.deepEqual(item.operatingSystem, ['Windows x64', 'Linux x64']);
+      assert.deepEqual(item.operatingSystem, ['Windows x64', 'Windows ARM64', 'macOS Intel', 'macOS Apple silicon', 'Linux x64', 'Linux ARM64']);
     } else {
       assert.equal(item['@type'], 'WebApplication');
       assert.equal(item.operatingSystem, undefined);
@@ -143,26 +143,30 @@ test('links the independent Windows preview releases and developer downloads in 
   assert.doesNotMatch(card, /scoop install|platform-download/);
 });
 
-test('links the Windows and Linux ExeWiz preview archives and its offline manual', async () => {
+test('links all six ExeWiz preview archives and its offline manual', async () => {
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   const card = resources?.match(/<article class="product exewiz"[\s\S]+?<\/article>/)?.[0];
   assert.ok(card);
-  assert.ok(card.includes('<p class="version">Pre-release v0.4.0</p>'));
+  assert.ok(card.includes('<p class="version">Pre-release v0.4.1</p>'));
   assert.ok(card.includes('src="./assets/exewiz-mark.svg" alt=""'));
   const mark = await readFile(new URL('../src/assets/exewiz-mark.svg', import.meta.url), 'utf8');
   assert.match(mark, /<svg\b/);
   const repo = 'https://github.com/BatchRouter/ExeWiz';
-  const download = `${repo}/releases/download/v0.4.0`;
+  const download = `${repo}/releases/download/v0.4.1`;
   for (const [file, label] of [
-    ['ExeWiz-0.4.0-windows-x64.zip', 'Windows x64 ZIP'],
-    ['ExeWiz-0.4.0-linux-x64.tar.gz', 'Linux x64 tar.gz'],
+    ['ExeWiz-0.4.1-windows-x64.zip', 'Windows x64 ZIP'],
+    ['ExeWiz-0.4.1-windows-arm64.zip', 'Windows ARM64 ZIP'],
+    ['ExeWiz-0.4.1-macos-x64.tar.gz', 'macOS Intel'],
+    ['ExeWiz-0.4.1-macos-arm64.tar.gz', 'macOS Apple silicon'],
+    ['ExeWiz-0.4.1-linux-x64.tar.gz', 'Linux x64 tar.gz'],
+    ['ExeWiz-0.4.1-linux-arm64.tar.gz', 'Linux ARM64 tar.gz'],
     ['ExeWiz-Manual.html', 'Offline manual (HTML)'],
   ]) {
     assert.ok(card.includes(`href="${download}/${file}" aria-label="Download ExeWiz ${label}">${label}</a>`));
   }
   for (const url of [
     'https://batchrouter.github.io/ExeWiz/',
-    `${repo}/releases/tag/v0.4.0`,
+    `${repo}/releases/tag/v0.4.1`,
     `${download}/SHA256SUMS`,
   ]) assert.ok(card.includes(`href="${url}"`), url);
   assert.doesNotMatch(card, /Windows 11|scoop install|platform-download/);
@@ -228,7 +232,7 @@ test('verifies preview and developer downloads against their release checksums',
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   assert.equal(await verify(docWiz, fixture(docWiz)), 1);
   const exeWiz = developerResources.find(({ name }) => name === 'ExeWiz');
-  assert.equal(await verify(exeWiz, fixture(exeWiz)), 3);
+  assert.equal(await verify(exeWiz, fixture(exeWiz)), 7);
   await assert.rejects(verify(exeWiz, fixture(exeWiz, { prerelease: false })), /Expected a pre-release/);
   const omitHash = 'batchrouter-designwiz-0.5.1.tgz';
   await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.5\.1\.tgz/);
@@ -404,8 +408,8 @@ test('links each checked-in Scoop pin from the matching product release', async 
 });
 
 test('the installer links each DocWiz catalog manual plus the picker and workspace guides', () => {
-  for (const { name, docWizManual = true } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
+  for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
     const url = `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
-    assert.equal(page.includes(`href="${url}"`), docWizManual, url);
+    assert.equal(page.includes(`href="${url}"`), true, url);
   }
 });
