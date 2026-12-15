@@ -1,12 +1,12 @@
 {
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Build HTTP requests and inspect their responses.",
     "homepage": "https://batchrouter.github.io/ApiWiz/",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/BatchRouter/ApiWiz/releases/download/v0.1.1/apiwiz-0.1.1-x86_64-pc-windows-msvc.zip",
-            "hash": "de6d5eb59a6fb7619134177c45e5f1fd3830950abdfdbce970a3cb989a311fe9"
+            "url": "https://github.com/BatchRouter/ApiWiz/releases/download/v0.1.2/apiwiz-0.1.2-x86_64-pc-windows-msvc.zip",
+            "hash": "9e03f8bcac14e6d6fb0954a2caa8be0febe2844841fd811b58d323f7c8467422"
         }
     },
     "bin": [

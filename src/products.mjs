@@ -34,7 +34,7 @@ export const products = [
   {
     id: 'space',
     name: 'SpaceWiz',
-    version: 'v0.6.0',
+    version: 'v0.6.1',
     task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     keywords: 'disk space analyzer largest folders large files big files free up storage drive full cleanup treemap',
@@ -70,7 +70,7 @@ export const products = [
   {
     id: 'search',
     name: 'SearchWiz',
-    version: 'v0.4.0',
+    version: 'v0.4.1',
     task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     keywords: 'search filenames locate a directory local file finder',
@@ -266,7 +266,7 @@ export const products = [
   archiveRelease({
     id: 'api',
     name: 'ApiWiz',
-    version: 'v0.1.1',
+    version: 'v0.1.2',
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     keywords: 'send test rest json get post patch requests',
