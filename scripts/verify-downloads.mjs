@@ -4,7 +4,7 @@ import { productUrls } from './render.mjs';
 
 function payloadFiles(product) {
   if (product.assets) return new Set(product.assets.map(([, filename]) => filename));
-  const files = new Set();
+  const files = new Set((product.additionalAssets ?? []).map(([, filename]) => filename));
   for (const platform of platforms) {
     const { primary, installers = [], portable = [] } = product.downloads[platform.id];
     for (const [, filename] of [primary, ...installers, ...portable]) files.add(filename);
@@ -24,7 +24,7 @@ export async function verify(product, request = fetch) {
 
   const { assets, draft, prerelease } = await response.json();
   if (draft) throw new Error('Release is still a draft');
-  if (product.prerelease !== undefined && prerelease !== product.prerelease) {
+  if (prerelease !== Boolean(product.prerelease)) {
     throw new Error(product.prerelease ? 'Expected a pre-release' : 'Expected a stable release');
   }
 

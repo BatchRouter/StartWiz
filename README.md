@@ -59,7 +59,8 @@ On Windows, expand **Other downloads and commands** for the supported architectu
 - Find tools by name or search for a task such as finding duplicate files. Use the operating system picker to see packages for your computer.
 - Compare native and portable downloads by architecture with prerequisites beside the terminal commands.
 - Find the exact release notes and checksums for every pinned release.
-- Open the corresponding DocWiz manual to learn how to use the tool.
+- Open the corresponding DocWiz manual or download the offline manuals ZIP from the developer resources.
+- Install McpWiz for compatible MCP clients. Choose a workspace folder to start with read-only access and install the Wiz commands your client needs.
 
 ## Research and benchmarks
 
@@ -89,9 +90,9 @@ Generate a Scoop pin from the public Windows archive with `python scripts/scoop-
 
 Select **GitHub Actions** as the Pages source in the repository settings. The Pages workflow builds and deploys updates from `main`. CI checks pushes and pull requests for `dev` and `main`.
 
-Refresh the terminal recipes with `node scripts/terminal-catalog.mjs --refresh` when changing the product pins. Review the asset digests and generated Rust data. Keep the launcher URLs, `package.json`, and `terminal/Cargo.toml` on the same release version.
+Refresh the terminal recipes with `node scripts/terminal-catalog.mjs --refresh ProductName` when changing a product pin. Omit the product name to refresh all installable products, or use `--generate` to update the Rust catalog from existing pins after a wording change. Review the asset digests and generated Rust data. Keep the launcher URLs, `package.json`, and `terminal/Cargo.toml` on the same release version.
 
-Tag the reviewed `main` commit to build the six native pickers, hash-pinned launch scripts, site archive and SHA-256 manifest. The release workflow checks each native binary before publication. After the immutable release is public, run the Pages workflow on `main`. It compares the launcher bytes to the published digests before deployment. For `v0.2.0`, the archive is `startwiz-v0.2.0.tar.gz`. To reproduce the site package locally, put the six native files in `release/` and run `bash scripts/package-site.sh v0.2.0` with GNU tar.
+Tag the reviewed `main` commit to build the six native pickers, hash-pinned launch scripts, site archive and SHA-256 manifest. The release workflow checks each native binary before publication. After the immutable release is public, run the Pages workflow on `main`. It compares the launcher bytes to the published digests before deployment. For `v0.2.1`, the archive is `startwiz-v0.2.1.tar.gz`. To reproduce the site package locally, put the six native files in `release/` and run `bash scripts/package-site.sh v0.2.1` with GNU tar.
 
 ## The Wiz family
 
@@ -99,7 +100,7 @@ Tag the reviewed `main` commit to build the six native pickers, hash-pinned laun
 - [SearchWiz](https://batchrouter.github.io/SearchWiz/) finds files and folders by name.
 - [CopyWiz](https://batchrouter.github.io/CopyWiz/) copies files with optional verification.
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
-- [McpWiz](https://batchrouter.github.io/McpWiz/) connects MCP clients to Wiz file tools.
+- [McpWiz](https://batchrouter.github.io/McpWiz/) connects MCP clients to local Wiz tools and supports read-only workspace access.
 - [CoreWiz](https://batchrouter.github.io/CoreWiz/) provides shared libraries and the development workspace.
 - [DiskWiz](https://batchrouter.github.io/DiskWiz/) inspects disks and plans partition layouts.
 - [ApiWiz](https://batchrouter.github.io/ApiWiz/) builds HTTP requests and inspects responses.
