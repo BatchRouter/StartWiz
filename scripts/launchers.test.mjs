@@ -15,6 +15,7 @@ test('each launcher pins exactly its platform binaries and rejects an incomplete
   const hashes = new Map(filenames.map((f, i) => [f, String(i + 1).repeat(64)]));
   const sources = await renderLaunchers(hashes, version);
   for (const [file, body] of Object.entries(sources)) {
+    assert.ok(body.includes(`Downloading StartWiz ${version}`));
     assert.doesNotMatch(body, /@[a-z]+-(?:x64|arm64)@/);
     for (const [name, hash] of hashes) {
       assert.equal(body.includes(hash), name.endsWith('.exe') === file.endsWith('ps1'));
