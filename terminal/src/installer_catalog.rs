@@ -153,11 +153,11 @@ static RELEASES: &[Release] = &[
     Release {
         id: "shellwiz",
         name: "ShellWiz",
-        summary: "Use a customizable Windows taskbar and Start launcher with search and pinned apps.",
-        version: "v0.1.4",
+        summary: "Open Wiz Start with the Windows key and use a personalized taskbar across your displays.",
+        version: "v0.1.5",
         preview: true,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Portable("ShellWiz.exe"), "ShellWiz-windows-x64.zip", 25608199, "71014aae9f12b68613ff2503896a8f637e271fef8bc3d0586dd4ed0f4d9bcc05"),
+            Recipe::new("windows", "x86_64", Method::Portable("ShellWiz.exe"), "ShellWiz-windows-x64.zip", 25635018, "d32a58744130538ff0e36c62fa5a7161e6e842796e988dd15aca99bce396eb6f"),
         ],
     },
     Release {
