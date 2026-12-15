@@ -220,7 +220,7 @@ export const products = [
     task: 'Connect an MCP client',
     summary: 'Give MCP clients access to Wiz file tools through a local Model Context Protocol server.',
     keywords: 'codex claude agent stdio mcp server',
-    icon: 'mcpwiz.png',
+    icon: 'mcpwiz-mark.svg',
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
     checksums: 'SHA256SUMS',
     scoop: {

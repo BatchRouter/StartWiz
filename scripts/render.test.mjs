@@ -239,7 +239,7 @@ test('links the exact McpWiz archives, install commands, and client setup in its
     ],
   };
 
-  assert.ok(card.includes('src="./assets/mcpwiz.png" alt=""'));
+  assert.ok(card.includes('src="./assets/mcpwiz-mark.svg" alt=""'));
   assert.ok(card.includes('href="https://batchrouter.github.io/McpWiz/#connect"'));
   assert.ok(card.includes(`href="${release}SHA256SUMS"`));
   for (const [platform, [primary, alternate]] of Object.entries(archives)) {
