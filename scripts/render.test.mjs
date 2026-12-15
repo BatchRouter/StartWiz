@@ -179,12 +179,14 @@ for (const product of products) {
   });
 }
 
-test('links all six v0.1.0 releases and their positional installer commands', async () => {
+test('links the six versioned archives and their positional installer commands', async () => {
   for (const name of ['DiskWiz', 'ApiWiz', 'GrepWiz', 'HashWiz', 'WatchWiz', 'BenchWiz']) {
     const product = products.find((entry) => entry.name === name);
     const lower = name.toLowerCase();
-    const pin = `https://github.com/BatchRouter/${name}/releases/download/v0.1.0/`;
-    const prefix = `${pin}${lower}-0.1.0-`;
+    const { version } = JSON.parse(await readFile(new URL(`../bucket/${lower}.json`, import.meta.url), 'utf8'));
+    assert.equal(product.version, `v${version}`);
+    const pin = `https://github.com/BatchRouter/${name}/releases/download/v${version}/`;
+    const prefix = `${pin}${lower}-${version}-`;
     const card = page.match(new RegExp(`<article class="product ${product.id}"[\\s\\S]+?</article>`))?.[0];
     assert.ok(card);
     assert.ok(page.includes(`href="#product-${product.id}"`));
@@ -199,8 +201,8 @@ test('links all six v0.1.0 releases and their positional installer commands', as
     for (const filename of ['SHA256SUMS', 'install.ps1', 'install.sh']) {
       assert.ok(card.includes(`href="${pin}${filename}"`), filename);
     }
-    assert.ok(card.includes('<code>powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 v0.1.0</code>'));
-    assert.ok(card.includes('<code>sh ./install.sh v0.1.0</code>'));
+    assert.ok(card.includes(`<code>powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 v${version}</code>`));
+    assert.ok(card.includes(`<code>sh ./install.sh v${version}</code>`));
     assert.ok(card.includes(`href="https://batchrouter.github.io/DocWiz/${lower}/"`));
     const mark = await readFile(new URL(`../src/assets/${product.icon}`, import.meta.url), 'utf8');
     assert.match(mark, /<svg\b/);
@@ -215,7 +217,7 @@ test('links the native Windows ZipWiz downloads and the Unix install command', (
   assert.ok(page.includes(asset('zipwiz-windows-arm64-cli.zip')));
   assert.ok(page.includes(asset('install.sh')));
   assert.ok(!page.includes(asset('install.ps1')));
-  assert.ok(page.includes('installer=$(curl -q -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; https://batchrouter.github.io/ZipWiz/install.sh) &amp;&amp; [ -n &quot;$installer&quot; ] &amp;&amp; sh -c &quot;$installer&quot; sh --version v0.3.3'));
+  assert.ok(page.includes(`installer=$(curl -q -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; https://batchrouter.github.io/ZipWiz/install.sh) &amp;&amp; [ -n &quot;$installer&quot; ] &amp;&amp; sh -c &quot;$installer&quot; sh --version ${product.version}`));
 });
 
 test('links the exact McpWiz archives, install commands, and client setup in its product card', () => {

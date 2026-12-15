@@ -157,7 +157,7 @@ export const products = [
   {
     id: 'zip',
     name: 'ZipWiz',
-    version: 'v0.3.3',
+    version: 'v0.3.4',
     task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     keywords: 'open zip unzip 7z tar gzip compress files archive manager',
@@ -252,7 +252,7 @@ export const products = [
   archiveRelease({
     id: 'disk',
     name: 'DiskWiz',
-    version: 'v0.1.0',
+    version: 'v0.1.1',
     task: 'Inspect disks and partitions',
     summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
     keywords: 'view partition table drives hard disk gpt image disk inventory',
@@ -266,7 +266,7 @@ export const products = [
   archiveRelease({
     id: 'api',
     name: 'ApiWiz',
-    version: 'v0.1.0',
+    version: 'v0.1.1',
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     keywords: 'send test rest json get post patch requests',
