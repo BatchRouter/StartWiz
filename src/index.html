@@ -70,41 +70,55 @@
     <main id="main" tabindex="-1">
       <section class="intro" aria-labelledby="intro-title">
         <div class="shell">
-          <div class="intro-copy">
-            <h1 id="intro-title">Download the Wiz tools</h1>
-            <p>Choose and install open-source Wiz tools from your terminal.</p>
+          <div class="installer-hero" id="installer">
+            <div class="intro-copy">
+              <h1 id="intro-title">Download the Wiz tools</h1>
+              <p>Choose your tools in StartWiz. It downloads the native packages for your computer after you confirm.</p>
+              <p class="installer-platforms">Windows, macOS and Linux · x64 and ARM64</p>
+              <div class="intro-actions">
+<!-- UNIVERSAL_INSTALLER -->
+                <a class="catalog-button" href="#downloads">Browse individual downloads</a>
+              </div>
+              <p class="installer-help" id="installer-help">Open the file with <a href="https://github.com/BatchRouter/ExeWiz">ExeWiz</a>. You’ll need an internet connection. On macOS or ARM64, use the <a href="#downloads">native downloads</a> while the ExeWiz preview supports Windows and Linux x64.</p>
+<!-- INSTALLER_SHA256 -->
+            </div>
+            <div class="installer-art">
+              <img src="./assets/startwiz.svg" width="192" height="192" alt="">
+            </div>
           </div>
-          <div class="terminal-commands" id="terminal">
-            <section class="terminal-command" aria-labelledby="terminal-windows">
-              <div class="terminal-heading">
-                <h2 id="terminal-windows">Windows PowerShell</h2>
-                <button class="command-copy" type="button" aria-label="Copy Windows PowerShell command" data-copy-command hidden>Copy</button>
-              </div>
-              <div class="terminal-line">
-                <code>irm https://batchrouter.github.io/StartWiz/install.ps1 | iex</code>
-                <div class="terminal-script">
-                  <a href="./install.ps1" aria-label="View PowerShell script">View script</a>
-                  <span class="copy-feedback" role="status"></span>
+          <details class="terminal" id="terminal">
+            <summary>Install from the terminal</summary>
+            <div class="terminal-commands">
+              <section class="terminal-command" aria-labelledby="terminal-windows">
+                <div class="terminal-heading">
+                  <h2 id="terminal-windows">Windows PowerShell</h2>
+                  <button class="command-copy" type="button" aria-label="Copy Windows PowerShell command" data-copy-command hidden>Copy</button>
                 </div>
-              </div>
-            </section>
-            <section class="terminal-command" aria-labelledby="terminal-unix">
-              <div class="terminal-heading">
-                <h2 id="terminal-unix">Linux and macOS</h2>
-                <button class="command-copy" type="button" aria-label="Copy Linux and macOS command" data-copy-command hidden>Copy</button>
-              </div>
-              <div class="terminal-line">
-                <code>curl -fsSL https://batchrouter.github.io/StartWiz/install.sh | sh</code>
-                <div class="terminal-script">
-                  <a href="./install.sh" aria-label="View Linux and macOS shell script">View script</a>
-                  <span class="copy-feedback" role="status"></span>
+                <div class="terminal-line">
+                  <code>irm https://batchrouter.github.io/StartWiz/install.ps1 | iex</code>
+                  <div class="terminal-script">
+                    <a href="./install.ps1" aria-label="View PowerShell script">View script</a>
+                    <span class="copy-feedback" role="status"></span>
+                  </div>
                 </div>
-              </div>
-            </section>
-          </div>
-          <p class="terminal-keys">Use the arrow keys to move, <kbd>Space</kbd> to mark tools, <kbd>Enter</kbd> to review and <kbd>Y</kbd> to install. Press <kbd>Esc</kbd> to go back or cancel.</p>
-          <div class="intro-actions">
-            <a class="catalog-button" href="#downloads">Browse individual downloads</a>
+              </section>
+              <section class="terminal-command" aria-labelledby="terminal-unix">
+                <div class="terminal-heading">
+                  <h2 id="terminal-unix">Linux and macOS</h2>
+                  <button class="command-copy" type="button" aria-label="Copy Linux and macOS command" data-copy-command hidden>Copy</button>
+                </div>
+                <div class="terminal-line">
+                  <code>curl -fsSL https://batchrouter.github.io/StartWiz/install.sh | sh</code>
+                  <div class="terminal-script">
+                    <a href="./install.sh" aria-label="View Linux and macOS shell script">View script</a>
+                    <span class="copy-feedback" role="status"></span>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <p class="terminal-keys">Use the arrow keys to move, <kbd>Space</kbd> to mark tools, <kbd>Enter</kbd> to review and <kbd>Y</kbd> to install. Press <kbd>Esc</kbd> to go back or cancel.</p>
+          </details>
+          <div class="intro-links">
             <a href="#verify">Verify a download</a>
             <a href="#product-mcp">Connect an MCP client</a>
             <a href="https://batchrouter.github.io/DocWiz/">Read the DocWiz manuals</a>
@@ -117,7 +131,7 @@
         <div class="download-header">
           <div>
             <h2 id="downloads" tabindex="-1">Downloads</h2>
-            <p>Choose the operating system of the computer where you’ll install the tool.</p>
+            <p>A tool’s <a href="#installer-help">ExeWiz installer</a> opens StartWiz with that tool selected. Choose an operating system to see its native downloads.</p>
           </div>
           <fieldset class="platform-picker">
             <legend>Operating system</legend>
@@ -144,7 +158,7 @@
           <div class="download-header">
             <div>
               <h2 id="windows-previews" tabindex="-1">Windows 11 x64 previews</h2>
-              <p>Download a portable ZIP and follow the guide for each pre-release.</p>
+              <p>These pre-releases require Windows 11 x64. Open the ExeWiz installer or download a portable ZIP and follow the tool’s manual.</p>
             </div>
           </div>
           <div class="products" id="catalog-previews">
@@ -167,7 +181,7 @@
         <h2 id="verify" tabindex="-1">Verify a download</h2>
         <p>See the <a href="https://batchrouter.github.io/DocWiz/startwiz/">StartWiz picker instructions</a> for terminal options or the <a href="https://batchrouter.github.io/DocWiz/corewiz/">CoreWiz developer guide</a> for shared Rust libraries.</p>
         <ol>
-          <li>Use the <strong>SHA-256 manifest</strong> link on the product card for the release you downloaded.</li>
+          <li>For an <code>.ewz</code> installer, use the <strong>Installer SHA-256</strong> link beside the download. For native installers and archives, use the <strong>SHA-256 manifest</strong> link on the product card.</li>
           <li>Open a terminal in your downloads folder. Replace <code>filename</code> with the name of the installer, archive, or script you downloaded.
             <div class="hash-examples">
 <!-- HASH_COMMANDS -->

@@ -63,7 +63,7 @@ function renderPlatform(product, platform, asset) {
   const optionsLabel = script || scoop ? 'Other downloads and commands' : 'Other downloads';
 
   return `            <div class="platform-download ${platform.id}">
-              <h4>${platform.name}</h4>
+              <h4>${platform.name} downloads</h4>
               ${link(primary, true)}${platformRequirements}
               <details class="options">
                 <summary>${optionsLabel}<span class="visually-hidden"> for ${product.name} on ${platform.name}</span></summary>
@@ -79,7 +79,19 @@ function productMark(name) {
   return `<img class="glyph" src="./assets/${escape(name.toLowerCase())}-mark.svg" alt="" width="48" height="48">`;
 }
 
-function renderProduct(product) {
+function renderExeWiz(product, installerAsset) {
+  const { name, prerelease } = product;
+  return `            <div class="exewiz-download">
+              <a class="primary" href="${installerAsset(`${name}-Setup.ewz`)}" aria-label="Install ${name} with ExeWiz (.ewz)">Install with ExeWiz (.ewz)</a>
+              ${prerelease ? '<p class="preview-requirements">Requires Windows 11 x64.</p>' : ''}
+              <div class="exewiz-links">
+                <a href="#installer-help">Installer requirements</a>
+                <a href="${installerAsset('SHA256SUMS')}" aria-label="Installer SHA-256 for ${name} .ewz">Installer SHA-256</a>
+              </div>
+            </div>`;
+}
+
+function renderProduct(product, installerAsset) {
   const { id, name, version, task, summary, keywords, clientSetup, checksums, related, research = [], additionalAssets = [] } = product;
   const { source, site, manual, release, asset } = productUrls(product);
   const glyph = productMark(name);
@@ -102,6 +114,7 @@ function renderProduct(product) {
               </div>
             </div>
             <p class="summary">${escape(summary)}</p>
+${renderExeWiz(product, installerAsset)}
 ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n')}
             <div class="product-links">
               <a href="${site}">About ${name}</a>${setupLink}${extraLinks}
@@ -113,7 +126,7 @@ ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n
           </article>`;
 }
 
-function renderArtifact(product) {
+function renderArtifact(product, installerAsset) {
   const { id, name, version, summary, keywords, assets, prerelease, checksums, guide = '' } = product;
   const { source, site, manual, release, asset } = productUrls(product);
   const links = assets.map(([label, filename], index) =>
@@ -128,6 +141,7 @@ function renderArtifact(product) {
               </div>
             </div>
             <p class="summary">${escape(summary)}</p>
+${installerAsset ? renderExeWiz(product, installerAsset) : ''}
             <div class="artifact-downloads">
 ${links.join('\n')}
             </div>
@@ -169,7 +183,8 @@ function addCatalogSchema(template) {
   });
 }
 
-export function renderPage(template) {
+export function renderPage(template, version) {
+  const { asset: installerAsset } = productUrls({ name: 'StartWiz', version: `v${version}` });
   const toolPicker = products.map(({ id, name, task }) => (
     `              <li><a href="#product-${id}"><strong>${escape(name)}</strong><span>${escape(task)}</span></a></li>`
   )).join('\n');
@@ -184,11 +199,13 @@ export function renderPage(template) {
   )).join('\n');
 
   const substitutions = [
+    ['<!-- UNIVERSAL_INSTALLER -->', () => `                <a class="primary installer-button" href="${installerAsset('StartWiz-Setup.ewz')}">Download universal installer (.ewz)</a>`],
+    ['<!-- INSTALLER_SHA256 -->', () => `              <a class="installer-checksums" href="${installerAsset('SHA256SUMS')}">Installer SHA-256</a>`],
     ['<!-- TOOL_PICKER -->', () => toolPicker],
     ['<!-- PLATFORM_PICKER -->', () => picker],
-    ['<!-- PRODUCTS -->', () => products.map(renderProduct).join('\n')],
-    ['<!-- WINDOWS_PREVIEWS -->', () => windowsPreviews.map(renderArtifact).join('\n')],
-    ['<!-- DEVELOPER_RESOURCES -->', () => developerResources.map(renderArtifact).join('\n')],
+    ['<!-- PRODUCTS -->', () => products.map((product) => renderProduct(product, installerAsset)).join('\n')],
+    ['<!-- WINDOWS_PREVIEWS -->', () => windowsPreviews.map((product) => renderArtifact(product, installerAsset)).join('\n')],
+    ['<!-- DEVELOPER_RESOURCES -->', () => developerResources.map((product) => renderArtifact(product)).join('\n')],
     ['<!-- HASH_COMMANDS -->', () => hashCommands],
   ];
 

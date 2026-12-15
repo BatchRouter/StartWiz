@@ -38,12 +38,21 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .intro {
   background: radial-gradient(ellipse at 82% 0%, #3b3620 0%, transparent 58%), #1d201a;
   border-bottom: 1px solid var(--border);
-  padding-block: clamp(2.5rem, 6vw, 5rem);
+  padding-block: clamp(2rem, 5vw, 4.5rem) 2rem;
+}
+
+.installer-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(13rem, 26vw, 20rem);
+  align-items: center;
+  gap: clamp(1.7rem, 5vw, 4.5rem);
 }
 
 .intro h1 {
-  font-size: clamp(2.35rem, 6.5vw, 5rem);
+  max-width: 13ch;
+  font-size: clamp(2.35rem, 5.6vw, 4.8rem);
   letter-spacing: -.047em;
+  text-wrap: balance;
 }
 
 .intro-copy p {
@@ -53,11 +62,75 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
   font-size: clamp(1rem, 1.65vw, 1.2rem);
 }
 
+.intro-copy .installer-platforms {
+  margin-top: 1.05rem;
+  color: var(--text);
+  font-size: .91rem;
+  font-weight: 650;
+}
+
+.intro-copy .installer-help {
+  margin-top: .9rem;
+  font-size: .89rem;
+}
+
+.installer-checksums {
+  display: inline-block;
+  margin-top: .45rem;
+  color: var(--muted);
+  font-size: .87rem;
+}
+
+.installer-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  isolation: isolate;
+  position: relative;
+  border: 1px solid #625233;
+  border-radius: 24%;
+  background: radial-gradient(ellipse at 70% 22%, #6e5031 0%, transparent 64%),
+    radial-gradient(ellipse at 26% 88%, #294953 0%, #242720 69%);
+}
+
+.installer-art::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  z-index: -1;
+  border: 1px solid #f7d56f2e;
+  border-radius: 23%;
+}
+
+.installer-art img {
+  display: block;
+  width: 63%;
+  height: auto;
+  filter: drop-shadow(0 .8rem 1rem #10140ec9);
+}
+
+.terminal {
+  margin-top: clamp(1.65rem, 4.5vw, 3rem);
+  padding-block: .4rem;
+  border-block: 1px solid var(--border);
+}
+
+.terminal > summary {
+  min-height: 44px;
+  padding-block: .58rem;
+  cursor: pointer;
+  font-size: .94rem;
+  font-weight: 650;
+}
+
+.terminal > summary:hover { color: var(--catalog-accent); }
+.terminal[open] { padding-bottom: 1rem; }
+
 .terminal-commands {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .85rem;
-  margin-top: clamp(1.35rem, 4vw, 2rem);
+  margin-top: .55rem;
 }
 
 .terminal-command {
@@ -109,18 +182,32 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 }
 
 .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.2rem; margin-top: 1.35rem; }
+.installer-button { --accent: var(--catalog-accent); }
 .catalog-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: .5rem .95rem;
+  border: 1px solid #777351;
   border-radius: .55rem;
-  background: var(--catalog-accent);
-  color: var(--canvas);
+  color: var(--text);
+  text-align: center;
   font-weight: 680;
   text-decoration: none;
+  font-size: .92rem;
 }
-.catalog-button:hover { color: var(--canvas); background: #ffe590; }
+.catalog-button:hover { border-color: var(--catalog-accent); color: var(--catalog-accent); }
+
+.intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1.05rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: .87rem;
+}
 
 .tool-picker {
   max-width: 42rem;
@@ -198,6 +285,7 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 }
 
 .download-header p { margin-top: .55rem; color: var(--muted); }
+.download-header > div { flex: 1 1 30rem; }
 
 .platform-picker {
   display: none;
@@ -261,8 +349,6 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
   .downloads:has(#platform-linux:checked) .platform-download:not(.linux) {
     display: none;
   }
-
-  .platform-download > h4 { display: none; }
 }
 
 .products {
@@ -322,7 +408,12 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 
 .product:has(h3:target) { border-color: var(--catalog-accent); }
 
-.platform-download > h4 { margin: .75rem 0 .4rem; }
+.platform-download > h4 {
+  margin: 0 0 .35rem;
+  color: var(--muted);
+  font-size: .83rem;
+  font-weight: 650;
+}
 
 .primary {
   display: flex;
@@ -346,6 +437,37 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
   content: "↓";
   font-size: 1.1em;
   margin-left: .45rem;
+}
+
+.exewiz-download {
+  display: grid;
+  gap: .4rem;
+  margin-bottom: .85rem;
+}
+
+.exewiz-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  color: var(--muted);
+  font-size: .81rem;
+}
+
+.preview-requirements {
+  color: var(--text);
+  font-size: .86rem;
+  font-weight: 650;
+}
+
+.platform-download .primary, .exewiz-download + .artifact-downloads .primary {
+  border-color: var(--border);
+  background: var(--canvas);
+  color: var(--text);
+}
+
+.platform-download .primary:hover, .exewiz-download + .artifact-downloads .primary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .options { margin-top: .5rem; }
@@ -434,6 +556,9 @@ code {
 @media (max-width: 47rem) {
   .terminal-commands, .hash-examples { grid-template-columns: minmax(0, 1fr); }
   .intro { padding-block: clamp(1.5rem, 6vw, 2.5rem); }
+  .installer-hero { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .installer-art { grid-row: 1; width: clamp(4.5rem, 13vw, 5.5rem); }
+  .installer-art::before { border: 0; }
 }
 
 @media (max-width: 38rem) {
@@ -444,9 +569,13 @@ code {
   .terminal-commands { gap: .65rem; }
   .terminal-heading, .terminal-line { padding-inline: .7rem; }
   .platform span { padding-inline: .62rem; }
+  .intro-actions { align-items: stretch; flex-direction: column; gap: .55rem; }
 }
 
 @media (forced-colors: active) {
   .platform input:checked + span { color: HighlightText; background: Highlight; forced-color-adjust: none; }
-  .primary, .catalog-button { border: 1px solid LinkText; color: LinkText; }
+  .primary, .catalog-button, .platform-download .primary, .exewiz-download + .artifact-downloads .primary {
+    border: 1px solid LinkText;
+    color: LinkText;
+  }
 }
