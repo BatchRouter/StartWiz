@@ -365,7 +365,7 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'shellwiz',
     name: 'ShellWiz',
-    version: 'v0.1.5',
+    version: 'v0.1.6',
     summary: 'Open Wiz Start with the Windows key and use a personalized taskbar across your displays.',
     keywords: 'desktop shell taskbar start menu launcher windows 11 x64',
   }),
@@ -398,15 +398,16 @@ export const developerResources = [{
 }, {
   id: 'designwiz',
   name: 'DesignWiz',
-  version: 'v0.3.1',
-  summary: 'Explore Wiz palettes, accessible web controls and the Settings pattern gallery.',
-  keywords: 'developer design system css web patterns typography themes accessibility',
+  version: 'v0.4.0',
+  summary: 'Explore Wiz Sunset icons, palettes, accessible web controls and Settings patterns.',
+  keywords: 'developer design system css web patterns typography themes accessibility sunset icons windows ico svg',
   guide: '#settings',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Offline gallery ZIP', 'DesignWiz-gallery-0.3.1.zip'],
-    ['npm package tarball', 'batchrouter-designwiz-0.3.1.tgz'],
+    ['Windows icons and SVGs', 'Wiz-Sunset-0.4.0.zip'],
+    ['Offline gallery ZIP', 'DesignWiz-gallery-0.4.0.zip'],
+    ['npm package tarball', 'batchrouter-designwiz-0.4.0.tgz'],
   ],
 }];
 

@@ -331,11 +331,11 @@
     }
   },
   "ShellWiz": {
-    "version": "v0.1.5",
+    "version": "v0.1.6",
     "files": {
       "ShellWiz-windows-x64.zip": {
-        "sha256": "d32a58744130538ff0e36c62fa5a7161e6e842796e988dd15aca99bce396eb6f",
-        "size": 25635018
+        "sha256": "77ff2d230618c74dde964510137112b733eff31013e01c079c61e5325286ed4d",
+        "size": 26176097
       }
     }
   },
