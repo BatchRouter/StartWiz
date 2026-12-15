@@ -1,0 +1,24 @@
+[package]
+name = "startwiz"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Choose and install Wiz tools from the terminal"
+license = "Apache-2.0"
+repository = "https://github.com/BatchRouter/StartWiz"
+publish = false
+
+[dependencies]
+anyhow = "1"
+crossterm = { version = "0.29", default-features = false, features = ["events", "windows"] }
+sha2 = "0.10"
+tempfile = "3"
+
+[[bin]]
+name = "startwiz"
+path = "src/main.rs"
+
+[profile.release]
+strip = true
+lto = "thin"
+opt-level = "s"

@@ -69,23 +69,47 @@
     <!-- /wiz:header -->
     <main id="main" tabindex="-1">
       <section class="intro" aria-labelledby="intro-title">
-        <div class="shell intro-layout">
+        <div class="shell">
           <div class="intro-copy">
             <h1 id="intro-title">Download the Wiz tools</h1>
-            <p>Find open-source tools for disk usage, file search, checksums, archives and API testing. Choose an installer or portable package and verify it with SHA-256.</p>
-            <div class="intro-actions">
-              <a class="catalog-button" href="#downloads">Browse downloads</a>
-              <a href="#verify">Verify a download</a>
-              <a href="https://batchrouter.github.io/DocWiz/">Read the DocWiz manuals</a>
-              <a href="#windows-previews">Windows previews</a>
-              <a href="#developer-resources">Developer resources</a>
-            </div>
+            <p>Choose and install open-source Wiz tools from your terminal.</p>
           </div>
-          <nav class="tool-picker" aria-label="Find a tool">
-            <ul>
-<!-- TOOL_PICKER -->
-            </ul>
-          </nav>
+          <div class="terminal-commands" id="terminal">
+            <section class="terminal-command" aria-labelledby="terminal-windows">
+              <div class="terminal-heading">
+                <h2 id="terminal-windows">Windows PowerShell</h2>
+                <button class="command-copy" type="button" aria-label="Copy Windows PowerShell command" data-copy-command hidden>Copy</button>
+              </div>
+              <div class="terminal-line">
+                <code>irm https://batchrouter.github.io/StartWiz/install.ps1 | iex</code>
+                <div class="terminal-script">
+                  <a href="./install.ps1" aria-label="View PowerShell script">View script</a>
+                  <span class="copy-feedback" role="status"></span>
+                </div>
+              </div>
+            </section>
+            <section class="terminal-command" aria-labelledby="terminal-unix">
+              <div class="terminal-heading">
+                <h2 id="terminal-unix">Linux and macOS</h2>
+                <button class="command-copy" type="button" aria-label="Copy Linux and macOS command" data-copy-command hidden>Copy</button>
+              </div>
+              <div class="terminal-line">
+                <code>curl -fsSL https://batchrouter.github.io/StartWiz/install.sh | sh</code>
+                <div class="terminal-script">
+                  <a href="./install.sh" aria-label="View Linux and macOS shell script">View script</a>
+                  <span class="copy-feedback" role="status"></span>
+                </div>
+              </div>
+            </section>
+          </div>
+          <p class="terminal-keys">Use the arrow keys to move, <kbd>Space</kbd> to mark tools, <kbd>Enter</kbd> to review and <kbd>Y</kbd> to install. Press <kbd>Esc</kbd> to go back or cancel.</p>
+          <div class="intro-actions">
+            <a class="catalog-button" href="#downloads">Browse individual downloads</a>
+            <a href="#verify">Verify a download</a>
+            <a href="https://batchrouter.github.io/DocWiz/">Read the DocWiz manuals</a>
+            <a href="#windows-previews">Windows previews</a>
+            <a href="#developer-resources">Developer resources</a>
+          </div>
         </div>
       </section>
       <section class="shell downloads" aria-labelledby="downloads">
@@ -106,6 +130,12 @@
           <input id="tool-query" type="search" placeholder="Try disk space or duplicate files" aria-controls="catalog-products catalog-previews catalog-resources" autocomplete="off">
           <p id="catalog-status" role="status"></p>
         </div>
+        <details class="tool-picker">
+          <summary>Jump to a tool by task</summary>
+          <ul>
+<!-- TOOL_PICKER -->
+          </ul>
+        </details>
         <div class="products" id="catalog-products">
 <!-- PRODUCTS -->
         </div>
