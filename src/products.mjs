@@ -409,6 +409,21 @@ export const developerResources = [{
     ['Offline gallery ZIP', 'DesignWiz-gallery-0.4.0.zip'],
     ['npm package tarball', 'batchrouter-designwiz-0.4.0.tgz'],
   ],
+}, {
+  id: 'exewiz',
+  name: 'ExeWiz',
+  version: 'v0.4.0',
+  summary: 'Package desktop builds, browser games, Lua and WebAssembly commands in one portable .ewz file.',
+  keywords: 'developer preview portable app packaging launcher windows linux x64 webassembly wasm lua',
+  operatingSystems: ['Windows x64', 'Linux x64'],
+  docWizManual: false,
+  checksums: 'SHA256SUMS',
+  prerelease: true,
+  assets: [
+    ['Windows x64 ZIP', 'ExeWiz-0.4.0-windows-x64.zip'],
+    ['Linux x64 tar.gz', 'ExeWiz-0.4.0-linux-x64.tar.gz'],
+    ['Offline manual (HTML)', 'ExeWiz-Manual.html'],
+  ],
 }];
 
 export const releaseCatalog = [...products, ...windowsPreviews, ...developerResources];

@@ -59,8 +59,13 @@ test('describes the complete crawlable catalog in the page schema', () => {
     assert.deepEqual(item.operatingSystem, ['Windows 11 x64']);
   }
   for (const { item } of schema.mainEntity.itemListElement.slice(-developerResources.length)) {
-    assert.equal(item['@type'], 'WebApplication');
-    assert.equal(item.operatingSystem, undefined);
+    if (item.name === 'ExeWiz') {
+      assert.equal(item['@type'], 'SoftwareApplication');
+      assert.deepEqual(item.operatingSystem, ['Windows x64', 'Linux x64']);
+    } else {
+      assert.equal(item['@type'], 'WebApplication');
+      assert.equal(item.operatingSystem, undefined);
+    }
   }
 });
 
@@ -102,6 +107,31 @@ test('links the independent Windows preview releases and developer downloads in 
   assert.doesNotMatch(card, /scoop install|platform-download/);
 });
 
+test('links the Windows and Linux ExeWiz preview archives and its offline manual', async () => {
+  const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
+  const card = resources?.match(/<article class="product exewiz"[\s\S]+?<\/article>/)?.[0];
+  assert.ok(card);
+  assert.ok(card.includes('<p class="version">Pre-release v0.4.0</p>'));
+  assert.ok(card.includes('src="./assets/exewiz-mark.svg" alt=""'));
+  const mark = await readFile(new URL('../src/assets/exewiz-mark.svg', import.meta.url), 'utf8');
+  assert.match(mark, /<svg\b/);
+  const repo = 'https://github.com/BatchRouter/ExeWiz';
+  const download = `${repo}/releases/download/v0.4.0`;
+  for (const [file, label] of [
+    ['ExeWiz-0.4.0-windows-x64.zip', 'Windows x64 ZIP'],
+    ['ExeWiz-0.4.0-linux-x64.tar.gz', 'Linux x64 tar.gz'],
+    ['ExeWiz-Manual.html', 'Offline manual (HTML)'],
+  ]) {
+    assert.ok(card.includes(`href="${download}/${file}" aria-label="Download ExeWiz ${label}">${label}</a>`));
+  }
+  for (const url of [
+    'https://batchrouter.github.io/ExeWiz/',
+    `${repo}/releases/tag/v0.4.0`,
+    `${download}/SHA256SUMS`,
+  ]) assert.ok(card.includes(`href="${url}"`), url);
+  assert.doesNotMatch(card, /Windows 11|DocWiz\/exewiz|scoop install|platform-download/);
+});
+
 test('catalog filtering keeps the live count and hides groups without matches', async () => {
   const script = await readFile(new URL('../src/catalog.js', import.meta.url), 'utf8');
   const cards = ['SpaceWiz disk space', 'FileWiz file manager', 'DesignWiz design gallery']
@@ -135,7 +165,7 @@ test('catalog filtering keeps the live count and hides groups without matches', 
   assert.equal(status.textContent, '');
 });
 
-test('verifies preview metadata and both developer artifacts against their release checksums', async () => {
+test('verifies preview and developer downloads against their release checksums', async () => {
   const digest = '2'.repeat(64);
   const fixture = (product, { prerelease = product.prerelease, omitHash } = {}) => {
     const filenames = product.assets.map(([, filename]) => filename);
@@ -161,6 +191,9 @@ test('verifies preview metadata and both developer artifacts against their relea
   assert.equal(await verify(designWiz, fixture(designWiz)), 3);
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   assert.equal(await verify(docWiz, fixture(docWiz)), 1);
+  const exeWiz = developerResources.find(({ name }) => name === 'ExeWiz');
+  assert.equal(await verify(exeWiz, fixture(exeWiz)), 3);
+  await assert.rejects(verify(exeWiz, fixture(exeWiz, { prerelease: false })), /Expected a pre-release/);
   const omitHash = 'batchrouter-designwiz-0.4.0.tgz';
   await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.4\.0\.tgz/);
 });
@@ -334,9 +367,9 @@ test('links each checked-in Scoop pin from the matching product release', async 
   }
 });
 
-test('the installer links every catalog manual plus the picker and workspace guides', () => {
-  for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
+test('the installer links each DocWiz catalog manual plus the picker and workspace guides', () => {
+  for (const { name, docWizManual = true } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
     const url = `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
-    assert.ok(page.includes(`href="${url}"`), url);
+    assert.equal(page.includes(`href="${url}"`), docWizManual, url);
   }
 });
