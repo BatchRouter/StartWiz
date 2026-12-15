@@ -69,15 +69,17 @@ test('links the independent Windows preview releases and developer downloads in 
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   assert.ok(previews && resources);
   assert.match(previews, /Windows 11 x64 previews/);
-  assert.equal((previews.match(/Pre-release v0\.1\.1/g) ?? []).length, 3);
-  for (const name of ['ShellWiz', 'FileWiz', 'KeyWiz']) {
+  const expectedVersions = { ShellWiz: 'v0.1.2', FileWiz: 'v0.1.1', KeyWiz: 'v0.1.1' };
+  assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
+  for (const [name, version] of Object.entries(expectedVersions)) {
     const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
     assert.ok(card);
+    assert.ok(card.includes(`<p class="version">Pre-release ${version}</p>`), name);
     const repo = `https://github.com/BatchRouter/${name}`;
     for (const url of [
-      `${repo}/releases/download/v0.1.1/${name}-windows-x64.zip`,
-      `${repo}/releases/download/v0.1.1/SHA256SUMS`,
-      `${repo}/releases/tag/v0.1.1`,
+      `${repo}/releases/download/${version}/${name}-windows-x64.zip`,
+      `${repo}/releases/download/${version}/SHA256SUMS`,
+      `${repo}/releases/tag/${version}`,
       `https://batchrouter.github.io/${name}/`,
     ]) assert.ok(card.includes(`href="${url}"`), url);
     assert.doesNotMatch(card, /Scoop|install\.(ps1|sh)|platform-download/i);
