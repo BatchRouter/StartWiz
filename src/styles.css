@@ -41,24 +41,71 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
   padding-block: clamp(2.5rem, 6vw, 5rem);
 }
 
-.intro-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(21rem, .95fr);
-  align-items: center;
-  gap: clamp(1.75rem, 5vw, 5rem);
-}
-
 .intro h1 {
-  max-width: 13ch;
-  font-size: clamp(2.65rem, 6.5vw, 5rem);
+  font-size: clamp(2.35rem, 6.5vw, 5rem);
   letter-spacing: -.047em;
 }
 
-.intro p {
-  max-width: 43ch;
-  margin-top: 1rem;
+.intro-copy p {
+  max-width: 57ch;
+  margin-top: .75rem;
   color: var(--muted);
   font-size: clamp(1rem, 1.65vw, 1.2rem);
+}
+
+.terminal-commands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+  margin-top: clamp(1.35rem, 4vw, 2rem);
+}
+
+.terminal-command {
+  --accent: var(--catalog-accent);
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--canvas);
+}
+
+.terminal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  min-height: 3.15rem;
+  padding: .2rem .85rem;
+  border-bottom: 1px solid var(--border);
+  border-radius: .75rem .75rem 0 0;
+  background: var(--surface);
+}
+
+.terminal-heading h2 { font-size: 1rem; }
+.terminal-line {
+  padding: .65rem .85rem;
+}
+
+.terminal-line code { display: block; font-size: .84rem; user-select: all; }
+.terminal-heading .command-copy { min-height: 44px; padding-inline: .75rem; font-size: .85rem; }
+.terminal-script {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .15rem .65rem;
+  margin-top: .45rem;
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.terminal-keys { margin-top: .9rem; color: var(--muted); font-size: .9rem; }
+.terminal-keys kbd {
+  padding: .08rem .31rem;
+  border: 1px solid var(--border);
+  border-radius: .28rem;
+  background: var(--surface);
+  color: var(--text);
+  font: .85em var(--wiz-mono, ui-monospace, Consolas, monospace);
 }
 
 .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.2rem; margin-top: 1.35rem; }
@@ -75,6 +122,17 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 }
 .catalog-button:hover { color: var(--canvas); background: #ffe590; }
 
+.tool-picker {
+  max-width: 42rem;
+  margin-bottom: 1.1rem;
+}
+.tool-picker summary {
+  padding-block: .35rem;
+  cursor: pointer;
+  font-size: .92rem;
+  font-weight: 650;
+}
+.tool-picker summary:hover { color: var(--catalog-accent); }
 .tool-picker ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -374,8 +432,8 @@ code {
 }
 
 @media (max-width: 47rem) {
-  .intro-layout, .hash-examples { grid-template-columns: minmax(0, 1fr); }
-  .tool-picker { border-top: 1px solid var(--border); }
+  .terminal-commands, .hash-examples { grid-template-columns: minmax(0, 1fr); }
+  .intro { padding-block: clamp(1.5rem, 6vw, 2.5rem); }
 }
 
 @media (max-width: 38rem) {
@@ -383,6 +441,8 @@ code {
 }
 
 @media (max-width: 25rem) {
+  .terminal-commands { gap: .65rem; }
+  .terminal-heading, .terminal-line { padding-inline: .7rem; }
   .platform span { padding-inline: .62rem; }
 }
 

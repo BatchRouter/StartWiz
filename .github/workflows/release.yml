@@ -11,7 +11,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  native:
+    name: Picker on ${{ matrix.file }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, target: x86_64-pc-windows-msvc, file: startwiz-windows-x64.exe }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc, file: startwiz-windows-arm64.exe }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, file: startwiz-linux-x64 }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, file: startwiz-linux-arm64 }
+          - { os: macos-15, target: aarch64-apple-darwin, file: startwiz-macos-arm64 }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, file: startwiz-macos-x64 }
+    timeout-minutes: 20
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/build
+      TARGET: ${{ matrix.target }}
+      FILE: ${{ matrix.file }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test and build the native terminal picker
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal --target "$TARGET"
+          cargo +stable test --manifest-path terminal/Cargo.toml --locked --target "$TARGET"
+          cargo +stable build --manifest-path terminal/Cargo.toml --locked --release --target "$TARGET"
+          mkdir binaries
+          suffix=''
+          if [[ "$FILE" == *.exe ]]; then suffix=.exe; fi
+          cp "build/$TARGET/release/startwiz$suffix" "binaries/$FILE"
+          test "$("binaries/$FILE" --version)" = "startwiz ${GITHUB_REF_NAME#v}"
+          "binaries/$FILE" --list
+          "binaries/$FILE" --dry-run CopyWiz ZipWiz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: picker-${{ matrix.file }}
+          path: binaries/*
+          if-no-files-found: error
+
   package:
+    needs: native
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -26,6 +71,11 @@ jobs:
         with:
           node-version: '24'
       - run: npm test
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: picker-*
+          path: release/
+          merge-multiple: true
       - run: bash scripts/package-site.sh "$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -43,7 +93,7 @@ jobs:
         with:
           name: startwiz-release
           path: release/
-      - name: Publish archive and checksum
+      - name: Publish picker binaries, launchers, site and checksums
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: release
@@ -51,4 +101,5 @@ jobs:
           sha256sum --check SHA256SUMS
           gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" \
             --target main --verify-tag --title "StartWiz $GITHUB_REF_NAME" --generate-notes \
-            "startwiz-$GITHUB_REF_NAME.tar.gz" SHA256SUMS
+            "startwiz-$GITHUB_REF_NAME.tar.gz" SHA256SUMS install.ps1 install.sh \
+            startwiz-{linux,macos}-{x64,arm64} startwiz-windows-{x64,arm64}.exe

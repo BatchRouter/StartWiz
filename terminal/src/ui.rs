@@ -1,0 +1,451 @@
+use crate::installer::Tool;
+use anyhow::Result;
+use crossterm::cursor::{Hide, MoveTo, Show};
+use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
+use crossterm::style::{Attribute, Color, Print, SetAttribute, SetForegroundColor};
+use crossterm::terminal::{self, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen};
+use crossterm::{execute, queue};
+use std::io::{self, BufRead, IsTerminal, Write};
+
+struct Selection {
+    cursor: usize,
+    checked: Vec<bool>,
+}
+
+impl Selection {
+    fn new(count: usize) -> Self {
+        Self {
+            cursor: 0,
+            checked: vec![false; count],
+        }
+    }
+
+    fn chosen(&self) -> Vec<usize> {
+        let marked: Vec<_> = (0..self.checked.len())
+            .filter(|&index| self.checked[index])
+            .collect();
+        if marked.is_empty() {
+            return vec![self.cursor];
+        }
+        marked
+    }
+}
+
+struct Screen {
+    out: io::StdoutLock<'static>,
+}
+
+impl Screen {
+    fn open() -> io::Result<Self> {
+        terminal::enable_raw_mode()?;
+        let mut screen = Self {
+            out: io::stdout().lock(),
+        };
+        execute!(screen.out, EnterAlternateScreen, Hide)?;
+        Ok(screen)
+    }
+}
+
+impl Drop for Screen {
+    fn drop(&mut self) {
+        let _ = execute!(
+            self.out,
+            SetAttribute(Attribute::Reset),
+            SetForegroundColor(Color::Reset),
+            Show,
+            LeaveAlternateScreen
+        );
+        let _ = terminal::disable_raw_mode();
+    }
+}
+
+pub fn pick(tools: &[Tool], plain: bool) -> Result<Option<Vec<usize>>> {
+    let supports_screen = !plain
+        && io::stdout().is_terminal()
+        && std::env::var_os("TERM").is_none_or(|value| value != "dumb")
+        && terminal::size().is_ok_and(|(width, height)| width >= 38 && height >= 11);
+    if supports_screen && let Ok(mut screen) = Screen::open() {
+        return screen_pick(&mut screen, tools);
+    }
+    plain_pick(&mut io::stdin().lock(), &mut io::stdout().lock(), tools)
+}
+
+fn rows_start(cursor: usize, total: usize, available: usize) -> usize {
+    cursor
+        .saturating_sub(available / 2)
+        .min(total.saturating_sub(available))
+}
+
+fn line(out: &mut impl Write, row: u16, width: u16, content: &str) -> io::Result<()> {
+    let clipped: String = content
+        .chars()
+        .take(width.saturating_sub(1).into())
+        .collect();
+    queue!(out, MoveTo(0, row), Print(clipped))
+}
+
+fn wrap(content: &str, width: u16) -> Vec<String> {
+    let capacity = usize::from(width.saturating_sub(1));
+    let mut lines = vec![String::new()];
+    let mut current_len = 0;
+    for word in content.split_whitespace() {
+        let len = word.chars().count();
+        if current_len > 0 && current_len + 1 + len > capacity {
+            lines.push(String::new());
+            current_len = 0;
+        }
+        if let Some(last) = lines.last_mut() {
+            if current_len != 0 {
+                last.push(' ');
+            }
+            last.push_str(word);
+        }
+        current_len += len + usize::from(current_len != 0);
+    }
+    lines
+}
+
+fn header(out: &mut impl Write, width: u16, summary: &str, color: bool) -> io::Result<()> {
+    queue!(out, Clear(ClearType::All), SetAttribute(Attribute::Bold))?;
+    if color {
+        queue!(out, SetForegroundColor(Color::Cyan))?;
+    }
+    line(out, 0, width, "StartWiz")?;
+    queue!(
+        out,
+        SetAttribute(Attribute::Reset),
+        SetForegroundColor(Color::Reset)
+    )?;
+    line(out, 1, width, summary)
+}
+
+fn preview_label(tool: &Tool) -> &'static str {
+    if tool.preview { "  PREVIEW" } else { "" }
+}
+
+fn draw_picker(
+    out: &mut impl Write,
+    tools: &[Tool],
+    selection: &Selection,
+    width: u16,
+    height: u16,
+    color: bool,
+) -> io::Result<()> {
+    header(out, width, "Pick the Wiz tools you want to install.", color)?;
+    let take = usize::from(height - 8);
+    let start = rows_start(selection.cursor, tools.len(), take);
+    for (row, (index, tool)) in tools.iter().enumerate().skip(start).take(take).enumerate() {
+        let focused = index == selection.cursor;
+        if focused {
+            queue!(out, SetAttribute(Attribute::Reverse))?;
+        }
+        let pointer = if focused { '>' } else { ' ' };
+        let checked = if selection.checked[index] { 'x' } else { ' ' };
+        line(
+            out,
+            3 + row as u16,
+            width,
+            &format!(
+                "{pointer} [{checked}] {:<9} {}{}",
+                tool.name,
+                tool.version,
+                preview_label(tool)
+            ),
+        )?;
+        if focused {
+            queue!(out, SetAttribute(Attribute::Reset))?;
+        }
+    }
+    let tool = &tools[selection.cursor];
+    for (row, summary) in wrap(tool.summary, width).iter().take(2).enumerate() {
+        line(out, height - 4 + row as u16, width, summary)?;
+    }
+    let marked = selection.checked.iter().filter(|&&checked| checked).count();
+    line(
+        out,
+        height - 2,
+        width,
+        &format!(
+            "{} of {} · {marked} picked · Esc cancel",
+            selection.cursor + 1,
+            tools.len()
+        ),
+    )?;
+    line(
+        out,
+        height - 1,
+        width,
+        "↑/↓ Move  Space Select  Enter Review",
+    )?;
+    out.flush()
+}
+
+fn draw_review(
+    out: &mut impl Write,
+    tools: &[Tool],
+    chosen: &[usize],
+    cursor: usize,
+    width: u16,
+    height: u16,
+    color: bool,
+) -> io::Result<()> {
+    header(out, width, "Review the tools before installing.", color)?;
+    let action = wrap(tools[chosen[cursor]].action, width);
+    let details = action.len().min(usize::from(height) - 7);
+    let take = usize::from(height) - details - 6;
+    let start = rows_start(cursor, chosen.len(), take);
+    for (row, (index, &id)) in chosen.iter().enumerate().skip(start).take(take).enumerate() {
+        let tool = &tools[id];
+        let pointer = if index == cursor { '>' } else { ' ' };
+        line(
+            out,
+            3 + row as u16,
+            width,
+            &format!(
+                "{pointer} {:<9} {}{}",
+                tool.name,
+                tool.version,
+                preview_label(tool)
+            ),
+        )?;
+    }
+    for (row, action) in action.iter().take(details).enumerate() {
+        line(out, height - 2 - details as u16 + row as u16, width, action)?;
+    }
+    line(
+        out,
+        height - 2,
+        width,
+        &format!("{} of {}  ·  ↑/↓ Review details", cursor + 1, chosen.len()),
+    )?;
+    line(
+        out,
+        height - 1,
+        width,
+        "Y Install   Esc Back   Ctrl+C Cancel",
+    )?;
+    out.flush()
+}
+
+fn movement(cursor: usize, len: usize, key: KeyCode) -> usize {
+    match key {
+        KeyCode::Up => cursor.saturating_sub(1),
+        KeyCode::Down => (cursor + 1).min(len - 1),
+        KeyCode::PageUp => cursor.saturating_sub(5),
+        KeyCode::PageDown => (cursor + 5).min(len - 1),
+        KeyCode::Home => 0,
+        KeyCode::End => len - 1,
+        _ => cursor,
+    }
+}
+
+fn screen_pick(screen: &mut Screen, tools: &[Tool]) -> Result<Option<Vec<usize>>> {
+    let mut selection = Selection::new(tools.len());
+    let mut review: Option<(Vec<usize>, usize)> = None;
+    let color = std::env::var_os("NO_COLOR").is_none();
+    loop {
+        let (width, height) = terminal::size()?;
+        let compact = width < 38 || height < 11;
+        if compact {
+            header(
+                &mut screen.out,
+                width,
+                "Enlarge the terminal or press Esc.",
+                color,
+            )?;
+            screen.out.flush()?;
+        } else if let Some((chosen, cursor)) = &review {
+            draw_review(
+                &mut screen.out,
+                tools,
+                chosen,
+                *cursor,
+                width,
+                height,
+                color,
+            )?;
+        } else {
+            draw_picker(&mut screen.out, tools, &selection, width, height, color)?;
+        }
+        let Event::Key(KeyEvent {
+            code,
+            kind,
+            modifiers,
+            ..
+        }) = event::read()?
+        else {
+            continue;
+        };
+        if kind == KeyEventKind::Release {
+            continue;
+        }
+        if matches!(code, KeyCode::Char('c' | 'C')) && modifiers.contains(KeyModifiers::CONTROL) {
+            return Ok(None);
+        }
+        if compact {
+            if code == KeyCode::Esc {
+                return Ok(None);
+            }
+            continue;
+        }
+        if let Some((chosen, cursor)) = &mut review {
+            match code {
+                KeyCode::Esc => review = None,
+                KeyCode::Char('y' | 'Y')
+                    if kind == KeyEventKind::Press
+                        && !modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
+                {
+                    return Ok(Some(std::mem::take(chosen)));
+                }
+                _ => *cursor = movement(*cursor, chosen.len(), code),
+            }
+        } else {
+            match code {
+                KeyCode::Esc | KeyCode::Char('q' | 'Q') => return Ok(None),
+                KeyCode::Char(' ') if kind == KeyEventKind::Press => {
+                    selection.checked[selection.cursor] = !selection.checked[selection.cursor];
+                }
+                KeyCode::Enter if kind == KeyEventKind::Press => {
+                    review = Some((selection.chosen(), 0));
+                }
+                _ => selection.cursor = movement(selection.cursor, tools.len(), code),
+            }
+        }
+    }
+}
+
+fn prompt(input: &mut impl BufRead, out: &mut impl Write, caption: &str) -> Result<Option<String>> {
+    write!(out, "{caption}")?;
+    out.flush()?;
+    let mut reply = String::new();
+    if input.read_line(&mut reply)? == 0 {
+        return Ok(None);
+    }
+    Ok(Some(reply.trim().to_owned()))
+}
+
+fn parse_numbers(reply: &str, count: usize) -> Option<Vec<usize>> {
+    let mut chosen = Vec::new();
+    for number in reply
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter(|s| !s.is_empty())
+    {
+        let index = number.parse::<usize>().ok()?.checked_sub(1)?;
+        if index >= count {
+            return None;
+        }
+        if !chosen.contains(&index) {
+            chosen.push(index);
+        }
+    }
+    (!chosen.is_empty()).then_some(chosen)
+}
+
+fn plain_pick(
+    input: &mut impl BufRead,
+    out: &mut impl Write,
+    tools: &[Tool],
+) -> Result<Option<Vec<usize>>> {
+    writeln!(out, "\nStartWiz · Pick the tools you want to install\n")?;
+    for (index, tool) in tools.iter().enumerate() {
+        writeln!(
+            out,
+            "{:>2}. {} {}{}",
+            index + 1,
+            tool.name,
+            tool.version,
+            preview_label(tool)
+        )?;
+        writeln!(out, "    {}", tool.summary)?;
+    }
+    loop {
+        let caption =
+            "\nEnter tool numbers separated by spaces or commas, or press Enter to cancel.\n> ";
+        let Some(reply) = prompt(input, out, caption)? else {
+            return Ok(None);
+        };
+        if reply.is_empty() || reply.eq_ignore_ascii_case("q") {
+            return Ok(None);
+        }
+        let Some(chosen) = parse_numbers(&reply, tools.len()) else {
+            writeln!(out, "Choose numbers from 1 to {}.", tools.len())?;
+            continue;
+        };
+        writeln!(out, "\nReview installation")?;
+        for &index in &chosen {
+            let tool = &tools[index];
+            writeln!(
+                out,
+                "  {} {}{}",
+                tool.name,
+                tool.version,
+                preview_label(tool)
+            )?;
+            writeln!(out, "    {}", tool.action)?;
+        }
+        match prompt(input, out, "\nInstall selected tools? [y/N] ")?.as_deref() {
+            Some("y" | "Y" | "yes" | "Yes" | "YES") => return Ok(Some(chosen)),
+            _ => return Ok(None),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fixture() -> [Tool; 2] {
+        [
+            Tool {
+                id: "search",
+                name: "SearchWiz",
+                summary: "Find a file by name",
+                version: "v1.0.0",
+                preview: false,
+                action: "Set up SearchWiz for your account",
+            },
+            Tool {
+                id: "keywiz",
+                name: "KeyWiz",
+                summary: "Edit keyboard shortcuts",
+                version: "v1.0.1",
+                preview: true,
+                action: "Extract the portable KeyWiz preview",
+            },
+        ]
+    }
+
+    #[test]
+    fn plain_menu_checks_every_number_and_requires_confirmation() -> Result<()> {
+        let tools = fixture();
+        let mut input = &b"0\n1,2 2\ny\n"[..];
+        let mut output = Vec::new();
+        assert_eq!(
+            plain_pick(&mut input, &mut output, &tools)?,
+            Some(vec![0, 1])
+        );
+        let output = String::from_utf8(output)?;
+        assert!(output.contains("Choose numbers from 1 to 2"));
+        assert!(output.contains("KeyWiz v1.0.1  PREVIEW"));
+        assert!(output.contains("Extract the portable KeyWiz preview"));
+
+        for input in ["", "\n", "1\n", "1\nn\n", "q\n"] {
+            assert_eq!(
+                plain_pick(&mut input.as_bytes(), &mut Vec::new(), &tools)?,
+                None
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn review_uses_focused_tool_until_a_selection_is_made() {
+        let mut selection = Selection::new(4);
+        selection.cursor = movement(selection.cursor, 4, KeyCode::PageDown);
+        assert_eq!(selection.chosen(), [3]);
+        selection.checked[0] = true;
+        selection.checked[2] = true;
+        assert_eq!(selection.chosen(), [0, 2]);
+        assert_eq!(rows_start(13, 14, 3), 11);
+    }
+}
