@@ -1,24 +1,32 @@
-# StartWiz
+<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> StartWiz</h1>
 
-StartWiz helps you find the right Wiz tool installer for your computer and verify it against the release published by [BatchRouter](https://batchrouter.com).
+Pick a Wiz tool, get the right build for your computer, and verify it before installing.
 
-[Browse downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Verify a download](https://batchrouter.github.io/StartWiz/#verify) · [DocWiz manuals](https://batchrouter.github.io/DocWiz/)
+## Install
+
+**[Open the installer catalog](https://batchrouter.github.io/StartWiz/#downloads)** and pick your operating system. To build a local copy of the portal, use Git and Node.js 22 or later.
+
+```sh
+git clone https://github.com/BatchRouter/StartWiz.git
+cd StartWiz
+npm run build
+```
+
+Open `dist/index.html` in your browser.
+
+[Website](https://batchrouter.github.io/StartWiz/) · [Downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Docs](https://batchrouter.github.io/DocWiz/) · [Contribute](CONTRIBUTING.md)
 
 ![Example download workflow in StartWiz from Linux to the CopyWiz DEB and its SHA-256 manifest.](docs/media/readme.png)
 
 For example, select **Linux** on an x64 Debian or Ubuntu system, choose **DEB for x64** on the CopyWiz card, and use that card’s **SHA-256 manifest** to verify the file.
-
-## Install
-
-Open [StartWiz](https://batchrouter.github.io/StartWiz/) in a browser and select your operating system. The site lists native installers, portable archives and terminal install commands where available.
-
-On Windows, expand **Other downloads and commands** for the supported architectures and install commands. Where a [Scoop](https://scoop.sh/) command is available, it installs the version pinned in the published manifest. On macOS and Linux, the same panel shows archive variants and shell instructions where the release supports them.
 
 ## Quick start
 
 1. Choose the installer or archive for your operating system and processor.
 2. Download its product card’s **SHA-256 manifest**. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
 3. Check that the calculated hash matches the entry for that filename. Then run the native installer or follow the platform instructions under the download options.
+
+On Windows, expand **Other downloads and commands** for the supported architectures and install commands. Where a [Scoop](https://scoop.sh/) command is available, it installs the version pinned in the published manifest. On macOS and Linux, the same panel shows archive variants and shell instructions where the release supports them.
 
 ## Features
 

@@ -75,12 +75,14 @@ function renderPlatform(product, platform, asset) {
             </div>`;
 }
 
+function productMark(name) {
+  return `<img class="glyph" src="./assets/${escape(name.toLowerCase())}-mark.svg" alt="" width="48" height="48">`;
+}
+
 function renderProduct(product) {
-  const { id, name, version, task, summary, keywords, icon, clientSetup, checksums, related, research = [] } = product;
+  const { id, name, version, task, summary, keywords, clientSetup, checksums, related, research = [] } = product;
   const { source, site, manual, release, asset } = productUrls(product);
-  const glyph = icon
-    ? `<img class="glyph" src="./assets/${escape(icon)}" alt="" width="48" height="48">`
-    : '<span class="glyph" aria-hidden="true"></span>';
+  const glyph = productMark(name);
   const setupLink = clientSetup
     ? `\n              <a href="${escape(clientSetup)}" aria-label="Client setup for ${name}">Client setup</a>`
     : '';
@@ -116,9 +118,12 @@ function renderArtifact(product) {
     `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, summary, keywords].join(' '))}">
-            <div class="product-title">
+            <div class="product-top">
+              ${productMark(name)}
+              <div class="product-title">
               <h3 id="product-${id}" tabindex="-1">${name}</h3>
               <p class="version">${prerelease ? 'Pre-release' : 'Release'} ${version}</p>
+              </div>
             </div>
             <p class="summary">${escape(summary)}</p>
             <div class="artifact-downloads">
