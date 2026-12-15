@@ -131,6 +131,7 @@ function renderArtifact(product, installerAsset) {
   const { source, site, manual, release, asset } = productUrls(product);
   const links = assets.map(([label, filename], index) =>
     `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
+  const manualLink = `\n              <a href="${manual}">${name} manual</a>`;
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, summary, keywords].join(' '))}">
             <div class="product-top">
@@ -146,8 +147,7 @@ ${installerAsset ? renderExeWiz(product, installerAsset) : ''}
 ${links.join('\n')}
             </div>
             <div class="product-links">
-              <a href="${site}${guide}">${name} ${guide ? 'gallery' : 'website'}</a>
-              <a href="${manual}">${name} manual</a>
+              <a href="${site}${guide}">${name} ${guide ? 'gallery' : 'website'}</a>${manualLink}
               <a href="${source}" aria-label="Source for ${name}">Source</a>
               <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
               <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256 manifest</a>
@@ -168,13 +168,13 @@ function addCatalogSchema(template) {
         '@type': 'ListItem',
         position: index + 1,
         item: {
-          '@type': developerResources.includes(product) ? 'WebApplication' : 'SoftwareApplication',
+          '@type': developerResources.includes(product) && !product.operatingSystems ? 'WebApplication' : 'SoftwareApplication',
           name: product.name,
           description: product.summary,
           url: productUrls(product).site,
           softwareVersion: product.version.slice(1),
-          operatingSystem: product.prerelease ? ['Windows 11 x64']
-            : product.downloads ? platforms.map(({ name }) => name) : undefined,
+          operatingSystem: product.operatingSystems ?? (windowsPreviews.includes(product) ? ['Windows 11 x64']
+            : product.downloads ? platforms.map(({ name }) => name) : undefined),
         },
       })),
     };

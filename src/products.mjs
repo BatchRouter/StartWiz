@@ -399,7 +399,7 @@ export const developerResources = [{
   id: 'designwiz',
   name: 'DesignWiz',
   version: 'v0.5.1',
-  summary: 'Browse 221 Wiz Sunset icons, including 19 product and suite marks. Explore palettes, accessible web controls and Settings patterns.',
+  summary: 'Browse 222 Wiz Sunset icons, including 20 product and suite marks. Explore palettes, accessible web controls and Settings patterns.',
   keywords: 'developer design system css web patterns typography themes accessibility sunset icons windows ico svg',
   guide: '#wiz-sunset',
   checksums: 'SHA256SUMS',
@@ -408,6 +408,20 @@ export const developerResources = [{
     ['Windows icons and SVGs', 'Wiz-Sunset-0.5.1.zip'],
     ['Offline gallery ZIP', 'DesignWiz-gallery-0.5.1.zip'],
     ['npm package tarball', 'batchrouter-designwiz-0.5.1.tgz'],
+  ],
+}, {
+  id: 'exewiz',
+  name: 'ExeWiz',
+  version: 'v0.4.0',
+  summary: 'Package desktop builds, browser games, Lua and WebAssembly commands in one portable .ewz file.',
+  keywords: 'developer preview portable app packaging launcher windows linux x64 webassembly wasm lua',
+  operatingSystems: ['Windows x64', 'Linux x64'],
+  checksums: 'SHA256SUMS',
+  prerelease: true,
+  assets: [
+    ['Windows x64 ZIP', 'ExeWiz-0.4.0-windows-x64.zip'],
+    ['Linux x64 tar.gz', 'ExeWiz-0.4.0-linux-x64.tar.gz'],
+    ['Offline manual (HTML)', 'ExeWiz-Manual.html'],
   ],
 }];
 
