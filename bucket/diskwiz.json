@@ -1,12 +1,12 @@
 {
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Inspect disk layouts and plan partition changes.",
     "homepage": "https://batchrouter.github.io/DiskWiz/",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/BatchRouter/DiskWiz/releases/download/v0.1.1/diskwiz-0.1.1-x86_64-pc-windows-msvc.zip",
-            "hash": "dd1fb6d9f7b72f1484c4cfe70f90c25f68371040e6913dee368729a2c4e365df"
+            "url": "https://github.com/BatchRouter/DiskWiz/releases/download/v0.1.2/diskwiz-0.1.2-x86_64-pc-windows-msvc.zip",
+            "hash": "991af9fc710ff06b7ae99fd0dd812a1298b1274694d5135c8cfe446ebb0c9fa8"
         }
     },
     "bin": [

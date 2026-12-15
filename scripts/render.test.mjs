@@ -49,15 +49,15 @@ test('links the independent Windows preview releases and developer downloads in 
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   assert.ok(previews && resources);
   assert.match(previews, /Windows 11 x64 previews/);
-  assert.equal((previews.match(/Pre-release v0\.1\.0/g) ?? []).length, 3);
+  assert.equal((previews.match(/Pre-release v0\.1\.1/g) ?? []).length, 3);
   for (const name of ['ShellWiz', 'FileWiz', 'KeyWiz']) {
     const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
     assert.ok(card);
     const repo = `https://github.com/BatchRouter/${name}`;
     for (const url of [
-      `${repo}/releases/download/v0.1.0/${name}-windows-x64.zip`,
-      `${repo}/releases/download/v0.1.0/SHA256SUMS`,
-      `${repo}/releases/tag/v0.1.0`,
+      `${repo}/releases/download/v0.1.1/${name}-windows-x64.zip`,
+      `${repo}/releases/download/v0.1.1/SHA256SUMS`,
+      `${repo}/releases/tag/v0.1.1`,
       `https://batchrouter.github.io/${name}/`,
     ]) assert.ok(card.includes(`href="${url}"`), url);
     assert.doesNotMatch(card, /DocWiz|Scoop|install\.(ps1|sh)|platform-download/i);
@@ -65,10 +65,10 @@ test('links the independent Windows preview releases and developer downloads in 
   const designWiz = 'https://github.com/BatchRouter/DesignWiz/releases';
   for (const url of [
     'https://batchrouter.github.io/DesignWiz/#settings',
-    `${designWiz}/tag/v0.2.0`,
-    `${designWiz}/download/v0.2.0/DesignWiz-gallery-0.2.0.zip`,
-    `${designWiz}/download/v0.2.0/batchrouter-designwiz-0.2.0.tgz`,
-    `${designWiz}/download/v0.2.0/SHA256SUMS`,
+    `${designWiz}/tag/v0.3.0`,
+    `${designWiz}/download/v0.3.0/DesignWiz-gallery-0.3.0.zip`,
+    `${designWiz}/download/v0.3.0/batchrouter-designwiz-0.3.0.tgz`,
+    `${designWiz}/download/v0.3.0/SHA256SUMS`,
   ]) assert.ok(resources.includes(`href="${url}"`), url);
 });
 
@@ -129,8 +129,8 @@ test('verifies preview metadata and both developer artifacts against their relea
   await assert.rejects(verify(preview, fixture(preview, { prerelease: false })), /Expected a pre-release/);
   const [designWiz] = developerResources;
   assert.equal(await verify(designWiz, fixture(designWiz)), 2);
-  const omitHash = 'batchrouter-designwiz-0.2.0.tgz';
-  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.2\.0\.tgz/);
+  const omitHash = 'batchrouter-designwiz-0.3.0.tgz';
+  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.3\.0\.tgz/);
 });
 
 test('renders copy controls with fixed product, platform and command method values', () => {

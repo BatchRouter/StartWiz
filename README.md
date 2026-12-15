@@ -58,7 +58,7 @@ Generate a Scoop pin from the public Windows archive with `python scripts/scoop-
 
 Select **GitHub Actions** as the Pages source in the repository settings. The Pages workflow builds and deploys updates from `main`. CI checks pushes and pull requests for `dev` and `main`.
 
-Tag a commit on `main` with the version in `package.json` to build the site and publish a release. For `v0.1.0`, the artifacts are `startwiz-v0.1.0.tar.gz` and `SHA256SUMS`. To package locally, use Bash with GNU tar and run `bash scripts/package-site.sh v0.1.0` from the repository root.
+Tag a commit on `main` with the version in `package.json` to build the site and publish a release. For `v0.1.2`, the artifacts are `startwiz-v0.1.2.tar.gz` and `SHA256SUMS`. To package locally, use Bash with GNU tar and run `bash scripts/package-site.sh v0.1.2` from the repository root.
 
 ## The Wiz family
 
