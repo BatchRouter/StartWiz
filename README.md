@@ -1,18 +1,26 @@
 <h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> StartWiz</h1>
 
-Pick a Wiz tool, get the right build for your computer, and verify it before installing.
+Pick and install Wiz tools from one terminal menu.
 
 ## Install
 
-**[Open the installer catalog](https://batchrouter.github.io/StartWiz/#downloads)** and pick your operating system. To build a local copy of the portal, use Git and Node.js 22 or later.
+Run the command for your system in an interactive terminal.
 
-```sh
-git clone https://github.com/BatchRouter/StartWiz.git
-cd StartWiz
-npm run build
+**Windows PowerShell**
+
+```powershell
+irm https://batchrouter.github.io/StartWiz/install.ps1 | iex
 ```
 
-Open `dist/index.html` in your browser.
+**Linux and macOS**
+
+```sh
+curl -fsSL https://batchrouter.github.io/StartWiz/install.sh | sh
+```
+
+Use the arrow keys to move and **Space** to mark one or more tools. Press **Enter** to review and **Y** to install. **Esc** returns from review or exits the picker. **Ctrl+C** cancels from either screen.
+
+[View the PowerShell script](https://batchrouter.github.io/StartWiz/install.ps1) · [View the shell script](https://batchrouter.github.io/StartWiz/install.sh) · [Browse individual downloads](https://batchrouter.github.io/StartWiz/#downloads)
 
 [Website](https://batchrouter.github.io/StartWiz/) · [Downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Docs](https://batchrouter.github.io/DocWiz/) · [Contribute](CONTRIBUTING.md)
 
@@ -20,7 +28,24 @@ Open `dist/index.html` in your browser.
 
 For example, select **Linux** on an x64 Debian or Ubuntu system, choose **DEB for x64** on the CopyWiz card, and use that card’s **SHA-256 manifest** to verify the file.
 
+## Terminal options
+
+The commands above download a temporary StartWiz picker, verify its SHA-256, and remove it when you exit. Only the tools you confirm are installed. The menu shows compatible releases for your operating system and CPU. Windows 11 x64 previews are labeled. Windows McpWiz and previews are portable and print the folder to open.
+
+For repeat use, download the [standalone picker](https://github.com/BatchRouter/StartWiz/releases/latest) and compare its SHA-256 with the release manifest. Choose x64 or ARM64 for your OS. On macOS and Linux, make the file executable with `chmod +x` and run it from its folder. These examples assume the binary is on your PATH as `startwiz`.
+
+| Command | What it does |
+| --- | --- |
+| `startwiz` | Pick one or more apps and review the plan. |
+| `startwiz --plain` | Use a numbered menu for small terminals and screen readers. |
+| `startwiz --list` | Show available versions without installing. |
+| `startwiz --dry-run CopyWiz ZipWiz` | Preview each action without downloading or installing anything. |
+
+Use Windows PowerShell 5.1 or PowerShell 7 with curl.exe, or a POSIX shell with curl and sha256sum or shasum. Linux builds target glibc. Some product installers also need tar. For another platform or to review packages individually, use the [download catalog](https://batchrouter.github.io/StartWiz/#downloads).
+
 ## Quick start
+
+Use the web catalog for a specific package, architecture, or portable archive.
 
 1. Choose the installer or archive for your operating system and processor.
 2. Download its product card’s **SHA-256 manifest**. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
@@ -30,6 +55,7 @@ On Windows, expand **Other downloads and commands** for the supported architectu
 
 ## Features
 
+- Pick one or more compatible Wiz tools and review the plan in the terminal before installing.
 - Find tools by name or search for a task such as finding duplicate files. Use the operating system picker to see packages for your computer.
 - Compare native and portable downloads by architecture with prerequisites beside the terminal commands.
 - Find the exact release notes and checksums for every pinned release.
@@ -41,14 +67,19 @@ See the [SearchWiz performance methodology](https://github.com/BatchRouter/Searc
 
 ## Build from source
 
-Use Node.js 22 or newer. The site has no package dependencies.
+Build the Rust picker with a current stable Rust toolchain. The web catalog uses Node.js 22 or newer and has no package dependencies.
+
+```sh
+cargo test --locked --manifest-path terminal/Cargo.toml
+cargo run --locked --manifest-path terminal/Cargo.toml -- --list
+```
 
 ```sh
 npm test
 npm run build
 ```
 
-Open `dist/index.html` in a browser. The generated site also works under a GitHub Pages project path such as `/StartWiz/`.
+Open the generated site in a browser. Local launcher templates refuse to run without the matching release hashes. The generated site also works under a GitHub Pages project path such as `/StartWiz/`.
 
 The product catalog in `src/products.mjs` pins the version and published filenames for each product. Add a release after its product site and assets are publicly reachable. Choose the supported native installer as the primary link for each operating system, or a portable archive for an archive-only release. List additional downloads under their platform and architecture, and use the exact tag in script commands. Run `npm run verify:downloads` to confirm that GitHub lists every linked asset and that its SHA-256 manifest covers the downloads.
 
@@ -58,7 +89,9 @@ Generate a Scoop pin from the public Windows archive with `python scripts/scoop-
 
 Select **GitHub Actions** as the Pages source in the repository settings. The Pages workflow builds and deploys updates from `main`. CI checks pushes and pull requests for `dev` and `main`.
 
-Tag a commit on `main` with the version in `package.json` to build the site and publish a release. For `v0.1.2`, the artifacts are `startwiz-v0.1.2.tar.gz` and `SHA256SUMS`. To package locally, use Bash with GNU tar and run `bash scripts/package-site.sh v0.1.2` from the repository root.
+Refresh the terminal recipes with `node scripts/terminal-catalog.mjs --refresh` when changing the product pins. Review the asset digests and generated Rust data. Keep the launcher URLs, `package.json`, and `terminal/Cargo.toml` on the same release version.
+
+Tag the reviewed `main` commit to build the six native pickers, hash-pinned launch scripts, site archive and SHA-256 manifest. The release workflow checks each native binary before publication. After the immutable release is public, run the Pages workflow on `main`. It compares the launcher bytes to the published digests before deployment. For `v0.2.0`, the archive is `startwiz-v0.2.0.tar.gz`. To reproduce the site package locally, put the six native files in `release/` and run `bash scripts/package-site.sh v0.2.0` with GNU tar.
 
 ## The Wiz family
 

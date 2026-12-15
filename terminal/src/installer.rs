@@ -1,0 +1,376 @@
+use anyhow::{Context, Result, ensure};
+use sha2::{Digest, Sha256};
+use std::env;
+use std::fs::{self, File};
+use std::io;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use tempfile::{Builder, tempdir};
+
+pub struct Tool {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub summary: &'static str,
+    pub version: &'static str,
+    pub preview: bool,
+    pub action: &'static str,
+}
+
+struct Release {
+    id: &'static str,
+    name: &'static str,
+    summary: &'static str,
+    version: &'static str,
+    preview: bool,
+    recipes: &'static [Recipe],
+}
+
+#[derive(Clone, Copy)]
+enum Method {
+    PowerShell(&'static str),
+    Shell(&'static str),
+    Setup,
+    Portable(&'static str),
+}
+
+struct Recipe {
+    os: &'static str,
+    arch: &'static str,
+    method: Method,
+    file: &'static str,
+    size: u64,
+    sha256: &'static str,
+}
+
+impl Recipe {
+    const fn new(
+        os: &'static str,
+        arch: &'static str,
+        method: Method,
+        file: &'static str,
+        size: u64,
+        sha256: &'static str,
+    ) -> Self {
+        Self {
+            os,
+            arch,
+            method,
+            file,
+            size,
+            sha256,
+        }
+    }
+
+    fn action(&self) -> &'static str {
+        match self.method {
+            Method::PowerShell(_) | Method::Shell(_) => "Run the official per-user installer",
+            Method::Setup => "Run per-user Windows Setup",
+            Method::Portable(_) => "Extract to your StartWiz portable apps folder",
+        }
+    }
+}
+
+include!("installer_catalog.rs");
+
+#[cfg(windows)]
+fn windows_preview_available() -> bool {
+    // Windows 11 still identifies itself as OS version 10.0. Use its build number.
+    // https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information
+    Command::new("reg.exe")
+        .args([
+            "query",
+            r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+            "/v",
+            "CurrentBuildNumber",
+        ])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .and_then(|output| {
+            String::from_utf8_lossy(&output.stdout)
+                .split_ascii_whitespace()
+                .last()?
+                .parse::<u32>()
+                .ok()
+        })
+        .is_some_and(|build| build >= 22000)
+}
+
+#[cfg(not(windows))]
+fn windows_preview_available() -> bool {
+    false
+}
+
+fn compatible(
+    os: &str,
+    arch: &str,
+    include_previews: bool,
+) -> impl Iterator<Item = (&'static Release, &'static Recipe)> {
+    RELEASES.iter().filter_map(move |release| {
+        if release.preview && !include_previews {
+            return None;
+        }
+        let recipe = release
+            .recipes
+            .iter()
+            .find(|r| r.os == os && r.arch == arch)?;
+        Some((release, recipe))
+    })
+}
+
+pub fn catalog() -> Vec<Tool> {
+    compatible(
+        env::consts::OS,
+        env::consts::ARCH,
+        windows_preview_available(),
+    )
+    .map(|(release, recipe)| Tool {
+        id: release.id,
+        name: release.name,
+        summary: release.summary,
+        version: release.version,
+        preview: release.preview,
+        action: recipe.action(),
+    })
+    .collect()
+}
+
+fn verify(path: &Path, recipe: &Recipe) -> Result<()> {
+    let mut file = File::open(path)?;
+    ensure!(
+        file.metadata()?.len() == recipe.size,
+        "{} download has an unexpected size",
+        recipe.file
+    );
+    let mut hasher = Sha256::new();
+    io::copy(&mut file, &mut hasher)?;
+    ensure!(
+        format!("{:x}", hasher.finalize()) == recipe.sha256,
+        "{} failed SHA-256 verification",
+        recipe.file,
+    );
+    Ok(())
+}
+
+fn run(command: &mut Command, label: &str) -> Result<()> {
+    let status = command
+        .status()
+        .with_context(|| format!("Could not start {label}"))?;
+    ensure!(status.success(), "{label} failed ({status})");
+    Ok(())
+}
+
+fn powershell() -> Command {
+    let mut command = Command::new("powershell.exe");
+    command.args(["-NoLogo", "-NoProfile", "-NonInteractive"]);
+    command
+}
+
+fn portable_directory(release: &Release) -> Result<PathBuf> {
+    let local = env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .context("Windows LOCALAPPDATA should be an absolute path")?;
+    Ok(local
+        .join("StartWiz")
+        .join("Portable")
+        .join(release.name)
+        .join(release.version))
+}
+
+fn extract_portable(archive: &Path, destination: &Path, entry_point: &str) -> Result<()> {
+    let parent = destination
+        .parent()
+        .context("Portable install directory has no parent")?;
+    fs::create_dir_all(parent)?;
+    let working = Builder::new().prefix(".staging-").tempdir_in(parent)?;
+    let extracted = working.path().join("app");
+    // The pinned ZIP goes to a private, fresh directory. .NET rejects paths outside it.
+    run(
+        powershell()
+            .arg("-Command")
+            .arg(concat!(
+                "$ErrorActionPreference = 'Stop'; ",
+                "Add-Type -AssemblyName System.IO.Compression.FileSystem; ",
+                "[IO.Compression.ZipFile]::ExtractToDirectory($env:STARTWIZ_PORTABLE_ZIP, $env:STARTWIZ_PORTABLE_STAGE)"
+            ))
+            .env("STARTWIZ_PORTABLE_ZIP", archive)
+            .env("STARTWIZ_PORTABLE_STAGE", &extracted),
+        "Windows ZIP extraction",
+    )?;
+    ensure!(
+        extracted.join(entry_point).is_file(),
+        "ZIP did not contain {entry_point}"
+    );
+    ensure!(
+        !destination.exists(),
+        "A folder already exists at {}",
+        destination.display()
+    );
+    fs::rename(&extracted, destination).with_context(|| {
+        format!(
+            "Could not save the portable app to {}",
+            destination.display()
+        )
+    })?;
+    Ok(())
+}
+
+pub fn install(tool: &Tool) -> Result<()> {
+    let (release, recipe) = compatible(
+        env::consts::OS,
+        env::consts::ARCH,
+        windows_preview_available(),
+    )
+    .find(|(release, _)| release.id == tool.id && release.version == tool.version)
+    .context("This package is unavailable on your platform")?;
+
+    let portable = if let Method::Portable(entry_point) = recipe.method {
+        let destination = portable_directory(release)?;
+        if destination.exists() {
+            let installed = destination.join(entry_point);
+            ensure!(
+                installed.is_file(),
+                "A folder already exists at {}",
+                destination.display()
+            );
+            show_portable(&installed, release.id, true);
+            return Ok(());
+        }
+        Some(destination)
+    } else {
+        None
+    };
+
+    let work = tempdir().context("Could not create a temporary download folder")?;
+    let file = work.path().join(recipe.file);
+    let url = format!(
+        "https://github.com/BatchRouter/{}/releases/download/{}/{}",
+        release.name, release.version, recipe.file
+    );
+    println!("Downloading {} {}…", release.name, release.version);
+    run(
+        Command::new(if cfg!(windows) { "curl.exe" } else { "curl" })
+            .args([
+                "-q",
+                "--fail",
+                "--silent",
+                "--show-error",
+                "--location",
+                "--proto",
+                "=https",
+                "--proto-redir",
+                "=https",
+                "--retry",
+                "2",
+                "--connect-timeout",
+                "15",
+                "--max-time",
+                "240",
+                "--max-filesize",
+                &recipe.size.to_string(),
+                "--output",
+            ])
+            .arg(&file)
+            .arg(&url),
+        "curl download",
+    )?;
+    verify(&file, recipe)?;
+
+    match recipe.method {
+        Method::PowerShell(flag) => {
+            let mut command = powershell();
+            command
+                .args(["-ExecutionPolicy", "Bypass", "-File"])
+                .arg(&file);
+            if !flag.is_empty() {
+                command.arg(flag);
+            }
+            run(command.arg(release.version), release.name)?;
+        }
+        Method::Shell(flag) => {
+            let mut command = Command::new("sh");
+            command.arg(&file);
+            if !flag.is_empty() {
+                command.arg(flag);
+            }
+            run(command.arg(release.version), release.name)?;
+        }
+        Method::Setup => {
+            run(
+                Command::new(&file).args([
+                    "/VERYSILENT",
+                    "/SUPPRESSMSGBOXES",
+                    "/NORESTART",
+                    "/NOCLOSEAPPLICATIONS",
+                    "/MERGETASKS=!defaultapp",
+                ]),
+                release.name,
+            )?;
+            println!("Open ZipWiz from the Start menu or run zwz in a new terminal.");
+        }
+        Method::Portable(entry_point) => {
+            let destination = portable.context("Portable install directory is missing")?;
+            extract_portable(&file, &destination, entry_point)?;
+            show_portable(&destination.join(entry_point), release.id, false);
+        }
+    }
+    if release.id == "mcpwiz" && !matches!(recipe.method, Method::Portable(_)) {
+        println!("Connect an MCP client at https://batchrouter.github.io/McpWiz/#connect");
+    }
+    Ok(())
+}
+
+fn show_portable(executable: &Path, id: &str, already_extracted: bool) {
+    if already_extracted {
+        println!("This version is already extracted.");
+    }
+    if id == "mcpwiz" {
+        println!("Use this executable path in your MCP client");
+        println!("{}", executable.display());
+        println!("Client setup guide https://batchrouter.github.io/McpWiz/#connect");
+    } else {
+        println!("Open {}", executable.display());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn filters_previews_and_architectures() {
+        assert_eq!(compatible("windows", "x86_64", false).count(), 11);
+        assert_eq!(compatible("windows", "x86_64", true).count(), 14);
+        for os in ["linux", "windows"] {
+            let arm: Vec<_> = compatible(os, "aarch64", true)
+                .map(|(release, _)| release.name)
+                .collect();
+            assert_eq!(arm, ["CopyWiz", "ZipWiz", "McpWiz"]);
+        }
+        assert_eq!(compatible("linux", "x86_64", true).count(), 11);
+        assert_eq!(compatible("macos", "aarch64", true).count(), 11);
+        assert_eq!(compatible("macos", "x86_64", true).count(), 11);
+        assert!(compatible("windows", "x86", true).next().is_none());
+    }
+
+    #[test]
+    fn verifies_contents_even_when_size_matches() -> Result<()> {
+        let directory = tempdir()?;
+        let file = directory.path().join("payload");
+        let recipe = Recipe::new(
+            "linux",
+            "x86_64",
+            Method::Shell(""),
+            "payload",
+            3,
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        );
+        fs::write(&file, "ab")?;
+        assert!(verify(&file, &recipe).is_err());
+        fs::write(&file, "bad")?;
+        assert!(verify(&file, &recipe).is_err());
+        fs::write(&file, "abc")?;
+        verify(&file, &recipe)
+    }
+}

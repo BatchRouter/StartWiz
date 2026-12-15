@@ -42,20 +42,23 @@
   });
 
   if (navigator.clipboard?.writeText) {
-    for (const button of document.querySelectorAll('button[data-wiz-install-copy]')) {
+    for (const button of document.querySelectorAll('button[data-copy-command], button[data-wiz-install-copy]')) {
+      const terminal = button.closest('.terminal-command');
+      const command = terminal?.querySelector('code') ?? button.previousElementSibling;
+      const feedback = terminal?.querySelector('.copy-feedback') ?? button.nextElementSibling;
       button.hidden = false;
       button.addEventListener('click', async () => {
-        const command = button.previousElementSibling.textContent;
-        const feedback = button.nextElementSibling;
         feedback.textContent = '';
         try {
-          await navigator.clipboard.writeText(command);
+          await navigator.clipboard.writeText(command.textContent);
         } catch {
           feedback.textContent = 'Could not copy. Select the command to copy it manually.';
           return;
         }
         feedback.textContent = 'Copied.';
-        button.dispatchEvent(new Event('wiz:install-copy', { bubbles: true }));
+        if (button.hasAttribute('data-wiz-install-copy')) {
+          button.dispatchEvent(new Event('wiz:install-copy', { bubbles: true }));
+        }
       });
     }
   }

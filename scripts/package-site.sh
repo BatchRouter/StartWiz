@@ -8,12 +8,12 @@ if [[ "$tag" != "$expected" ]]; then
   exit 1
 fi
 
-npm run build
 mkdir -p release
+STARTWIZ_BINARIES=release npm run build
 archive="startwiz-$tag.tar.gz"
 commit_time=$(git show -s --format=%ct HEAD)
 
 tar --sort=name --mtime="@$commit_time" --owner=0 --group=0 --numeric-owner \
-  --mode='u=rwX,go=rX' -C dist -cf - LICENSE index.html platform.js catalog.js sitemap.xml styles.css assets \
+  --mode='u=rwX,go=rX' -C dist -cf - LICENSE index.html install.ps1 install.sh platform.js catalog.js sitemap.xml styles.css assets \
   | gzip -n > "release/$archive"
-(cd release && sha256sum "$archive" > SHA256SUMS)
+(cd release && sha256sum "$archive" install.ps1 install.sh startwiz-{linux,macos}-{x64,arm64} startwiz-windows-{x64,arm64}.exe > SHA256SUMS)

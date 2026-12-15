@@ -1,3 +1,4 @@
+import { launchers } from './launchers.mjs';
 import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { renderPage } from './render.mjs';
 
@@ -15,3 +16,6 @@ await Promise.all([
   cp(new URL('assets/', source), new URL('assets/', target), { recursive: true }),
   copyFile(new URL('../LICENSE', import.meta.url), new URL('LICENSE', target)),
 ]);
+
+const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
+await launchers(target, version, process.env.STARTWIZ_BINARIES);

@@ -10,6 +10,23 @@ const template = await readFile(new URL('../src/index.html', import.meta.url), '
 const page = renderPage(template);
 const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
 
+test('puts both terminal commands before the individual downloads', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const firstSection = readme.split('## Install\n')[1].split('\n## ')[0];
+  const intro = page.slice(page.indexOf('<h1 id="intro-title">'), page.indexOf('<section class="shell downloads"'));
+  const commands = {
+    'install.ps1': 'irm https://batchrouter.github.io/StartWiz/install.ps1 | iex',
+    'install.sh': 'curl -fsSL https://batchrouter.github.io/StartWiz/install.sh | sh',
+  };
+  for (const [script, command] of Object.entries(commands)) {
+    assert.ok(intro.includes(`<code>${command}</code>`));
+    assert.ok(intro.includes(`href="./${script}"`));
+    assert.ok(firstSection.includes(command));
+  }
+  assert.equal((intro.match(/data-copy-command hidden/g) ?? []).length, 2);
+  assert.match(intro, /href="#downloads">Browse individual downloads/);
+});
+
 test('exposes the native platform controls and all product/platform combinations', () => {
   assert.equal((page.match(/type="radio" name="platform"/g) ?? []).length, platforms.length);
   assert.equal((page.match(/value="[^"]+" checked>/g) ?? []).length, 1);

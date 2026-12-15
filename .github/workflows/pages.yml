@@ -12,8 +12,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  published:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.version.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if gh release list --limit 50 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags"; then
+            if grep -Fxq "$tag" "$RUNNER_TEMP/tags"; then
+              echo 'ready=true' >> "$GITHUB_OUTPUT"
+            else
+              echo "::notice::Keep the current site live until $tag is available."
+            fi
+          else
+            exit 1
+          fi
+
+  build:
+    needs: published
+    if: needs.published.outputs.ready == 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -27,6 +54,10 @@ jobs:
           node-version: '24'
       - run: npm test
       - run: npm run build
+      - name: Pin the public terminal launchers
+        run: node scripts/stage-pages.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
