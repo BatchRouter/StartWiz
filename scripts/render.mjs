@@ -1,4 +1,4 @@
-import { platforms, products, scriptFor } from '../src/products.mjs';
+import { developerResources, platforms, products, releaseCatalog, scriptFor, windowsPreviews } from '../src/products.mjs';
 
 const escape = (value) => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -109,6 +109,30 @@ ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n
           </article>`;
 }
 
+function renderArtifact(product) {
+  const { id, name, version, summary, keywords, assets, prerelease, checksums, guide = '' } = product;
+  const { source, site, release, asset } = productUrls(product);
+  const links = assets.map(([label, filename], index) =>
+    `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
+
+  return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, summary, keywords].join(' '))}">
+            <div class="product-title">
+              <h3 id="product-${id}" tabindex="-1">${name}</h3>
+              <p class="version">${prerelease ? 'Pre-release' : 'Release'} ${version}</p>
+            </div>
+            <p class="summary">${escape(summary)}</p>
+            <div class="artifact-downloads">
+${links.join('\n')}
+            </div>
+            <div class="product-links">
+              <a href="${site}${guide}">${name} ${guide ? 'gallery' : 'guide'}</a>
+              <a href="${source}" aria-label="Source for ${name}">Source</a>
+              <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
+              <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256 manifest</a>
+            </div>
+          </article>`;
+}
+
 function addCatalogSchema(template) {
   const script = /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/;
   if (!script.test(template)) throw new Error('Missing CollectionPage structured data');
@@ -117,17 +141,18 @@ function addCatalogSchema(template) {
     schema.mainEntity = {
       '@type': 'ItemList',
       name: 'Wiz tools',
-      numberOfItems: products.length,
-      itemListElement: products.map((product, index) => ({
+      numberOfItems: releaseCatalog.length,
+      itemListElement: releaseCatalog.map((product, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         item: {
-          '@type': 'SoftwareApplication',
+          '@type': product.guide ? 'WebApplication' : 'SoftwareApplication',
           name: product.name,
           description: product.summary,
           url: productUrls(product).site,
           softwareVersion: product.version.slice(1),
-          operatingSystem: platforms.map(({ name }) => name),
+          operatingSystem: product.prerelease ? ['Windows 11 x64']
+            : product.downloads ? platforms.map(({ name }) => name) : undefined,
         },
       })),
     };
@@ -154,6 +179,8 @@ export function renderPage(template) {
     ['<!-- TOOL_PICKER -->', () => toolPicker],
     ['<!-- PLATFORM_PICKER -->', () => picker],
     ['<!-- PRODUCTS -->', () => products.map(renderProduct).join('\n')],
+    ['<!-- WINDOWS_PREVIEWS -->', () => windowsPreviews.map(renderArtifact).join('\n')],
+    ['<!-- DEVELOPER_RESOURCES -->', () => developerResources.map(renderArtifact).join('\n')],
     ['<!-- HASH_COMMANDS -->', () => hashCommands],
   ];
 
