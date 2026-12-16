@@ -54,7 +54,7 @@ function stableRecipe(product, [os, arch, label, target]) {
     payload = `${lower}-${version.slice(1)}-${target}.${windows ? 'zip' : 'tar.gz'}`;
     if (windows && name === 'McpWiz') {
       kind = 'Portable';
-      detail = 'mcpwiz.exe';
+      detail = `${product.launch.command}.exe`;
     }
   }
 

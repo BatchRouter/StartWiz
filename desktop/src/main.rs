@@ -125,8 +125,8 @@ mod tests {
     #[test]
     fn entry_selects_only_compatible_catalog_tools() {
         let tools = [Tool {
-            id: "zipwiz",
-            name: "ZipWiz",
+            id: "taskwiz",
+            name: "TaskWiz",
             summary: "",
             version: "v1",
             preview: false,
@@ -136,9 +136,9 @@ mod tests {
             assert_eq!(entry(Path::new(generic), &tools), Entry::Browse);
         }
         for product in [
-            "ZipWiz-Setup.exe",
-            "ZIPWIZ-SETUP.EXE",
-            "ZipWiz Setup.app/Contents/MacOS/ZipWiz-Setup",
+            "TaskWiz-Setup.exe",
+            "TASKWIZ-SETUP.EXE",
+            "TaskWiz Setup.app/Contents/MacOS/TaskWiz-Setup",
         ] {
             assert_eq!(entry(Path::new(product), &tools), Entry::Review(0));
         }
@@ -151,7 +151,7 @@ mod tests {
     #[test]
     fn window_icon_decodes_to_rgba() -> Result<()> {
         let icon = window_icon()?;
-        assert!(icon.width >= 32);
+        assert_eq!(icon.width, 256);
         assert_eq!(icon.width, icon.height);
         assert_eq!(icon.rgba.len(), (icon.width * icon.height * 4) as usize);
         Ok(())

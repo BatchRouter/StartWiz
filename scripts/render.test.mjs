@@ -42,24 +42,68 @@ test('leads with the versioned universal installer and keeps both terminal comma
 
 test('offers one universal installer before native downloads for every installable tool', () => {
   const allInstallers = [...page.matchAll(/href="([^"]+\/[^/"]+-Setup\.ewz)"/g)].map(([, url]) => url);
-  assert.equal(allInstallers.length, 15);
+  assert.equal(allInstallers.length, 16);
   assert.deepEqual(allInstallers, [
     startWiz.asset('StartWiz-Setup.ewz'),
     ...[...products, ...windowsPreviews].map(({ name }) => startWiz.asset(`${name}-Setup.ewz`)),
   ]);
-  for (const product of [...products, ...windowsPreviews]) {
+  const installable = [...products, ...windowsPreviews];
+  const offline = [...page.matchAll(/class="primary offline-download" href="([^"]+)"/g)].map(([, url]) => url);
+  assert.deepEqual(offline, installable.map(({ name }) => startWiz.asset(`${name}.ewz`)));
+  for (const product of installable) {
     const card = page.match(new RegExp(`<article class="product ${product.id}"[\\s\\S]+?</article>`))?.[0];
     assert.ok(card);
     const installer = card.indexOf(`href="${startWiz.asset(`${product.name}-Setup.ewz`)}"`);
     const native = card.indexOf(product.prerelease ? 'class="artifact-downloads"' : 'class="platform-download windows"');
-    assert.ok(native > installer && installer >= 0, product.name);
+    const offline = card.indexOf(`href="${startWiz.asset(`${product.name}.ewz`)}"`);
+    assert.ok(installer >= 0 && installer < offline && offline < native, product.name);
     assert.ok(card.includes(`href="${startWiz.asset('SHA256SUMS')}"`));
     if (product.prerelease) assert.match(card, /Requires Windows 11 x64/);
+    else if (['CopyWiz', 'ZipWiz', 'McpWiz'].includes(product.name)) assert.match(card, /Windows, Linux and macOS on x64 or ARM64/);
+    else assert.match(card, /Windows and Linux on x64. macOS on Intel or Apple silicon/);
+    if (product.name === 'ShellWiz') assert.match(card, /standalone preview/);
   }
   const rerendered = renderPage(template, '9.8.7');
   assert.ok(rerendered.includes('https://github.com/BatchRouter/StartWiz/releases/download/v9.8.7/StartWiz-Setup.ewz'));
   assert.ok(rerendered.includes('https://github.com/BatchRouter/StartWiz/releases/download/v9.8.7/SHA256SUMS'));
   assert.ok(!rerendered.includes(startWiz.asset('StartWiz-Setup.ewz')));
+});
+
+test('shows every catalog mark and includes previews in the jump picker', async () => {
+  const picker = page.match(/<details class="tool-picker">[\s\S]+?<\/details>/)?.[0];
+  assert.ok(picker);
+  const markHashes = new Set();
+  for (const { id, name, prerelease } of releaseCatalog) {
+    const file = `${name.toLowerCase()}-mark.svg`;
+    const mark = await readFile(new URL(`../src/assets/${file}`, import.meta.url), 'utf8');
+    assert.match(mark, /viewBox="0 0 32 32"/);
+    markHashes.add(mark);
+    assert.ok(page.includes(`src="./assets/${file}" alt="" width="48" height="48"`), name);
+    if ([...products, ...windowsPreviews].some(product => product.name === name)) {
+      const row = picker.split(`href="#product-${id}"`)[1]?.split('</li>')[0];
+      assert.ok(row?.includes(`src="./assets/${file}" alt="" width="32" height="32"`), name);
+      assert.equal(row.includes('<small>Preview</small>'), Boolean(prerelease), name);
+    }
+  }
+  assert.equal(markHashes.size, releaseCatalog.length);
+});
+
+const shortCommands = {
+  BenchWiz: 'bwiz', DiskWiz: 'dwz', GrepWiz: 'gwz', HashWiz: 'hwz',
+  WatchWiz: 'wwz', ApiWiz: 'awz', McpWiz: 'mwz', TaskWiz: 'twz',
+};
+
+test('shows the short desktop commands and terminal entry points', () => {
+  for (const [name, short] of Object.entries(shortCommands)) {
+    const { id } = products.find(product => product.name === name);
+    const card = page.match(new RegExp(`<article class="product ${id}"[\\s\\S]+?</article>`))?.[0];
+    assert.ok(card?.includes(`<code>${short} desktop</code>`), name);
+    assert.ok(card.includes(`<p>Terminal <code>${short} `), name);
+    assert.match(card, new RegExp(`data-search="[^"]+ ${short}"`));
+  }
+  assert.ok(page.includes('<code>dwz tui</code>'));
+  assert.ok(page.includes('<code>mwz --root &lt;directory&gt;</code>'));
+  assert.ok(page.includes('<code>twz tui</code>'));
 });
 
 test('exposes the native platform controls and all product/platform combinations', () => {
@@ -108,9 +152,9 @@ test('links the independent Windows preview releases and developer downloads in 
   const previews = page.match(/<section class="catalog-group" aria-labelledby="windows-previews">[\s\S]+?<\/section>/)?.[0];
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   assert.ok(previews && resources);
-  assert.match(resources, /222 Wiz Sunset icons, including 20 product and suite marks/);
+  assert.match(resources, /263 Wiz Sunset designs, including 21 suite and product marks/);
   assert.match(previews, /Windows 11 x64 previews/);
-  const expectedVersions = { ShellWiz: 'v0.1.11', FileWiz: 'v0.1.3', KeyWiz: 'v0.1.3' };
+  const expectedVersions = { ShellWiz: 'v0.1.13', FileWiz: 'v0.1.3', KeyWiz: 'v0.1.3' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
   for (const [name, version] of Object.entries(expectedVersions)) {
     const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
@@ -125,16 +169,21 @@ test('links the independent Windows preview releases and developer downloads in 
     ]) assert.ok(card.includes(`href="${url}"`), url);
     assert.doesNotMatch(card, /Scoop|install\.(ps1|sh)|platform-download/i);
   }
+  const coreWiz = 'https://github.com/BatchRouter/CoreWiz/releases/download/v0.3.0/';
+  for (const asset of ['wiz-ui-0.3.0.crate', 'wiz-mounts-0.3.0.crate', 'SHA256SUMS']) {
+    assert.ok(resources.includes(`href="${coreWiz}${asset}"`), asset);
+  }
   const designWiz = 'https://github.com/BatchRouter/DesignWiz/releases';
   for (const url of [
     'https://batchrouter.github.io/DesignWiz/#wiz-sunset',
-    `${designWiz}/tag/v0.5.1`,
-    `${designWiz}/download/v0.5.1/Wiz-Sunset-0.5.1.zip`,
-    `${designWiz}/download/v0.5.1/DesignWiz-gallery-0.5.1.zip`,
-    `${designWiz}/download/v0.5.1/batchrouter-designwiz-0.5.1.tgz`,
-    `${designWiz}/download/v0.5.1/SHA256SUMS`,
+    `${designWiz}/tag/v0.6.0`,
+    `${designWiz}/download/v0.6.0/Wiz-Sunset-0.6.0.zip`,
+    `${designWiz}/download/v0.6.0/DesignWiz-gallery-0.6.0.zip`,
+    `${designWiz}/download/v0.6.0/batchrouter-designwiz-0.6.0.tgz`,
+    `${designWiz}/download/v0.6.0/SHA256SUMS`,
   ]) assert.ok(resources.includes(`href="${url}"`), url);
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
+  assert.equal(docWiz.version, 'v0.2.1');
   const docUrls = productUrls(docWiz);
   const card = resources.match(/<article class="product docwiz"[\s\S]+?<\/article>/)?.[0];
   assert.ok(card);
@@ -147,26 +196,26 @@ test('links all six ExeWiz preview archives and its offline manual', async () =>
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   const card = resources?.match(/<article class="product exewiz"[\s\S]+?<\/article>/)?.[0];
   assert.ok(card);
-  assert.ok(card.includes('<p class="version">Pre-release v0.4.1</p>'));
+  assert.ok(card.includes('<p class="version">Pre-release v0.5.0</p>'));
   assert.ok(card.includes('src="./assets/exewiz-mark.svg" alt=""'));
   const mark = await readFile(new URL('../src/assets/exewiz-mark.svg', import.meta.url), 'utf8');
   assert.match(mark, /<svg\b/);
   const repo = 'https://github.com/BatchRouter/ExeWiz';
-  const download = `${repo}/releases/download/v0.4.1`;
+  const download = `${repo}/releases/download/v0.5.0`;
   for (const [file, label] of [
-    ['ExeWiz-0.4.1-windows-x64.zip', 'Windows x64 ZIP'],
-    ['ExeWiz-0.4.1-windows-arm64.zip', 'Windows ARM64 ZIP'],
-    ['ExeWiz-0.4.1-macos-x64.tar.gz', 'macOS Intel'],
-    ['ExeWiz-0.4.1-macos-arm64.tar.gz', 'macOS Apple silicon'],
-    ['ExeWiz-0.4.1-linux-x64.tar.gz', 'Linux x64 tar.gz'],
-    ['ExeWiz-0.4.1-linux-arm64.tar.gz', 'Linux ARM64 tar.gz'],
+    ['ExeWiz-0.5.0-windows-x64.zip', 'Windows x64 ZIP'],
+    ['ExeWiz-0.5.0-windows-arm64.zip', 'Windows ARM64 ZIP'],
+    ['ExeWiz-0.5.0-macos-x64.tar.gz', 'macOS Intel'],
+    ['ExeWiz-0.5.0-macos-arm64.tar.gz', 'macOS Apple silicon'],
+    ['ExeWiz-0.5.0-linux-x64.tar.gz', 'Linux x64 tar.gz'],
+    ['ExeWiz-0.5.0-linux-arm64.tar.gz', 'Linux ARM64 tar.gz'],
     ['ExeWiz-Manual.html', 'Offline manual (HTML)'],
   ]) {
     assert.ok(card.includes(`href="${download}/${file}" aria-label="Download ExeWiz ${label}">${label}</a>`));
   }
   for (const url of [
     'https://batchrouter.github.io/ExeWiz/',
-    `${repo}/releases/tag/v0.4.1`,
+    `${repo}/releases/tag/v0.5.0`,
     `${download}/SHA256SUMS`,
   ]) assert.ok(card.includes(`href="${url}"`), url);
   assert.doesNotMatch(card, /Windows 11|scoop install|platform-download/);
@@ -234,8 +283,8 @@ test('verifies preview and developer downloads against their release checksums',
   const exeWiz = developerResources.find(({ name }) => name === 'ExeWiz');
   assert.equal(await verify(exeWiz, fixture(exeWiz)), 7);
   await assert.rejects(verify(exeWiz, fixture(exeWiz, { prerelease: false })), /Expected a pre-release/);
-  const omitHash = 'batchrouter-designwiz-0.5.1.tgz';
-  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.5\.1\.tgz/);
+  const omitHash = 'batchrouter-designwiz-0.6.0.tgz';
+  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.6\.0\.tgz/);
 });
 
 test('renders copy controls with fixed product, platform and command method values', () => {
@@ -284,11 +333,14 @@ for (const product of products) {
   });
 }
 
-test('links the six versioned archives and their positional installer commands', async () => {
-  for (const name of ['DiskWiz', 'ApiWiz', 'GrepWiz', 'HashWiz', 'WatchWiz', 'BenchWiz']) {
+test('links the versioned archives and their positional installer commands', async () => {
+  const releases = {
+    DiskWiz: '0.2.0', ApiWiz: '0.2.0', GrepWiz: '0.2.0', HashWiz: '0.2.0',
+    WatchWiz: '0.2.0', BenchWiz: '0.2.0', TaskWiz: '0.1.0',
+  };
+  for (const [name, version] of Object.entries(releases)) {
     const product = products.find((entry) => entry.name === name);
     const lower = name.toLowerCase();
-    const { version } = JSON.parse(await readFile(new URL(`../bucket/${lower}.json`, import.meta.url), 'utf8'));
     assert.equal(product.version, `v${version}`);
     const pin = `https://github.com/BatchRouter/${name}/releases/download/v${version}/`;
     const prefix = `${pin}${lower}-${version}-`;
@@ -367,17 +419,18 @@ test('links the exact McpWiz archives, install commands, and client setup in its
   }
 });
 
-test('pins McpWiz Scoop to both catalog ZIPs with a single console shim', async () => {
+test('pins McpWiz Scoop to both catalog ZIPs with both console shims and the desktop shortcut', async () => {
   const manifest = JSON.parse(await readFile(new URL('../bucket/mcpwiz.json', import.meta.url), 'utf8'));
   const product = products.find(({ name }) => name === 'McpWiz');
   const { primary, portable } = product.downloads.windows;
   const { asset, site } = productUrls(product);
 
-  assert.deepEqual(Object.keys(manifest).sort(), ['architecture', 'bin', 'description', 'homepage', 'license', 'version']);
+  assert.deepEqual(Object.keys(manifest).sort(), ['architecture', 'bin', 'description', 'homepage', 'license', 'shortcuts', 'version']);
   assert.equal(manifest.version, product.version.slice(1));
   assert.equal(manifest.homepage, site);
   assert.equal(manifest.license, 'Apache-2.0');
-  assert.deepEqual(manifest.bin, ['mcpwiz.exe']);
+  assert.deepEqual(manifest.bin, ['mwz.exe', 'mcpwiz.exe']);
+  assert.deepEqual(manifest.shortcuts, [['mwz.exe', 'McpWiz', 'desktop']]);
   assert.deepEqual(Object.keys(manifest.architecture).sort(), ['64bit', 'arm64']);
   for (const [architecture, [, filename]] of [['64bit', primary], ['arm64', portable[0]]]) {
     const pin = manifest.architecture[architecture];
@@ -397,6 +450,14 @@ test('links each checked-in Scoop pin from the matching product release', async 
   for (const product of listed) {
     const manifest = JSON.parse(await readFile(new URL(`${product.scoop.package}.json`, bucket), 'utf8'));
     assert.equal(manifest.version, product.version.slice(1));
+    const short = shortCommands[product.name];
+    if (short) {
+      assert.deepEqual(manifest.bin, [`${short}.exe`, `${product.scoop.package}.exe`]);
+      assert.deepEqual(manifest.shortcuts, [[`${short}.exe`, product.name, 'desktop']]);
+    } else if (product.name === 'CopyWiz') {
+      assert.deepEqual(manifest.bin, ['copywiz.exe', 'cwz.exe']);
+      assert.deepEqual(manifest.shortcuts, [['copywiz-desktop.exe', 'CopyWiz']]);
+    }
     const { asset } = productUrls(product);
     const { primary, portable = [] } = product.downloads.windows;
     const archives = [primary, ...portable].map(([, filename]) => asset(filename));
@@ -408,7 +469,7 @@ test('links each checked-in Scoop pin from the matching product release', async 
 });
 
 test('the installer links each DocWiz catalog manual plus the picker and workspace guides', () => {
-  for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
+  for (const { name } of [...releaseCatalog, { name: 'StartWiz' }]) {
     const url = `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
     assert.equal(page.includes(`href="${url}"`), true, url);
   }

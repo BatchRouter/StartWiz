@@ -174,7 +174,14 @@ impl Setup {
                 ui.add_space(8.0);
                 card(ui, |ui| {
                     ui.horizontal(|ui| {
-                        mark::show(ui, product(tool), 36.0);
+                        let (rect, response) =
+                            ui.allocate_exact_size(vec2(36.0, 36.0), Sense::hover());
+                        response.widget_info(|| {
+                            WidgetInfo::labeled(WidgetType::Image, true, tool.name)
+                        });
+                        if ui.is_rect_visible(rect) {
+                            paint_tool_mark(ui.painter(), rect, tool);
+                        }
                         ui.vertical(|ui| {
                             ui.label(fonts::weight(ui.ctx(), tool.name, fonts::BRAND).size(18.0));
                             ui.label(tool.summary);
@@ -325,11 +332,37 @@ fn platform() -> String {
     format!("{os} {arch}")
 }
 
-fn product(tool: &Tool) -> Product {
-    Product::ALL
-        .into_iter()
-        .find(|product| product.key() == tool.id)
-        .unwrap_or(Product::StartWiz)
+fn paint_tool_mark(painter: &egui::Painter, rect: Rect, tool: &Tool) {
+    if tool.id == "taskwiz" {
+        // The pinned wiz-ui catalog predates TaskWiz. Use its DesignWiz mark.
+        let ctx = painter.ctx();
+        let id = egui::Id::new("startwiz.taskwiz-mark");
+        let cached = ctx.data(|data| data.get_temp::<egui::TextureHandle>(id));
+        let texture = cached.unwrap_or_else(|| {
+            let icon =
+                eframe::icon_data::from_png_bytes(include_bytes!("../assets/taskwiz-mark.png"))
+                    .expect("embedded TaskWiz mark is a valid PNG");
+            let image = egui::ColorImage::from_rgba_unmultiplied(
+                [icon.width as usize, icon.height as usize],
+                &icon.rgba,
+            );
+            let texture = ctx.load_texture(tool.name, image, egui::TextureOptions::LINEAR);
+            ctx.data_mut(|data| data.insert_temp(id, texture.clone()));
+            texture
+        });
+        painter.image(
+            texture.id(),
+            rect,
+            Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+            egui::Color32::WHITE,
+        );
+    } else {
+        let product = Product::ALL
+            .into_iter()
+            .find(|product| product.key() == tool.id)
+            .unwrap_or(Product::StartWiz);
+        mark::paint(painter, rect, product);
+    }
 }
 
 fn heading(ui: &mut Ui, text: impl Into<String>) {
@@ -366,6 +399,7 @@ fn picker_summary(tool: &Tool) -> &str {
         "hashwiz" => "Compute and verify file checksums",
         "watchwiz" => "Watch for file and folder changes",
         "benchwiz" => "Measure command and disk I/O timings",
+        "taskwiz" => "Monitor processes and resource use",
         "shellwiz" => "Replace the Windows taskbar",
         "filewiz" => "Browse and preview files in tabs",
         "keywiz" => "Edit ShellWiz keyboard shortcuts",
@@ -375,9 +409,13 @@ fn picker_summary(tool: &Tool) -> &str {
 
 fn tool_row(ui: &mut Ui, tool: &Tool) -> bool {
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 58.0), Sense::click());
-    response.widget_info(|| {
-        WidgetInfo::labeled(WidgetType::Button, true, format!("Review {}", tool.name))
-    });
+    let label = if tool.preview {
+        format!("{} · Preview", tool.name)
+    } else {
+        tool.name.to_owned()
+    };
+    response
+        .widget_info(|| WidgetInfo::labeled(WidgetType::Button, true, format!("Review {label}")));
     if ui.is_rect_visible(rect) {
         let palette = palette(ui.ctx());
         let active = response.hovered() || response.has_focus();
@@ -396,16 +434,16 @@ fn tool_row(ui: &mut Ui, tool: &Tool) -> bool {
             Stroke::new(1.0_f32, border),
             StrokeKind::Inside,
         );
-        mark::paint(
+        paint_tool_mark(
             painter,
             Rect::from_center_size(pos2(rect.left() + 28.0, rect.center().y), vec2(30.0, 30.0)),
-            product(tool),
+            tool,
         );
         let left = rect.left() + 56.0;
         painter.text(
             pos2(left, rect.top() + 19.0),
             Align2::LEFT_CENTER,
-            tool.name,
+            &label,
             fonts::font(ui.ctx(), 15.0, fonts::BRAND),
             palette.text,
         );
@@ -430,4 +468,38 @@ fn tool_row(ui: &mut Ui, tool: &Tool) -> bool {
         );
     }
     response.on_hover_text(tool.summary).clicked()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn taskwiz_mark_loads_its_own_texture() {
+        let ctx = Context::default();
+        let tool = Tool {
+            id: "taskwiz",
+            name: "TaskWiz",
+            summary: "",
+            version: "v0.1.0",
+            preview: false,
+            action: "",
+        };
+        let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let (rect, _) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::hover());
+            paint_tool_mark(ui.painter(), rect, &tool);
+        });
+        let mark = ctx.data(|data| {
+            data.get_temp::<egui::TextureHandle>(egui::Id::new("startwiz.taskwiz-mark"))
+        });
+        let mark = mark.unwrap();
+        assert_eq!(mark.size(), [256, 256]);
+        assert!(
+            output
+                .textures_delta
+                .set
+                .iter()
+                .any(|(id, _)| *id == mark.id())
+        );
+    }
 }

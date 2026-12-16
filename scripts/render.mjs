@@ -75,24 +75,36 @@ function renderPlatform(product, platform, asset) {
             </div>`;
 }
 
-function productMark(name) {
-  return `<img class="glyph" src="./assets/${escape(name.toLowerCase())}-mark.svg" alt="" width="48" height="48">`;
+function productMark(name, size = 48) {
+  return `<img class="glyph" src="./assets/${escape(name.toLowerCase())}-mark.svg" alt="" width="${size}" height="${size}">`;
 }
 
 function renderExeWiz(product, installerAsset) {
   const { name, prerelease } = product;
+  const offlineSystems = ['CopyWiz', 'ZipWiz', 'McpWiz'].includes(name)
+    ? 'Windows, Linux and macOS on x64 or ARM64.'
+    : 'Windows and Linux on x64. macOS on Intel or Apple silicon.';
   return `            <div class="exewiz-download">
               <a class="primary" href="${installerAsset(`${name}-Setup.ewz`)}" aria-label="Install ${name} with ExeWiz (.ewz)">Install with ExeWiz (.ewz)</a>
-              ${prerelease ? '<p class="preview-requirements">Requires Windows 11 x64.</p>' : ''}
+              <a class="primary offline-download" href="${installerAsset(`${name}.ewz`)}" aria-label="Download ${name} offline app (.ewz)">Download offline app (.ewz)</a>
+              <p class="preview-requirements">${prerelease ? 'Requires Windows 11 x64.' : offlineSystems}</p>
+              ${name === 'ShellWiz' ? '<p>The offline app opens a standalone preview.</p>' : ''}
               <div class="exewiz-links">
                 <a href="#installer-help">Installer requirements</a>
-                <a href="${installerAsset('SHA256SUMS')}" aria-label="Installer SHA-256 for ${name} .ewz">Installer SHA-256</a>
+                <a href="${installerAsset('SHA256SUMS')}" aria-label="SHA-256 for ${name} .ewz files">.ewz SHA-256</a>
               </div>
             </div>`;
 }
 
+function renderLaunch({ command, terminal }) {
+  return `            <div class="launch-commands">
+              <p>Desktop <code>${escape(command)} desktop</code></p>
+              <p>Terminal <code>${escape(command)} ${escape(terminal)}</code></p>
+            </div>`;
+}
+
 function renderProduct(product, installerAsset) {
-  const { id, name, version, task, summary, keywords, clientSetup, checksums, related, research = [], additionalAssets = [] } = product;
+  const { id, name, version, task, summary, keywords, clientSetup, checksums, related, launch, research = [], additionalAssets = [] } = product;
   const { source, site, manual, release, asset } = productUrls(product);
   const glyph = productMark(name);
   const setupLink = clientSetup
@@ -105,7 +117,7 @@ function renderProduct(product, installerAsset) {
   const extraLinks = additionalAssets.map(([label, filename]) =>
     `\n              <a href="${asset(filename)}">${escape(label)}</a>`).join('');
 
-  return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, task, summary, keywords].join(' '))}">
+  return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, task, summary, keywords, launch?.command].join(' '))}">
             <div class="product-top">
               ${glyph}
               <div class="product-title">
@@ -116,6 +128,7 @@ function renderProduct(product, installerAsset) {
             <p class="summary">${escape(summary)}</p>
 ${renderExeWiz(product, installerAsset)}
 ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n')}
+${launch ? renderLaunch(launch) : ''}
             <div class="product-links">
               <a href="${site}">About ${name}</a>${setupLink}${extraLinks}
               <a href="${manual}">${name} manual</a>
@@ -185,8 +198,8 @@ function addCatalogSchema(template) {
 
 export function renderPage(template, version) {
   const { asset: installerAsset } = productUrls({ name: 'StartWiz', version: `v${version}` });
-  const toolPicker = products.map(({ id, name, task }) => (
-    `              <li><a href="#product-${id}"><strong>${escape(name)}</strong><span>${escape(task)}</span></a></li>`
+  const toolPicker = [...products, ...windowsPreviews].map(({ id, name, task, prerelease }) => (
+    `              <li><a href="#product-${id}">${productMark(name, 32)}<div><strong>${escape(name)}</strong>${prerelease ? '<small>Preview</small>' : ''}<span>${escape(task)}</span></div></a></li>`
   )).join('\n');
 
   const picker = platforms.map(({ id, name }, index) => `              <label class="platform">

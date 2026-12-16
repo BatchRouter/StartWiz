@@ -4,10 +4,14 @@ import { createHash } from 'node:crypto';
 export function verifySetupAssets(release, products, manifest) {
   const base = `https://github.com/BatchRouter/StartWiz/releases/download/${release.tag_name}/`;
   const assets = new Map(release.assets.map(asset => [asset.name, asset]));
-  const expected = new Set(products.map(product => `${product}-Setup.ewz`));
-  if (assets.size !== release.assets.length || expected.size !== products.length || !expected.size) {
-    throw new Error('Empty installer set or duplicate release asset');
+  if (assets.size !== release.assets.length || new Set(products).size !== products.length
+      || !products.includes('StartWiz')) {
+    throw new Error('Missing StartWiz setup or duplicate release asset');
   }
+  const expected = new Set([
+    ...products.map(product => `${product}-Setup.ewz`),
+    ...products.filter(product => product !== 'StartWiz').map(product => `${product}.ewz`),
+  ]);
   const digest = createHash('sha256').update(manifest).digest('hex');
   if (assets.get('SHA256SUMS')?.digest !== 'sha256:' + digest) {
     throw new Error('The published SHA256SUMS digest does not match GitHub');
@@ -23,7 +27,7 @@ export function verifySetupAssets(release, products, manifest) {
     if (!asset || asset.browser_download_url !== base + name || asset.state !== 'uploaded'
         || !Number.isSafeInteger(asset.size) || asset.size <= 0 || !listed.has(name)
         || asset.digest !== 'sha256:' + listed.get(name)) {
-      throw new Error('Missing or inconsistent ExeWiz installer ' + name);
+      throw new Error('Missing or inconsistent ExeWiz package ' + name);
     }
   }
 }

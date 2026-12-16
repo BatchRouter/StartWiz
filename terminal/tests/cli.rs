@@ -59,3 +59,22 @@ fn list_and_dry_run_work_without_a_terminal() {
     assert_eq!(unknown.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&unknown.stderr).contains("compatible tools"));
 }
+
+#[test]
+#[cfg(any(
+    all(
+        target_arch = "x86_64",
+        any(target_os = "windows", target_os = "linux")
+    ),
+    all(
+        target_os = "macos",
+        any(target_arch = "x86_64", target_arch = "aarch64")
+    )
+))]
+fn taskwiz_is_available_for_installation_on_supported_targets() {
+    let output = run(&["--dry-run", "taskwiz"]);
+    assert!(output.status.success());
+    let plan = stdout(&output);
+    assert!(plan.contains("TaskWiz v0.1.0"));
+    assert!(plan.contains("No tools were installed."));
+}

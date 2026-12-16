@@ -231,16 +231,18 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .tool-picker li:nth-child(n + 3) { border-top: 1px solid var(--border); }
 .tool-picker a {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: .1rem;
+  align-items: center;
+  gap: .65rem;
   min-height: 44px;
   padding-block: .62rem;
   text-decoration: none;
 }
 .tool-picker a:hover strong { text-decoration: underline; }
 .tool-picker a strong { font-weight: 680; }
-.tool-picker a span { color: var(--muted); font-size: .88rem; }
+.tool-picker .glyph { width: 2rem; height: 2rem; }
+.tool-picker a > div { min-width: 0; overflow-wrap: anywhere; }
+.tool-picker a span { display: block; color: var(--muted); font-size: .88rem; }
+.tool-picker a small { display: inline-block; margin-inline-start: .45rem; color: var(--muted); }
 
 .downloads { padding-block: clamp(2.35rem, 5vw, 4rem); }
 
@@ -384,6 +386,7 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .hash { --accent: #f7d56f; --accent-bg: #2a2517; }
 .watch { --accent: #f79a9a; --accent-bg: #2b1d23; }
 .bench { --accent: #9bdc91; --accent-bg: #1e2a20; }
+.task { --accent: #73c6ff; --accent-bg: #213960; }
 .shellwiz, .designwiz { --accent: #82c9ff; }
 .filewiz { --accent: #78e7bb; }
 .keywiz { --accent: #f7d56f; }
@@ -407,6 +410,15 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 }
 
 .product:has(h3:target) { border-color: var(--catalog-accent); }
+
+.launch-commands {
+  margin-block: .8rem;
+  color: var(--muted);
+  font-size: .84rem;
+}
+
+.launch-commands p { display: flex; flex-wrap: wrap; gap: .25rem .55rem; }
+.launch-commands code { color: var(--text); overflow-wrap: anywhere; }
 
 .platform-download > h4 {
   margin: 0 0 .35rem;
@@ -459,13 +471,13 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
   font-weight: 650;
 }
 
-.platform-download .primary, .exewiz-download + .artifact-downloads .primary {
+.offline-download, .platform-download .primary, .exewiz-download + .artifact-downloads .primary {
   border-color: var(--border);
   background: var(--canvas);
   color: var(--text);
 }
 
-.platform-download .primary:hover, .exewiz-download + .artifact-downloads .primary:hover {
+.offline-download:hover, .platform-download .primary:hover, .exewiz-download + .artifact-downloads .primary:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -570,6 +582,8 @@ code {
   .terminal-heading, .terminal-line { padding-inline: .7rem; }
   .platform span { padding-inline: .62rem; }
   .intro-actions { align-items: stretch; flex-direction: column; gap: .55rem; }
+  .tool-picker ul { grid-template-columns: minmax(0, 1fr); }
+  .tool-picker li:nth-child(n + 2) { border-top: 1px solid var(--border); }
 }
 
 @media (forced-colors: active) {

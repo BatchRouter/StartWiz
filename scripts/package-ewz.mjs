@@ -38,12 +38,17 @@ export async function stageSetup(product, version, nativeDir, stagingDir) {
     await copyFile(new URL('../LICENSE', import.meta.url), join(root, 'LICENSE'));
     await cp(new URL('../desktop/notices/', import.meta.url), join(root, 'notices'), { recursive: true });
     if (mac) {
+      const resources = join(executableDir, '..', 'Resources');
+      await mkdir(resources);
+      await copyFile(new URL('../desktop/assets/startwiz.icns', import.meta.url), join(resources, 'startwiz.icns'));
       await writeFile(join(executableDir, '..', 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key>
   <string>${setup}</string>
+  <key>CFBundleIconFile</key>
+  <string>startwiz.icns</string>
   <key>CFBundleIdentifier</key>
   <string>${id}</string>
   <key>CFBundleInfoDictionaryVersion</key>

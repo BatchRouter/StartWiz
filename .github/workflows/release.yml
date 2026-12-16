@@ -74,6 +74,15 @@ jobs:
           [[ "$generic" == 'Choose a tool'* ]]
           [[ "$focused" == 'Review ZipWiz '* ]]
           cp "$setup" "binaries/setup/startwiz-setup-$PLATFORM$suffix"
+      - name: Test and build the Windows offline app launcher
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          launcher="binaries/setup/wiz-desktop-$PLATFORM.exe"
+          rustc +stable --edition=2024 --target "$TARGET" -D warnings -C opt-level=s -C strip=symbols scripts/windows-desktop.rs -o "$launcher"
+          rustc +stable --edition=2024 --target "$TARGET" -D warnings --test scripts/windows-desktop.rs -o setup-smoke/wiz-desktop-tests.exe
+          WIZ_DESKTOP_TEST_TARGET="$TARGET" WIZ_DESKTOP_TEST_LAUNCHER="$launcher" setup-smoke/wiz-desktop-tests.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-${{ matrix.platform }}
@@ -83,7 +92,7 @@ jobs:
   package:
     needs: native
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 55
     permissions:
       contents: read
     steps:
@@ -101,7 +110,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: BatchRouter/ExeWiz
-          ref: fed999f19ac1398e019bc96eeb25f30482b6f006
+          ref: c8286967ad5ba23c6a4c922c6bf84c4ec715d801 # ExeWiz v0.5.0
           path: exewiz-source
           persist-credentials: false
       - name: Build the ExeWiz CLI
@@ -115,7 +124,7 @@ jobs:
           pattern: native-*
           path: native-artifacts/
           merge-multiple: true
-      - name: Package the site and universal installers
+      - name: Package the site, universal installers and offline apps
         env:
           EWIZ: ${{ github.workspace }}/exewiz-build/release/ewiz
         run: |
@@ -138,7 +147,7 @@ jobs:
         with:
           name: startwiz-release
           path: release/
-      - name: Publish universal installers, picker binaries, launchers, site and checksums
+      - name: Publish installers, offline apps, pickers, launchers, site and checksums
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: release
@@ -147,4 +156,4 @@ jobs:
           gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" \
             --target main --verify-tag --title "StartWiz $GITHUB_REF_NAME" --generate-notes \
             "startwiz-$GITHUB_REF_NAME.tar.gz" SHA256SUMS install.ps1 install.sh \
-            startwiz-{linux,macos}-{x64,arm64} startwiz-windows-{x64,arm64}.exe *-Setup.ewz
+            startwiz-{linux,macos}-{x64,arm64} startwiz-windows-{x64,arm64}.exe *.ewz

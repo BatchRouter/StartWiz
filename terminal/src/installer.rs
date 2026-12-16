@@ -67,6 +67,9 @@ impl Recipe {
         match self.method {
             Method::PowerShell(_) | Method::Shell(_) => "Run the official per-user installer",
             Method::Setup => "Run per-user Windows Setup",
+            Method::Portable("mwz.exe") => {
+                "Extract to your StartWiz portable apps folder and add a Start menu shortcut"
+            }
             Method::Portable(_) => "Extract to your StartWiz portable apps folder",
         }
     }
@@ -291,8 +294,7 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
                 "A folder already exists at {}",
                 destination.display()
             );
-            show_portable(&installed, release.id, true, output);
-            return Ok(());
+            return finish_portable(&installed, release.id, true, output);
         }
         Some(destination)
     } else {
@@ -372,7 +374,7 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
         Method::Portable(entry_point) => {
             let destination = portable.context("Portable install directory is missing")?;
             extract_portable(&file, &destination, entry_point, output)?;
-            show_portable(&destination.join(entry_point), release.id, false, output);
+            finish_portable(&destination.join(entry_point), release.id, false, output)?;
         }
     }
     if release.id == "mcpwiz" && !matches!(recipe.method, Method::Portable(_)) {
@@ -381,17 +383,52 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
     Ok(())
 }
 
-fn show_portable(executable: &Path, id: &str, already_extracted: bool, output: &mut Output<'_>) {
+fn mcp_shortcut(executable: &Path) -> Command {
+    let mut command = powershell();
+    command
+        .arg("-Command")
+        .arg(concat!(
+            "$ErrorActionPreference = 'Stop'; ",
+            "$folder = $env:STARTWIZ_SHORTCUT_DIR; ",
+            "if (-not $folder) { $folder = [Environment]::GetFolderPath('Programs') }; ",
+            "if (-not $folder) { throw 'The per-user Start menu folder is unavailable.' }; ",
+            "[IO.Directory]::CreateDirectory($folder) | Out-Null; ",
+            "$shell = New-Object -ComObject WScript.Shell; ",
+            "$link = $shell.CreateShortcut((Join-Path $folder 'McpWiz.lnk')); ",
+            "$link.TargetPath = $env:STARTWIZ_PORTABLE_EXE; ",
+            "$link.Arguments = 'desktop'; ",
+            "$link.WorkingDirectory = Split-Path -LiteralPath $env:STARTWIZ_PORTABLE_EXE; ",
+            "$link.Save()"
+        ))
+        .env("STARTWIZ_PORTABLE_EXE", executable)
+        .env_remove("STARTWIZ_SHORTCUT_DIR");
+    command
+}
+
+fn finish_portable(
+    executable: &Path,
+    id: &str,
+    already_extracted: bool,
+    output: &mut Output<'_>,
+) -> Result<()> {
     if already_extracted {
         output.line("This version is already extracted.");
     }
     if id == "mcpwiz" {
         output.line("Use this executable path in your MCP client");
         output.line(executable.display());
+        if executable.file_name().is_some_and(|name| name == "mwz.exe") {
+            output.run(&mut mcp_shortcut(executable), "McpWiz Start menu shortcut")?;
+            output.line("Open McpWiz from the Start menu.");
+            let quoted = executable.to_string_lossy().replace('\'', "''");
+            output.line("Open the desktop setup from PowerShell");
+            output.line(format_args!("& '{quoted}' desktop"));
+        }
         output.line("Client setup guide https://batchrouter.github.io/McpWiz/#connect");
     } else {
         output.line(format_args!("Open {}", executable.display()));
     }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -400,17 +437,25 @@ mod tests {
 
     #[test]
     fn filters_previews_and_architectures() {
-        assert_eq!(compatible("windows", "x86_64", false).count(), 11);
-        assert_eq!(compatible("windows", "x86_64", true).count(), 14);
+        assert_eq!(compatible("windows", "x86_64", false).count(), 12);
+        assert_eq!(compatible("windows", "x86_64", true).count(), 15);
         for os in ["linux", "windows"] {
             let arm: Vec<_> = compatible(os, "aarch64", true)
                 .map(|(release, _)| release.name)
                 .collect();
             assert_eq!(arm, ["CopyWiz", "ZipWiz", "McpWiz"]);
         }
-        assert_eq!(compatible("linux", "x86_64", true).count(), 11);
-        assert_eq!(compatible("macos", "aarch64", true).count(), 11);
-        assert_eq!(compatible("macos", "x86_64", true).count(), 11);
+        for (os, arch) in [
+            ("linux", "x86_64"),
+            ("macos", "aarch64"),
+            ("macos", "x86_64"),
+        ] {
+            assert_eq!(compatible(os, arch, true).count(), 12);
+            assert!(compatible(os, arch, false).any(|(release, _)| release.name == "TaskWiz"));
+        }
+        assert!(
+            compatible("windows", "x86_64", false).any(|(release, _)| release.name == "TaskWiz")
+        );
         assert!(compatible("windows", "x86", true).next().is_none());
     }
 
@@ -432,6 +477,34 @@ mod tests {
         assert!(verify(&file, &recipe).is_err());
         fs::write(&file, "abc")?;
         verify(&file, &recipe)
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn mcp_shortcut_launches_the_desktop_with_the_short_executable() -> Result<()> {
+        let directory = Builder::new().prefix("startwiz's test ").tempdir()?;
+        let executable = directory.path().join("mwz.exe");
+        let programs = directory.path().join("Programs");
+        fs::write(&executable, "")?;
+        let mut details = String::new();
+        Output::Captured(&mut details).run(
+            mcp_shortcut(&executable).env("STARTWIZ_SHORTCUT_DIR", &programs),
+            "McpWiz Start menu shortcut",
+        )?;
+        let read_link = powershell()
+            .args([
+                "-Command",
+                "$link = (New-Object -ComObject WScript.Shell).CreateShortcut($env:STARTWIZ_TEST_LNK); $link.TargetPath; $link.Arguments; $link.WorkingDirectory",
+            ])
+            .env("STARTWIZ_TEST_LNK", programs.join("McpWiz.lnk"))
+            .output()?;
+        assert!(read_link.status.success());
+        let properties = String::from_utf8_lossy(&read_link.stdout);
+        let mut properties = properties.lines();
+        assert_eq!(properties.next().map(Path::new), Some(executable.as_path()));
+        assert_eq!(properties.next(), Some("desktop"));
+        assert_eq!(properties.next().map(Path::new), Some(directory.path()));
+        Ok(())
     }
 
     #[test]
