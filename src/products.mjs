@@ -30,6 +30,13 @@ function archiveRelease(product) {
   };
 }
 
+// How a Windows install is reached once StartWiz has finished (terminal/src/installer.rs reads this
+// from the generated catalog): a command-line tool needs its folder on PATH under `command`;
+// `legacyDir` names a %LOCALAPPDATA% folder that older standalone installs used.
+const cli = (command, legacyDir) => ({ kind: 'cli', command, ...(legacyDir ? { legacyDir } : {}) });
+// A portable desktop app needs a Start menu shortcut so people can find it.
+const gui = () => ({ kind: 'gui' });
+
 export const products = [
   {
     id: 'space',
@@ -226,6 +233,8 @@ export const products = [
     blurb: 'Use Wiz commands from an MCP client',
     keywords: 'codex claude agent stdio mcp server workspace archive search bundle',
     icon: 'mcpwiz-mark.svg',
+    // Older standalone McpWiz installs put mcpwiz.exe in %LOCALAPPDATA%\McpWiz and stay first on PATH.
+    windowsLaunch: cli('mcpwiz', 'McpWiz'),
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
     checksums: 'SHA256SUMS',
     additionalAssets: [['MCP Bundle for compatible clients', 'mcpwiz-0.2.1.mcpb']],
@@ -264,6 +273,7 @@ export const products = [
     blurb: 'Inspect disks and plan partitions',
     keywords: 'view partition table drives hard disk gpt image disk inventory',
     related: ['space', 'Find what uses disk space with SpaceWiz'],
+    windowsLaunch: cli('diskwiz'),
     scoop: {
       package: 'diskwiz',
       architecture: 'Windows x64',
@@ -278,6 +288,7 @@ export const products = [
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     blurb: 'Send and inspect HTTP requests',
     keywords: 'send test rest json get post patch requests',
+    windowsLaunch: cli('apiwiz'),
     scoop: {
       package: 'apiwiz',
       architecture: 'Windows x64',
@@ -293,6 +304,7 @@ export const products = [
     blurb: 'Search text in files and streams',
     keywords: 'grep find file contents search text regex pattern replace matching lines',
     related: ['search', 'Find files by name with SearchWiz'],
+    windowsLaunch: cli('grepwiz'),
     scoop: { package: 'grepwiz', architecture: 'Windows x64' },
     research: [
       ['Search benchmarks', 'https://github.com/BatchRouter/GrepWiz/tree/v0.1.1/benchmarks'],
@@ -306,6 +318,7 @@ export const products = [
     summary: 'Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.',
     blurb: 'Compute and verify file checksums',
     keywords: 'calculate sha256 file checksum duplicate files integrity compare hashes',
+    windowsLaunch: cli('hashwiz'),
     scoop: { package: 'hashwiz', architecture: 'Windows x64' },
     research: [
       ['Hashing benchmarks', 'https://github.com/BatchRouter/HashWiz/tree/v0.1.1/benchmarks'],
@@ -319,6 +332,7 @@ export const products = [
     summary: 'Stream file and folder changes from the terminal as readable lines or JSON events.',
     blurb: 'Watch for file and folder changes',
     keywords: 'monitor directory filesystem changes detect create modify rename delete files',
+    windowsLaunch: cli('watchwiz'),
     scoop: { package: 'watchwiz', architecture: 'Windows x64' },
     research: [
       ['Event latency benchmarks', 'https://github.com/BatchRouter/WatchWiz/tree/v0.1.1/bench'],
@@ -332,6 +346,7 @@ export const products = [
     summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
     blurb: 'Measure command and disk I/O timings',
     keywords: 'benchmark command runtime performance launch elapsed time read write speed',
+    windowsLaunch: cli('benchwiz'),
     scoop: { package: 'benchwiz', architecture: 'Windows x64' },
     research: [
       ['Timing measurements', 'https://github.com/BatchRouter/BenchWiz/tree/v0.1.1/research/startup-and-io'],
@@ -367,6 +382,7 @@ export function scriptFor(product, platform) {
 
 const windowsPreview = (product) => ({
   ...product,
+  windowsLaunch: gui(),
   checksums: 'SHA256SUMS',
   prerelease: true,
   assets: [['Windows 11 x64 ZIP', `${product.name}-windows-x64.zip`]],

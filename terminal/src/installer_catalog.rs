@@ -9,6 +9,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/SpaceWiz",
         version: "v0.6.4",
         preview: false,
+        launch: Launch::None,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell("-Version"), "install.ps1", 4305, "1dcaea73caaa368b2f4d9dec63207c23a2fa483cccb6313b1935a45138e03e74"),
             Recipe::new("macos", "x86_64", Method::Shell("--version"), "install.sh", 8576, "a5c8c149e10f0edda0ed65b1f26adf30aa0629c7d41706a2c54df1042d61b463"),
@@ -24,6 +25,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/SearchWiz",
         version: "v0.4.4",
         preview: false,
+        launch: Launch::None,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell("-Version"), "install.ps1", 4515, "3911c928644dae34681bd99ccc6eec3d5d9c0370256f8c74bf8683d33d05da18"),
             Recipe::new("macos", "x86_64", Method::Shell("--version"), "install.sh", 7138, "179f58e27bf36a2c1f8b142291ef0278f67694a9338e39c94343785fab883686"),
@@ -39,6 +41,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/CopyWiz",
         version: "v0.4.1",
         preview: false,
+        launch: Launch::None,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell("-Version"), "install.ps1", 4946, "6d40a6a7de3deb72852384e68edf8b885532b4ba61c58cde11945026a8056887"),
             Recipe::new("windows", "aarch64", Method::PowerShell("-Version"), "install.ps1", 4946, "6d40a6a7de3deb72852384e68edf8b885532b4ba61c58cde11945026a8056887"),
@@ -56,6 +59,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/ZipWiz",
         version: "v0.3.7",
         preview: false,
+        launch: Launch::None,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::Setup, "zipwiz-windows-x64-setup.exe", 10314009, "2842a2454cb7097e250325da495e6d6698a33559effde8691db3135665506504"),
             Recipe::new("windows", "aarch64", Method::Setup, "zipwiz-windows-arm64-setup.exe", 9525379, "bbd7ddc759706a02ff3455a190b2d3eb40eabfb56f5e712488fc510473d62930"),
@@ -73,6 +77,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/McpWiz",
         version: "v0.2.1",
         preview: false,
+        launch: Launch::Cli { command: "mcpwiz", legacy_dir: Some("McpWiz") },
         recipes: &[
             Recipe::new("windows", "x86_64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.2.1-x86_64-pc-windows-msvc.zip", 2181789, "dfb0d9d3c37ee0ff34d21be25f7bffa8bcfd006a8528fd4431ea56e516197c2c"),
             Recipe::new("windows", "aarch64", Method::Portable("mcpwiz.exe"), "mcpwiz-0.2.1-aarch64-pc-windows-msvc.zip", 2037531, "8de193c1b2dccc8f993f16ecd2c91d6ed81cad8d99af9224d29219ae918515a0"),
@@ -90,6 +95,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/DiskWiz",
         version: "v0.1.4",
         preview: false,
+        launch: Launch::Cli { command: "diskwiz", legacy_dir: None },
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3512, "b39c5f8c63f92c5b45429fa9f848c80ed29b3f0ed5c233b46a37a913c5fe1ed0"),
             Recipe::new("macos", "x86_64", Method::Shell(""), "install.sh", 4379, "62f61a8232005d6c686c44aec4eb0b11f84ade1eea0fb8794d817acc171ac2d5"),
@@ -105,6 +111,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/ApiWiz",
         version: "v0.1.4",
         preview: false,
+        launch: Launch::Cli { command: "apiwiz", legacy_dir: None },
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3500, "e2e79df6a18d3af0fca50ae8a3bb77e891f92b44b52327585749050efe575e25"),
             Recipe::new("macos", "x86_64", Method::Shell(""), "install.sh", 4358, "cb8cc722446bc0b2179af7d3d0964d4b16c9440700fdc8c11f575014de2f5d7b"),
@@ -120,6 +127,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/GrepWiz",
         version: "v0.1.1",
         preview: false,
+        launch: Launch::Cli { command: "grepwiz", legacy_dir: None },
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3091, "e774ff99e308cd435d12287b8ba340ee4a2836353c751008f39b59b0bf6085ef"),
             Recipe::new("macos", "x86_64", Method::Shell(""), "install.sh", 2550, "ddb91babd863baf09af68fdc1e4f3cbed928f94f1900c1a06a95c61b34f5a657"),
@@ -135,6 +143,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/HashWiz",
         version: "v0.1.1",
         preview: false,
+        launch: Launch::Cli { command: "hashwiz", legacy_dir: None },
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3091, "a2f44db58544f3d9ca16064c24cb424a7db6a7c01865e1ee99b573339c4cf26c"),
             Recipe::new("macos", "x86_64", Method::Shell(""), "install.sh", 2550, "4f0e3162fd590251155a8233c3e600d0a5ce0075f17e45fd4894b1532dd8d89a"),
@@ -150,6 +159,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/WatchWiz",
         version: "v0.1.1",
         preview: false,
+        launch: Launch::Cli { command: "watchwiz", legacy_dir: None },
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3101, "dabba063f14decf4318236026c5c35ac6664b71b3b8698732c2809418894389e"),
             Recipe::new("macos", "x86_64", Method::Shell(""), "install.sh", 2564, "046df23f70163bd335e0b4bdfc06adc48220becc7e3f49e9b470c002a3ac9d88"),
@@ -165,6 +175,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/BenchWiz",
         version: "v0.1.1",
         preview: false,
+        launch: Launch::Cli { command: "benchwiz", legacy_dir: None },
         recipes: &[
             Recipe::new("windows", "x86_64", Method::PowerShell(""), "install.ps1", 3101, "0122c29eb5376ff7c02af7d34f6f72899d519f0e8b30a381852032e18a7ad3c4"),
             Recipe::new("macos", "x86_64", Method::Shell(""), "install.sh", 2564, "0266c84fcf0b9e81ecfa11b61459b4984d911119769ad1a92c803344e456d096"),
@@ -180,6 +191,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/ShellWiz",
         version: "v0.1.11",
         preview: true,
+        launch: Launch::Gui,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::Portable("ShellWiz.exe"), "ShellWiz-windows-x64.zip", 28774278, "d6f7d48bc275339b54c706050622bf88a0319e7acbd631795d068d6e5e90b967"),
         ],
@@ -192,6 +204,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/FileWiz",
         version: "v0.1.3",
         preview: true,
+        launch: Launch::Gui,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::Portable("FileWiz.exe"), "FileWiz-windows-x64.zip", 6570055, "daabdf2a3b86cc2f9bf72ae900a0b8cf927aee90c7ffc27399b0708c7f4f69a4"),
         ],
@@ -204,6 +217,7 @@ static RELEASES: &[Release] = &[
         repository: "https://github.com/BatchRouter/KeyWiz",
         version: "v0.1.3",
         preview: true,
+        launch: Launch::Gui,
         recipes: &[
             Recipe::new("windows", "x86_64", Method::Portable("KeyWiz.exe"), "KeyWiz-windows-x64.zip", 6289741, "8863adc05c5a7783bd511b196a7d4868ec513aa0c6f7462ee5e036535fc1c837"),
         ],
