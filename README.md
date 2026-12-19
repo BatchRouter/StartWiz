@@ -6,7 +6,7 @@
 
 ### Universal installer
 
-[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.11/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.11/SHA256SUMS)
+[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.12/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.12/SHA256SUMS)
 
 Open the file with the [ExeWiz launcher](https://batchrouter.github.io/ExeWiz/#download). You’ll need an internet connection. StartWiz supports Windows, macOS and Linux on x64 and ARM64. Available tools vary by system. You can also use the [native downloads](https://batchrouter.github.io/StartWiz/#downloads).
 
@@ -113,7 +113,7 @@ After the immutable release is public, run the Pages workflow on `main`. It chec
 To reproduce the release files, put the six terminal binaries in `release/` and the desktop binaries in `setup-binaries/`. Name each desktop binary `startwiz-setup-{windows,linux,macos}-{x64,arm64}` with an additional `.exe` on Windows. Use GNU tar and the same ExeWiz revision as the release workflow.
 
 ```sh
-EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.11 setup-binaries
+EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.12 setup-binaries
 ```
 
 ## The Wiz family
