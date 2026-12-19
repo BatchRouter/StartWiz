@@ -1,0 +1,470 @@
+//! What StartWiz does on Windows after an install so the tool can be found: put its folder on
+//! the user PATH, or give a desktop app a Start menu shortcut.
+//!
+//! The decisions are pure functions so they are tested on every platform. Only the small
+//! `system` module at the bottom touches the registry, the shell or the desktop, and only on
+//! Windows. It needs no extra crates: `reg.exe` and PowerShell (both already used by the
+//! installer) read and write the registry value and create the shortcut, and one `user32`
+//! call broadcasts the change.
+#![cfg_attr(not(windows), allow(dead_code))]
+
+/// One edit of the user PATH.
+pub struct PathChange<'a> {
+    /// The folder that must be on PATH afterwards.
+    pub folder: &'a str,
+    /// Folders below these are older copies of the same tool and are dropped. Matching is on
+    /// whole path components, so `...\McpWiz` never matches `...\McpWiz2`.
+    pub stale_prefixes: &'a [String],
+    /// Exact folders that are dropped too.
+    pub stale_folders: &'a [String],
+    /// Put the folder before every other entry, so it wins over a competing install.
+    pub first: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct PathUpdate {
+    /// The value to store. It is `old` itself when nothing changed.
+    pub value: String,
+    pub changed: bool,
+    /// The folder was not on PATH before.
+    pub added: bool,
+    /// Entries that were dropped, exactly as they were written.
+    pub removed: Vec<String>,
+}
+
+/// Compare entries the way Windows resolves them: variables expanded, no quotes, `\` only,
+/// no trailing separator, case-insensitive.
+fn key(entry: &str, expand: &dyn Fn(&str) -> String) -> String {
+    let expanded = expand(entry.trim());
+    let unquoted = expanded.trim().trim_matches('"');
+    unquoted
+        .replace('/', "\\")
+        .trim_end_matches('\\')
+        .to_lowercase()
+}
+
+/// Merge `change` into a raw PATH value. Entries keep their order and their text, including an
+/// unexpanded `%VAR%`; only blank segments, a repeated copy of the folder and stale entries go.
+pub fn merge_path(
+    old: &str,
+    change: &PathChange<'_>,
+    expand: &dyn Fn(&str) -> String,
+) -> PathUpdate {
+    let folder = key(change.folder, expand);
+    let prefixes: Vec<String> = change
+        .stale_prefixes
+        .iter()
+        .map(|prefix| format!("{}\\", key(prefix, expand)))
+        .collect();
+    let stale: Vec<String> = change
+        .stale_folders
+        .iter()
+        .map(|entry| key(entry, expand))
+        .collect();
+
+    let mut entries: Vec<String> = Vec::new();
+    let mut removed = Vec::new();
+    let mut position = None;
+    for entry in old.split(';').filter(|entry| !entry.trim().is_empty()) {
+        let entry_key = key(entry, expand);
+        if entry_key == folder {
+            if position.is_none() {
+                position = Some(entries.len());
+                entries.push(entry.to_string());
+            }
+        } else if stale.contains(&entry_key)
+            || prefixes.iter().any(|prefix| entry_key.starts_with(prefix))
+        {
+            removed.push(entry.to_string());
+        } else {
+            entries.push(entry.to_string());
+        }
+    }
+    match position {
+        None if change.first => entries.insert(0, change.folder.to_string()),
+        None => entries.push(change.folder.to_string()),
+        Some(at) if change.first && at != 0 => {
+            let entry = entries.remove(at);
+            entries.insert(0, entry);
+        }
+        Some(_) => {}
+    }
+
+    let before: Vec<&str> = old
+        .split(';')
+        .filter(|entry| !entry.trim().is_empty())
+        .collect();
+    if before == entries {
+        return PathUpdate {
+            value: old.to_string(),
+            changed: false,
+            added: false,
+            removed,
+        };
+    }
+    PathUpdate {
+        value: entries.join(";"),
+        changed: true,
+        added: position.is_none(),
+        removed,
+    }
+}
+
+/// Expand `%NAME%` with `lookup`; a name it does not know stays as written.
+pub fn expand_variables(text: &str, lookup: &dyn Fn(&str) -> Option<String>) -> String {
+    let mut result = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find('%') {
+        result.push_str(&rest[..start]);
+        let after = &rest[start + 1..];
+        match after.find('%') {
+            Some(end) if end > 0 => match lookup(&after[..end]) {
+                Some(value) => {
+                    result.push_str(&value);
+                    rest = &after[end + 1..];
+                }
+                None => {
+                    result.push('%');
+                    rest = after;
+                }
+            },
+            _ => {
+                result.push('%');
+                rest = after;
+            }
+        }
+    }
+    result.push_str(rest);
+    result
+}
+
+/// The `Path` value in `reg query` output. `reg` prints REG_EXPAND_SZ data unexpanded.
+pub fn parse_reg_path(output: &str) -> Option<String> {
+    output.lines().find_map(|line| {
+        let line = line.trim_start();
+        let (name, rest) = line.split_once(char::is_whitespace)?;
+        if !name.eq_ignore_ascii_case("Path") {
+            return None;
+        }
+        let rest = rest.trim_start();
+        let (kind, value) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+        kind.starts_with("REG_").then(|| {
+            value
+                .trim_start()
+                .trim_end_matches(['\r', '\n'])
+                .to_string()
+        })
+    })
+}
+
+/// The first `major.minor.patch` in a command's output, such as `mcpwiz 0.1.1`.
+pub fn parse_version(text: &str) -> Option<(u64, u64, u64)> {
+    text.split(|c: char| !(c.is_ascii_digit() || c == '.'))
+        .find_map(|word| {
+            let mut parts = word.split('.').map(|part| part.parse::<u64>().ok());
+            Some((parts.next()??, parts.next()??, parts.next()??))
+        })
+}
+
+#[cfg(windows)]
+pub use system::{broadcast_environment_change, create_shortcut, read_user_path, write_user_path};
+
+#[cfg(windows)]
+mod system {
+    use super::super::configure_console as configure;
+    use super::parse_reg_path;
+    use anyhow::{Context, Result, ensure};
+    use std::os::windows::ffi::OsStrExt;
+    use std::path::Path;
+    use std::process::Command;
+
+    fn reg(args: &[&str], hide_console: bool) -> Result<std::process::Output> {
+        configure(&mut Command::new("reg.exe"), hide_console)
+            .args(args)
+            .output()
+            .context("Could not start reg.exe")
+    }
+
+    /// The raw, unexpanded user PATH. A missing value is an empty PATH, but a failed read is an
+    /// error: writing back a guess would erase the user's entries.
+    pub fn read_user_path(hide_console: bool) -> Result<String> {
+        let output = reg(&["query", r"HKCU\Environment", "/v", "Path"], hide_console)?;
+        if output.status.success() {
+            return parse_reg_path(&String::from_utf8_lossy(&output.stdout))
+                .context("Could not read the user PATH value");
+        }
+        let listing = reg(&["query", r"HKCU\Environment"], hide_console)?;
+        ensure!(listing.status.success(), "Could not read HKCU\\Environment");
+        ensure!(
+            parse_reg_path(&String::from_utf8_lossy(&listing.stdout)).is_none(),
+            "Could not read the user PATH value"
+        );
+        Ok(String::new())
+    }
+
+    /// Store the user PATH as REG_EXPAND_SZ, so `%VAR%` entries keep working.
+    pub fn write_user_path(value: &str, hide_console: bool) -> Result<()> {
+        let output = reg(
+            &[
+                "add",
+                r"HKCU\Environment",
+                "/v",
+                "Path",
+                "/t",
+                "REG_EXPAND_SZ",
+                "/d",
+                value,
+                "/f",
+            ],
+            hide_console,
+        )?;
+        ensure!(
+            output.status.success(),
+            "reg.exe could not save the user PATH"
+        );
+        Ok(())
+    }
+
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn SendMessageTimeoutW(
+            window: isize,
+            message: u32,
+            wparam: usize,
+            lparam: isize,
+            flags: u32,
+            timeout: u32,
+            result: *mut usize,
+        ) -> isize;
+    }
+
+    /// Tell running programs, Explorer included, that the environment changed so new terminals
+    /// see the new PATH without a sign-out.
+    pub fn broadcast_environment_change() {
+        const HWND_BROADCAST: isize = 0xffff;
+        const WM_SETTINGCHANGE: u32 = 0x001A;
+        const SMTO_ABORTIFHUNG: u32 = 0x0002;
+        let area: Vec<u16> = std::ffi::OsStr::new("Environment")
+            .encode_wide()
+            .chain(Some(0))
+            .collect();
+        let mut result = 0usize;
+        // SAFETY: `area` is a NUL-terminated UTF-16 string that outlives the call, and `result`
+        // is a valid out pointer. A hung window is abandoned after five seconds.
+        unsafe {
+            SendMessageTimeoutW(
+                HWND_BROADCAST,
+                WM_SETTINGCHANGE,
+                0,
+                area.as_ptr() as isize,
+                SMTO_ABORTIFHUNG,
+                5000,
+                &mut result,
+            );
+        }
+    }
+
+    /// Create or refresh `shortcut`, pointing at `target` and starting in its folder.
+    pub fn create_shortcut(shortcut: &Path, target: &Path, hide_console: bool) -> Result<()> {
+        let folder = target.parent().context("The app has no folder")?;
+        if let Some(parent) = shortcut.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let mut command = Command::new("powershell.exe");
+        command
+            .args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"])
+            .arg(concat!(
+                "$ErrorActionPreference = 'Stop'; ",
+                "$link = (New-Object -ComObject WScript.Shell).CreateShortcut($env:STARTWIZ_LINK); ",
+                "$link.TargetPath = $env:STARTWIZ_TARGET; ",
+                "$link.WorkingDirectory = $env:STARTWIZ_FOLDER; ",
+                "$link.Save()"
+            ))
+            .env("STARTWIZ_LINK", shortcut)
+            .env("STARTWIZ_TARGET", target)
+            .env("STARTWIZ_FOLDER", folder);
+        let output = configure(&mut command, hide_console)
+            .output()
+            .context("Could not start PowerShell")?;
+        ensure!(
+            output.status.success(),
+            "PowerShell could not create the shortcut: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        );
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lookup(name: &str) -> Option<String> {
+        match name.to_ascii_uppercase().as_str() {
+            "LOCALAPPDATA" => Some(r"C:\Users\Ana\AppData\Local".into()),
+            "USERPROFILE" => Some(r"C:\Users\Ana".into()),
+            _ => None,
+        }
+    }
+
+    fn merge(old: &str, folder: &str, stale: &[&str], exact: &[&str], first: bool) -> PathUpdate {
+        let stale: Vec<String> = stale.iter().map(ToString::to_string).collect();
+        let exact: Vec<String> = exact.iter().map(ToString::to_string).collect();
+        merge_path(
+            old,
+            &PathChange {
+                folder,
+                stale_prefixes: &stale,
+                stale_folders: &exact,
+                first,
+            },
+            &|entry| expand_variables(entry, &lookup),
+        )
+    }
+
+    const APP: &str = r"C:\Users\Ana\AppData\Local\GrepWiz";
+    const PORTABLE: &str = r"C:\Users\Ana\AppData\Local\StartWiz\Portable\McpWiz";
+
+    #[test]
+    fn appends_and_keeps_every_entry_as_written() {
+        let old = r"C:\Windows;%USERPROFILE%\bin;C:\Program Files\Git\cmd";
+        let update = merge(old, APP, &[], &[], false);
+        assert!(update.changed && update.added);
+        assert_eq!(update.value, format!("{old};{APP}"));
+        assert!(update.removed.is_empty());
+    }
+
+    #[test]
+    fn an_empty_or_missing_path_becomes_just_the_folder() {
+        assert_eq!(merge("", APP, &[], &[], false).value, APP);
+        assert_eq!(merge(";;", APP, &[], &[], true).value, APP);
+    }
+
+    #[test]
+    fn already_present_is_left_byte_for_byte() {
+        for old in [
+            format!(r"C:\Windows;{APP};C:\Tools"),
+            format!(r"C:\Windows;{}\;C:\Tools", APP.to_uppercase()),
+            r"C:\Windows;%LOCALAPPDATA%\GrepWiz;C:\Tools".to_string(),
+            format!("C:\\Windows;\"{APP}\";C:\\Tools;"),
+            format!("C:\\Windows;{};C:\\Tools", APP.replace('\\', "/")),
+        ] {
+            let update = merge(&old, APP, &[], &[], false);
+            assert!(!update.changed, "{old}");
+            assert_eq!(update.value, old);
+        }
+    }
+
+    #[test]
+    fn a_repeated_copy_collapses_to_the_first() {
+        let update = merge(&format!(r"{APP};C:\Windows;{APP}\"), APP, &[], &[], false);
+        assert_eq!(update.value, format!(r"{APP};C:\Windows"));
+    }
+
+    #[test]
+    fn drops_older_versions_of_the_same_tool_only() {
+        let new = format!(r"{PORTABLE}\0.2.1");
+        let old = format!(
+            r"C:\Windows;{PORTABLE}\0.1.0;%LOCALAPPDATA%\StartWiz\Portable\McpWiz\0.2.0\;{PORTABLE}2\1.0;C:\Windows\System32"
+        );
+        let update = merge(&old, &new, &[PORTABLE], &[], false);
+        assert_eq!(
+            update.value,
+            format!(r"C:\Windows;{PORTABLE}2\1.0;C:\Windows\System32;{new}")
+        );
+        assert_eq!(update.removed.len(), 2);
+        assert_eq!(
+            update.removed[1],
+            r"%LOCALAPPDATA%\StartWiz\Portable\McpWiz\0.2.0\"
+        );
+        // Running it again is a no-op.
+        let again = merge(&update.value, &new, &[PORTABLE], &[], false);
+        assert!(!again.changed);
+        assert!(again.removed.is_empty());
+    }
+
+    #[test]
+    fn removing_a_stale_entry_alone_counts_as_a_change() {
+        let new = format!(r"{PORTABLE}\0.2.1");
+        let old = format!(r"{PORTABLE}\0.2.0;{new}");
+        let update = merge(&old, &new, &[PORTABLE], &[], false);
+        assert!(update.changed);
+        assert_eq!(update.value, new);
+    }
+
+    #[test]
+    fn a_legacy_folder_is_dropped_by_exact_match() {
+        let legacy = r"C:\Users\Ana\AppData\Local\McpWiz";
+        let new = format!(r"{PORTABLE}\0.2.1");
+        let old = format!(r"%LOCALAPPDATA%\McpWiz;C:\Windows;{legacy}\Tools");
+        let update = merge(&old, &new, &[PORTABLE], &[legacy], false);
+        assert_eq!(update.value, format!(r"C:\Windows;{legacy}\Tools;{new}"));
+        assert_eq!(update.removed, [r"%LOCALAPPDATA%\McpWiz"]);
+    }
+
+    #[test]
+    fn first_puts_the_folder_ahead_of_a_competing_install() {
+        let legacy = r"%LOCALAPPDATA%\McpWiz";
+        let old = format!(r"{legacy};C:\Windows");
+        assert_eq!(
+            merge(&old, APP, &[], &[], true).value,
+            format!(r"{APP};{old}")
+        );
+        let moved = merge(&format!(r"{legacy};C:\Windows;{APP}"), APP, &[], &[], true);
+        assert_eq!(moved.value, format!(r"{APP};{legacy};C:\Windows"));
+        assert!(!merge(&moved.value, APP, &[], &[], true).changed);
+    }
+
+    #[test]
+    fn expands_known_variables_and_leaves_the_rest() {
+        let expand = |text| expand_variables(text, &lookup);
+        assert_eq!(expand(r"%localappdata%\x"), r"C:\Users\Ana\AppData\Local\x");
+        assert_eq!(expand(r"%NOPE%\x"), r"%NOPE%\x");
+        assert_eq!(expand("100%"), "100%");
+        assert_eq!(expand("%%;%USERPROFILE%"), r"%%;C:\Users\Ana");
+    }
+
+    #[test]
+    fn reads_the_raw_value_from_reg_output() {
+        let output = "\r\nHKEY_CURRENT_USER\\Environment\r\n    Path    REG_EXPAND_SZ    %USERPROFILE%\\bin;C:\\Program Files\\Git\\cmd;\r\n\r\n";
+        assert_eq!(
+            parse_reg_path(output).as_deref(),
+            Some(r"%USERPROFILE%\bin;C:\Program Files\Git\cmd;")
+        );
+        let plain = "HKEY_CURRENT_USER\\Environment\n    PATH    REG_SZ    C:\\a\n    TEMP    REG_EXPAND_SZ    C:\\t\n";
+        assert_eq!(parse_reg_path(plain).as_deref(), Some(r"C:\a"));
+        let empty = "    Path    REG_SZ    \n";
+        assert_eq!(parse_reg_path(empty).as_deref(), Some(""));
+        // Another variable, or a name that only starts with Path, is not the PATH.
+        assert_eq!(parse_reg_path("    TEMP    REG_EXPAND_SZ    C:\\t\n"), None);
+        assert_eq!(parse_reg_path("    Path Extra    REG_SZ    C:\\t\n"), None);
+        assert_eq!(parse_reg_path(""), None);
+    }
+
+    #[test]
+    fn finds_a_version_in_command_output() {
+        assert_eq!(parse_version("mcpwiz 0.1.1"), Some((0, 1, 1)));
+        assert_eq!(parse_version("McpWiz v0.2.10 (abc)\n"), Some((0, 2, 10)));
+        assert_eq!(parse_version("usage: mcpwiz [1.2]"), None);
+        assert_eq!(parse_version(""), None);
+        assert!(parse_version("0.1.1") < parse_version("0.2.1"));
+        assert!(parse_version("0.2.10") > parse_version("0.2.9"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn reads_this_machines_user_path_and_creates_a_shortcut() {
+        // Read-only: never writes the real registry.
+        let path = read_user_path(true).expect("read the user PATH");
+        assert!(!path.contains('\0'));
+
+        let directory = tempfile::tempdir().unwrap();
+        let target = std::env::current_exe().unwrap();
+        let link = directory.path().join("Sub").join("Sample.lnk");
+        create_shortcut(&link, &target, true).expect("create the shortcut");
+        let first = std::fs::metadata(&link).unwrap().len();
+        assert!(first > 0);
+        create_shortcut(&link, &target, true).expect("refresh the shortcut");
+        assert!(link.is_file());
+    }
+}

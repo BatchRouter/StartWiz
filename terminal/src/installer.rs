@@ -36,7 +36,26 @@ struct Release {
     repository: &'static str,
     version: &'static str,
     preview: bool,
+    #[cfg_attr(not(windows), allow(dead_code))]
+    launch: Launch,
     recipes: &'static [Recipe],
+}
+
+/// How a Windows install is reached afterwards. The catalog generator fills it in from
+/// `windowsLaunch` in `src/products.mjs`.
+#[derive(Clone, Copy)]
+#[cfg_attr(not(windows), allow(dead_code))]
+enum Launch {
+    /// The tool puts itself where people can find it, or is not a Windows tool.
+    None,
+    /// A command-line tool: its folder goes on the user PATH so `command` can be typed.
+    /// `legacy_dir` is a `%LOCALAPPDATA%` folder older standalone installs used.
+    Cli {
+        command: &'static str,
+        legacy_dir: Option<&'static str>,
+    },
+    /// A portable desktop app: it gets a Start menu shortcut.
+    Gui,
 }
 
 #[derive(Clone, Copy)]
@@ -85,6 +104,9 @@ impl Recipe {
 }
 
 include!("installer_catalog.rs");
+
+#[path = "pathenv.rs"]
+mod pathenv;
 
 #[cfg(windows)]
 fn windows_preview_available(hide_console: bool) -> bool {
@@ -252,12 +274,15 @@ fn powershell() -> Command {
     command
 }
 
-fn portable_directory(release: &Release) -> Result<PathBuf> {
-    let local = env::var_os("LOCALAPPDATA")
+fn local_app_data() -> Result<PathBuf> {
+    env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
-        .context("Windows LOCALAPPDATA should be an absolute path")?;
-    Ok(local
+        .context("Windows LOCALAPPDATA should be an absolute path")
+}
+
+fn portable_directory(release: &Release) -> Result<PathBuf> {
+    Ok(local_app_data()?
         .join("StartWiz")
         .join("Portable")
         .join(release.name)
@@ -330,6 +355,7 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
                 destination.display()
             );
             show_portable(&installed, release.id, true, output);
+            make_reachable(release, &installed, output);
             return Ok(());
         }
         Some(destination)
@@ -411,10 +437,181 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
             let destination = portable.context("Portable install directory is missing")?;
             extract_portable(&file, &destination, entry_point, output)?;
             show_portable(&destination.join(entry_point), release.id, false, output);
+            make_reachable(release, &destination.join(entry_point), output);
         }
+    }
+    if matches!(recipe.method, Method::PowerShell(_)) {
+        // The tool's own install.ps1 puts <lowercase name>.exe in %LOCALAPPDATA%\<Name>.
+        let installed = local_app_data()?
+            .join(release.name)
+            .join(format!("{}.exe", release.id));
+        make_reachable(release, &installed, output);
     }
     if release.id == "mcpwiz" && !matches!(recipe.method, Method::Portable(_)) {
         output.line("Connect an MCP client at https://batchrouter.github.io/McpWiz/#connect");
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn make_reachable(_: &Release, _: &Path, _: &mut Output<'_>) {}
+
+/// Make the installed tool easy to find: a command on PATH, or a Start menu shortcut. The
+/// install itself has succeeded by now, so a failure here is reported, not returned.
+#[cfg(windows)]
+fn make_reachable(release: &Release, executable: &Path, output: &mut Output<'_>) {
+    let hide_console = matches!(output, Output::Captured(_));
+    let result = match release.launch {
+        Launch::None => return,
+        Launch::Gui => add_start_menu_shortcut(release, executable, hide_console, output),
+        Launch::Cli {
+            command,
+            legacy_dir,
+        } => add_to_path(
+            release,
+            command,
+            legacy_dir,
+            executable,
+            hide_console,
+            output,
+        ),
+    };
+    if let Err(error) = result {
+        output.line(format_args!(
+            "Installed, but could not finish setting up {}: {error:#}",
+            release.name
+        ));
+    }
+}
+
+#[cfg(windows)]
+fn add_start_menu_shortcut(
+    release: &Release,
+    executable: &Path,
+    hide_console: bool,
+    output: &mut Output<'_>,
+) -> Result<()> {
+    ensure!(
+        executable.is_file(),
+        "{} was not found after the install",
+        executable.display()
+    );
+    let link = env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .context("Windows APPDATA should be an absolute path")?
+        .join(r"Microsoft\Windows\Start Menu\Programs")
+        .join(format!("{}.lnk", release.name));
+    pathenv::create_shortcut(&link, executable, hide_console)?;
+    output.line(format_args!(
+        "Added {} to the Start menu ({})",
+        release.name,
+        link.display()
+    ));
+    Ok(())
+}
+
+/// The version a standalone `mcpwiz.exe` reports, if it will say.
+#[cfg(windows)]
+fn reported_version(executable: &Path, hide_console: bool) -> Option<(u64, u64, u64)> {
+    let output = configure_console(Command::new(executable).arg("--version"), hide_console)
+        .output()
+        .ok()
+        .filter(|output| output.status.success())?;
+    pathenv::parse_version(&format!(
+        "{} {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    ))
+}
+
+/// Put the tool's folder on the user PATH (never the machine PATH).
+///
+/// Only copies of this same tool are ever removed from PATH, and only these two kinds:
+/// - older StartWiz portable folders, `StartWiz\Portable\<Name>\<other version>`, which each
+///   new version would otherwise leave behind to be found first or to go stale;
+/// - the tool's own `legacy_dir` (`%LOCALAPPDATA%\McpWiz`) when the exe there reports an older
+///   version than the one installed. Nothing is deleted from disk. If that exe will not report
+///   a version, it stays and the new folder is put ahead of it instead, so the new one runs.
+#[cfg(windows)]
+fn add_to_path(
+    release: &Release,
+    command: &str,
+    legacy_dir: Option<&str>,
+    executable: &Path,
+    hide_console: bool,
+    output: &mut Output<'_>,
+) -> Result<()> {
+    ensure!(
+        executable.is_file(),
+        "{} was not found after the install",
+        executable.display()
+    );
+    let folder = executable
+        .parent()
+        .and_then(Path::to_str)
+        .context("The install folder is not valid text")?;
+    let local = local_app_data()?;
+    let portable_root = local
+        .join("StartWiz")
+        .join("Portable")
+        .join(release.name)
+        .to_str()
+        .context("The portable folder is not valid text")?
+        .to_string();
+
+    let mut stale_folders = Vec::new();
+    let mut first = false;
+    if let Some(legacy) = legacy_dir.map(|dir| local.join(dir)) {
+        let legacy_exe = legacy.join(format!("{command}.exe"));
+        if legacy_exe.is_file() && legacy != Path::new(folder) {
+            let current = pathenv::parse_version(release.version);
+            match reported_version(&legacy_exe, hide_console) {
+                Some(found) if Some(found) < current => {
+                    if let Some(text) = legacy.to_str() {
+                        stale_folders.push(text.to_string());
+                    }
+                }
+                Some(_) => {}
+                None => first = true,
+            }
+        }
+    }
+
+    let expand = |entry: &str| pathenv::expand_variables(entry, &|name| env::var(name).ok());
+    let old = pathenv::read_user_path(hide_console)?;
+    let update = pathenv::merge_path(
+        &old,
+        &pathenv::PathChange {
+            folder,
+            stale_prefixes: &[portable_root],
+            stale_folders: &stale_folders,
+            first,
+        },
+        &expand,
+    );
+    if update.changed {
+        pathenv::write_user_path(&update.value, hide_console)?;
+        pathenv::broadcast_environment_change();
+    }
+    for entry in &update.removed {
+        output.line(format_args!(
+            "Removed {entry} from PATH because it holds an older {}",
+            release.name
+        ));
+    }
+    if update.added {
+        output.line(format_args!(
+            "Added {folder} to PATH; open a new terminal to use {command}"
+        ));
+    } else if update.changed {
+        output.line(format_args!(
+            "Moved {folder} first on PATH; open a new terminal to use {command}"
+        ));
+    } else {
+        output.line(format_args!(
+            "{folder} is already on PATH; use {command} in a terminal"
+        ));
     }
     Ok(())
 }
@@ -490,6 +687,52 @@ mod tests {
                 format!("https://github.com/BatchRouter/{}", tool.name)
             );
             assert!(!tool.blurb.is_empty() && tool.blurb.len() <= 40);
+        }
+    }
+
+    #[test]
+    fn catalog_says_which_windows_tools_are_commands_or_apps() {
+        let mut commands = Vec::new();
+        let mut apps = Vec::new();
+        for release in RELEASES {
+            match release.launch {
+                Launch::None => {}
+                Launch::Cli {
+                    command,
+                    legacy_dir,
+                } => {
+                    assert_eq!(command, release.id, "the command is the tool's own name");
+                    commands.push((release.name, legacy_dir));
+                }
+                Launch::Gui => apps.push(release.name),
+            }
+            // Only the Windows installs are touched, and only ones StartWiz can find again.
+            if !matches!(release.launch, Launch::None) {
+                assert!(
+                    release.recipes.iter().any(|r| r.os == "windows"
+                        && matches!(r.method, Method::PowerShell(_) | Method::Portable(_))),
+                    "{}",
+                    release.name
+                );
+            }
+        }
+        assert_eq!(
+            commands,
+            [
+                ("McpWiz", Some("McpWiz")),
+                ("DiskWiz", None),
+                ("ApiWiz", None),
+                ("GrepWiz", None),
+                ("HashWiz", None),
+                ("WatchWiz", None),
+                ("BenchWiz", None),
+            ]
+        );
+        assert_eq!(apps, ["ShellWiz", "FileWiz", "KeyWiz"]);
+        // An installer that already handles PATH and the Start menu is left alone.
+        for name in ["ZipWiz", "SpaceWiz", "SearchWiz", "CopyWiz"] {
+            let release = RELEASES.iter().find(|r| r.name == name).unwrap();
+            assert!(matches!(release.launch, Launch::None), "{name}");
         }
     }
 

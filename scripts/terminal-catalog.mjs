@@ -128,6 +128,18 @@ async function refresh(product) {
   return [name, { version, files }];
 }
 
+// What the Windows installer does after a successful install; see Launch in installer.rs.
+function launchLiteral(product) {
+  const launch = product.windowsLaunch;
+  if (!launch) return 'Launch::None';
+  if (launch.kind === 'gui') return 'Launch::Gui';
+  if (launch.kind === 'cli' && /^[a-z][a-z0-9-]*$/.test(launch.command ?? '')) {
+    const legacy = launch.legacyDir ? `Some(${JSON.stringify(launch.legacyDir)})` : 'None';
+    return `Launch::Cli { command: ${JSON.stringify(launch.command)}, legacy_dir: ${legacy} }`;
+  }
+  throw new Error(`${product.name} has an invalid windowsLaunch.`);
+}
+
 function rust(pins) {
   const result = ['// Generated from the StartWiz web catalog and release pins by scripts/terminal-catalog.mjs.',
     '#[rustfmt::skip]', 'static RELEASES: &[Release] = &['];
@@ -155,6 +167,7 @@ function rust(pins) {
       `        summary: ${literal(product.summary)},`,
       `        repository: ${literal(`${releaseRoot}/${product.name}`)},`,
       `        version: ${literal(product.version)},`, `        preview: ${Boolean(product.prerelease)},`,
+      `        launch: ${launchLiteral(product)},`,
       '        recipes: &[');
     for (const { os, arch, kind, detail, file } of product.recipes) {
       const { sha256, size } = pin.files[file];
