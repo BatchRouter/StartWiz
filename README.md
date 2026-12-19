@@ -10,7 +10,7 @@
 
 Open the file with the [ExeWiz launcher](https://batchrouter.github.io/ExeWiz/#download). You’ll need an internet connection. StartWiz supports Windows, macOS and Linux on x64 and ARM64. Available tools vary by system. You can also use the [native downloads](https://batchrouter.github.io/StartWiz/#downloads).
 
-Choose a tool, review its version and confirm the installation. StartWiz downloads the package and verifies its SHA-256 checksum. You can also open a tool’s own .ewz file from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads) to go straight to its review screen. ShellWiz, FileWiz and KeyWiz require Windows 11 x64.
+Choose a tool, review its version and confirm the installation. StartWiz downloads the package and verifies its SHA-256 checksum. Each tool’s own downloads are on its GitHub releases page, linked from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads). ShellWiz, FileWiz and KeyWiz require Windows 11 x64.
 
 <p align="center"><img src="docs/media/startwiz-setup.png" width="500" alt="StartWiz Setup lists the tools available for this Windows x64 computer."></p>
 
@@ -57,10 +57,10 @@ Use Windows PowerShell 5.1 or PowerShell 7 with curl.exe, or a POSIX shell with 
 
 ## Quick start
 
-Use the web catalog for a tool-specific .ewz installer or a native package, architecture, or portable archive.
+Use the web catalog to reach a tool’s releases page or pick a native package, architecture, or portable archive.
 
 1. Choose the installer or archive for your operating system and processor.
-2. Use **Installer SHA-256** for an .ewz file or the product card’s **SHA-256 manifest** for a native package. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
+2. Use **Installer SHA-256** for the StartWiz .ewz file or the product card’s **SHA-256 manifest** for a native package. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
 3. Check that the calculated hash matches the entry for that filename. Open .ewz files in ExeWiz. For native packages, run the installer or follow the platform instructions under the download options.
 
 On Windows, expand **Other downloads and commands** for the supported architectures and install commands. Where a [Scoop](https://scoop.sh/) command is available, it installs the version pinned in the published manifest. On macOS and Linux, the same panel shows archive variants and shell instructions where the release supports them.
