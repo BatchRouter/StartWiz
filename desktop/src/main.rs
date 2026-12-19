@@ -30,9 +30,10 @@ fn entry(executable: &Path, tools: &[Tool]) -> Entry {
     let Some(product) = stem.strip_suffix("-setup").filter(|p| *p != "startwiz") else {
         return Entry::Browse;
     };
+    // A focused setup file ticks its own tool, but only one this device can run.
     tools
         .iter()
-        .position(|tool| tool.name.eq_ignore_ascii_case(product))
+        .position(|tool| tool.available() && tool.name.eq_ignore_ascii_case(product))
         .map_or_else(
             || Entry::Unsupported(name[..product.len()].to_owned()),
             Entry::Review,
@@ -92,14 +93,17 @@ fn main() -> Result<()> {
     let entry = entry(Path::new(&executable), &tools);
     if dry_run {
         match entry {
-            Entry::Browse => println!("Choose a tool"),
+            Entry::Browse => println!("Choose tools"),
             Entry::Review(index) => {
                 println!("Review {} {}", tools[index].name, tools[index].version)
             }
             Entry::Unsupported(name) => println!("{name} is unavailable on this device"),
         }
         for tool in &tools {
-            println!("{} {}", tool.name, tool.version);
+            match tool.unavailable {
+                Some(reason) => println!("{} {} (unavailable: {reason})", tool.name, tool.version),
+                None => println!("{} {}", tool.name, tool.version),
+            }
         }
         return Ok(());
     }
@@ -124,14 +128,24 @@ mod tests {
 
     #[test]
     fn entry_selects_only_compatible_catalog_tools() {
-        let tools = [Tool {
+        let zipwiz = Tool {
             id: "zipwiz",
             name: "ZipWiz",
+            blurb: "",
             summary: "",
+            repository: "",
             version: "v1",
             preview: false,
             action: "",
-        }];
+            unavailable: None,
+        };
+        let keywiz = Tool {
+            id: "keywiz",
+            name: "KeyWiz",
+            unavailable: Some("Windows only"),
+            ..zipwiz
+        };
+        let tools = [zipwiz, keywiz];
         for generic in ["StartWiz-Setup.exe", "StartWiz-Setup", "startwiz-setup"] {
             assert_eq!(entry(Path::new(generic), &tools), Entry::Browse);
         }

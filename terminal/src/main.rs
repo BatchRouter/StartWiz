@@ -10,13 +10,14 @@ const HELP: &str = "StartWiz — pick and install Wiz tools for this computer
 Usage
   startwiz                     Open the installer picker
   startwiz --plain             Pick tools using a numbered menu
-  startwiz --list              Show compatible tools and versions
+  startwiz --list              Show every tool, its repository and whether it fits
   startwiz --dry-run [TOOL ...] Preview installation actions
   startwiz --help              Show this help
   startwiz --version           Show the StartWiz version
 
-In the picker, use ↑/↓ to move, Space to select, and Enter to review.
-Press Y to confirm a review. Esc goes back from review and cancels
+In the picker, use ↑/↓ to move, Space to tick the tools you want, and
+Enter to review. Tools this computer cannot run are listed but cannot be
+ticked. Press Y to install every ticked tool. Esc goes back from review and cancels
 from the picker. Ctrl+C cancels from either screen.
 
 Examples
@@ -50,15 +51,24 @@ fn describe(tool: &installer::Tool, show_action: bool) {
     } else {
         ""
     };
-    println!("{:<10}  {} {}{}", tool.id, tool.name, tool.version, preview);
+    let unavailable = tool
+        .unavailable
+        .map(|reason| format!(" — unavailable: {reason}"))
+        .unwrap_or_default();
+    println!(
+        "{:<10}  {} {}{preview}{unavailable}",
+        tool.id, tool.name, tool.version
+    );
     if show_action {
         println!("            {}", tool.action);
+    } else {
+        println!("            {} · {}", tool.blurb, tool.repository);
     }
 }
 
 fn plan<'a>(tools: &'a [installer::Tool], ids: &[String]) -> Result<Vec<&'a installer::Tool>> {
     if ids.is_empty() {
-        return Ok(tools.iter().collect());
+        return Ok(tools.iter().filter(|tool| tool.available()).collect());
     }
     let mut selected = Vec::new();
     for id in ids {
@@ -68,6 +78,12 @@ fn plan<'a>(tools: &'a [installer::Tool], ids: &[String]) -> Result<Vec<&'a inst
             .with_context(|| {
                 format!("{id:?} is unavailable. Run startwiz --list to see compatible tools.")
             })?;
+        if let Some(reason) = tool.unavailable {
+            bail!(
+                "{} is unavailable on this computer ({reason}). Run startwiz --list to see compatible tools.",
+                tool.name
+            );
+        }
         if !selected
             .iter()
             .any(|existing: &&installer::Tool| existing.id == tool.id)
@@ -92,7 +108,7 @@ fn run(mode: Mode) -> Result<ExitCode> {
     }
 
     let tools = installer::catalog();
-    if tools.is_empty() {
+    if !tools.iter().any(installer::Tool::available) {
         bail!(
             "No Wiz packages support this platform. See https://batchrouter.github.io/StartWiz/#downloads"
         );
@@ -128,6 +144,7 @@ fn run(mode: Mode) -> Result<ExitCode> {
                 return Ok(ExitCode::SUCCESS);
             };
             let total = chosen.len();
+            let mut installed = Vec::new();
             let mut failed = Vec::new();
             for (position, index) in chosen.into_iter().enumerate() {
                 let tool = &tools[index];
@@ -139,12 +156,19 @@ fn run(mode: Mode) -> Result<ExitCode> {
                     tool.version
                 );
                 match installer::install(tool) {
-                    Ok(()) => println!("{} is ready.", tool.name),
+                    Ok(()) => {
+                        println!("{} is ready.", tool.name);
+                        installed.push(tool.name);
+                    }
                     Err(error) => {
                         eprintln!("{} installation failed — {error:#}", tool.name);
                         failed.push(tool.name);
                     }
                 }
+            }
+            // One failed tool never stops the rest, so finish with the whole picture.
+            if total > 1 && !installed.is_empty() {
+                println!("\nInstalled {}.", installed.join(", "));
             }
             if !failed.is_empty() {
                 eprintln!("Installation failed for {}.", failed.join(", "));

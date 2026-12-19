@@ -4,7 +4,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "spacewiz",
         name: "SpaceWiz",
+        blurb: "Find large files and folders",
         summary: "See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.",
+        repository: "https://github.com/BatchRouter/SpaceWiz",
         version: "v0.6.4",
         preview: false,
         recipes: &[
@@ -17,7 +19,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "searchwiz",
         name: "SearchWiz",
+        blurb: "Search by file or folder name",
         summary: "Find files and folders by name from a local index, on your desktop or in your terminal.",
+        repository: "https://github.com/BatchRouter/SearchWiz",
         version: "v0.4.4",
         preview: false,
         recipes: &[
@@ -30,7 +34,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "copywiz",
         name: "CopyWiz",
+        blurb: "Copy files with optional verification",
         summary: "Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.",
+        repository: "https://github.com/BatchRouter/CopyWiz",
         version: "v0.4.1",
         preview: false,
         recipes: &[
@@ -45,7 +51,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "zipwiz",
         name: "ZipWiz",
+        blurb: "Create, inspect and extract archives",
         summary: "Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.",
+        repository: "https://github.com/BatchRouter/ZipWiz",
         version: "v0.3.7",
         preview: false,
         recipes: &[
@@ -60,7 +68,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "mcpwiz",
         name: "McpWiz",
+        blurb: "Use Wiz commands from an MCP client",
         summary: "Find guides for all 18 Wiz projects and use installed Wiz commands from an MCP client. Workspace tools start in read-only mode.",
+        repository: "https://github.com/BatchRouter/McpWiz",
         version: "v0.2.1",
         preview: false,
         recipes: &[
@@ -75,7 +85,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "diskwiz",
         name: "DiskWiz",
+        blurb: "Inspect disks and plan partitions",
         summary: "Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.",
+        repository: "https://github.com/BatchRouter/DiskWiz",
         version: "v0.1.4",
         preview: false,
         recipes: &[
@@ -88,7 +100,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "apiwiz",
         name: "ApiWiz",
+        blurb: "Send and inspect HTTP requests",
         summary: "Build HTTP requests and inspect response status, headers and body in a local API client.",
+        repository: "https://github.com/BatchRouter/ApiWiz",
         version: "v0.1.4",
         preview: false,
         recipes: &[
@@ -101,7 +115,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "grepwiz",
         name: "GrepWiz",
+        blurb: "Search text in files and streams",
         summary: "Search the contents of files and streams, preview replacements and export structured matches.",
+        repository: "https://github.com/BatchRouter/GrepWiz",
         version: "v0.1.1",
         preview: false,
         recipes: &[
@@ -114,7 +130,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "hashwiz",
         name: "HashWiz",
+        blurb: "Compute and verify file checksums",
         summary: "Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.",
+        repository: "https://github.com/BatchRouter/HashWiz",
         version: "v0.1.1",
         preview: false,
         recipes: &[
@@ -127,7 +145,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "watchwiz",
         name: "WatchWiz",
+        blurb: "Watch for file and folder changes",
         summary: "Stream file and folder changes from the terminal as readable lines or JSON events.",
+        repository: "https://github.com/BatchRouter/WatchWiz",
         version: "v0.1.1",
         preview: false,
         recipes: &[
@@ -140,7 +160,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "benchwiz",
         name: "BenchWiz",
+        blurb: "Measure command and disk I/O timings",
         summary: "Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.",
+        repository: "https://github.com/BatchRouter/BenchWiz",
         version: "v0.1.1",
         preview: false,
         recipes: &[
@@ -153,7 +175,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "shellwiz",
         name: "ShellWiz",
+        blurb: "Replace the Windows taskbar",
         summary: "Replace the Windows taskbar, open tray apps and search active services. Manage settings, network and audio.",
+        repository: "https://github.com/BatchRouter/ShellWiz",
         version: "v0.1.11",
         preview: true,
         recipes: &[
@@ -163,7 +187,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "filewiz",
         name: "FileWiz",
+        blurb: "Browse and preview files in tabs",
         summary: "Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.",
+        repository: "https://github.com/BatchRouter/FileWiz",
         version: "v0.1.3",
         preview: true,
         recipes: &[
@@ -173,7 +199,9 @@ static RELEASES: &[Release] = &[
     Release {
         id: "keywiz",
         name: "KeyWiz",
+        blurb: "Edit ShellWiz keyboard shortcuts",
         summary: "Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.",
+        repository: "https://github.com/BatchRouter/KeyWiz",
         version: "v0.1.3",
         preview: true,
         recipes: &[

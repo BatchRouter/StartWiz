@@ -48,6 +48,7 @@ fn list_and_dry_run_work_without_a_terminal() {
     let list = run(&["--list"]);
     assert!(list.status.success());
     assert!(stdout(&list).contains("ZipWiz"));
+    assert!(stdout(&list).contains("https://github.com/BatchRouter/ZipWiz"));
     let preview = run(&["--dry-run", "ZipWiz", "zipwiz"]);
     assert!(preview.status.success());
     assert_eq!(stdout(&preview).matches("ZipWiz v").count(), 1);

@@ -37,6 +37,7 @@ export const products = [
     version: 'v0.6.4',
     task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
+    blurb: 'Find large files and folders',
     keywords: 'disk space analyzer largest folders large files big files free up storage drive full cleanup treemap',
     related: ['disk', 'Inspect partitions with DiskWiz'],
     checksums: 'SHA256SUMS.txt',
@@ -73,6 +74,7 @@ export const products = [
     version: 'v0.4.4',
     task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
+    blurb: 'Search by file or folder name',
     keywords: 'search filenames locate a directory local file finder',
     related: ['grep', 'Search file contents with GrepWiz'],
     checksums: 'SHA256SUMS',
@@ -109,6 +111,7 @@ export const products = [
     version: 'v0.4.1',
     task: 'Copy and verify files',
     summary: 'Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.',
+    blurb: 'Copy files with optional verification',
     keywords: 'transfer backup folders command line verify file copy',
     checksums: 'SHA256SUMS',
     scoop: { package: 'copywiz', architecture: 'Windows x64 or ARM64' },
@@ -160,6 +163,7 @@ export const products = [
     version: 'v0.3.7',
     task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
+    blurb: 'Create, inspect and extract archives',
     keywords: 'open zip unzip 7z tar gzip compress files archive manager',
     checksums: 'SHA256SUMS',
     scoop: {
@@ -219,6 +223,7 @@ export const products = [
     version: 'v0.2.1',
     task: 'Connect an MCP client',
     summary: 'Find guides for all 18 Wiz projects and use installed Wiz commands from an MCP client. Workspace tools start in read-only mode.',
+    blurb: 'Use Wiz commands from an MCP client',
     keywords: 'codex claude agent stdio mcp server workspace archive search bundle',
     icon: 'mcpwiz-mark.svg',
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
@@ -256,6 +261,7 @@ export const products = [
     version: 'v0.1.4',
     task: 'Inspect disks and partitions',
     summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
+    blurb: 'Inspect disks and plan partitions',
     keywords: 'view partition table drives hard disk gpt image disk inventory',
     related: ['space', 'Find what uses disk space with SpaceWiz'],
     scoop: {
@@ -270,6 +276,7 @@ export const products = [
     version: 'v0.1.4',
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
+    blurb: 'Send and inspect HTTP requests',
     keywords: 'send test rest json get post patch requests',
     scoop: {
       package: 'apiwiz',
@@ -283,6 +290,7 @@ export const products = [
     version: 'v0.1.1',
     task: 'Search inside files',
     summary: 'Search the contents of files and streams, preview replacements and export structured matches.',
+    blurb: 'Search text in files and streams',
     keywords: 'grep find file contents search text regex pattern replace matching lines',
     related: ['search', 'Find files by name with SearchWiz'],
     scoop: { package: 'grepwiz', architecture: 'Windows x64' },
@@ -296,6 +304,7 @@ export const products = [
     version: 'v0.1.1',
     task: 'Check hashes and duplicates',
     summary: 'Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.',
+    blurb: 'Compute and verify file checksums',
     keywords: 'calculate sha256 file checksum duplicate files integrity compare hashes',
     scoop: { package: 'hashwiz', architecture: 'Windows x64' },
     research: [
@@ -308,6 +317,7 @@ export const products = [
     version: 'v0.1.1',
     task: 'Watch a folder for changes',
     summary: 'Stream file and folder changes from the terminal as readable lines or JSON events.',
+    blurb: 'Watch for file and folder changes',
     keywords: 'monitor directory filesystem changes detect create modify rename delete files',
     scoop: { package: 'watchwiz', architecture: 'Windows x64' },
     research: [
@@ -320,6 +330,7 @@ export const products = [
     version: 'v0.1.1',
     task: 'Time commands and file I/O',
     summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
+    blurb: 'Measure command and disk I/O timings',
     keywords: 'benchmark command runtime performance launch elapsed time read write speed',
     scoop: { package: 'benchwiz', architecture: 'Windows x64' },
     research: [
@@ -367,6 +378,7 @@ export const windowsPreviews = [
     name: 'ShellWiz',
     version: 'v0.1.11',
     summary: 'Replace the Windows taskbar, open tray apps and search active services. Manage settings, network and audio.',
+    blurb: 'Replace the Windows taskbar',
     keywords: 'desktop shell taskbar start menu launcher windows 11 x64 previews end task settings network wifi audio mixer tray icons windows services process id pid',
   }),
   windowsPreview({
@@ -374,6 +386,7 @@ export const windowsPreviews = [
     name: 'FileWiz',
     version: 'v0.1.3',
     summary: 'Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.',
+    blurb: 'Browse and preview files in tabs',
     keywords: 'file manager explorer folders tabs windows 11 x64',
   }),
   windowsPreview({
@@ -381,6 +394,7 @@ export const windowsPreviews = [
     name: 'KeyWiz',
     version: 'v0.1.3',
     summary: 'Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.',
+    blurb: 'Edit ShellWiz keyboard shortcuts',
     keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64',
   }),
 ];

@@ -146,8 +146,14 @@ function rust(pins) {
         throw new Error(`Invalid pin for ${product.name}/${file}`);
       }
     }
+    // The picker shows the blurb on one row beside a checkbox, so it must stay short.
+    if (typeof product.blurb !== 'string' || !product.blurb || product.blurb.length > 40) {
+      throw new Error(`${product.name} needs a picker blurb of at most 40 characters.`);
+    }
     result.push('    Release {', `        id: ${literal(product.name.toLowerCase())},`,
-      `        name: ${literal(product.name)},`, `        summary: ${literal(product.summary)},`,
+      `        name: ${literal(product.name)},`, `        blurb: ${literal(product.blurb)},`,
+      `        summary: ${literal(product.summary)},`,
+      `        repository: ${literal(`${releaseRoot}/${product.name}`)},`,
       `        version: ${literal(product.version)},`, `        preview: ${Boolean(product.prerelease)},`,
       '        recipes: &[');
     for (const { os, arch, kind, detail, file } of product.recipes) {
