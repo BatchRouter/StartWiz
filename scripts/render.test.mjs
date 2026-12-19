@@ -40,20 +40,19 @@ test('leads with the versioned universal installer and keeps both terminal comma
   assert.match(intro, /href="#downloads">Browse individual downloads/);
 });
 
-test('offers one universal installer before native downloads for every installable tool', () => {
+test('offers one universal installer and sends each tool to its own releases page', () => {
   const allInstallers = [...page.matchAll(/href="([^"]+\/[^/"]+-Setup\.ewz)"/g)].map(([, url]) => url);
-  assert.equal(allInstallers.length, 15);
-  assert.deepEqual(allInstallers, [
-    startWiz.asset('StartWiz-Setup.ewz'),
-    ...[...products, ...windowsPreviews].map(({ name }) => startWiz.asset(`${name}-Setup.ewz`)),
-  ]);
+  assert.deepEqual(allInstallers, [startWiz.asset('StartWiz-Setup.ewz')]);
   for (const product of [...products, ...windowsPreviews]) {
     const card = page.match(new RegExp(`<article class="product ${product.id}"[\\s\\S]+?</article>`))?.[0];
     assert.ok(card);
-    const installer = card.indexOf(`href="${startWiz.asset(`${product.name}-Setup.ewz`)}"`);
+    const releases = `https://github.com/BatchRouter/${product.name}/releases/latest`;
+    const button = card.indexOf(`href="${releases}"`);
     const native = card.indexOf(product.prerelease ? 'class="artifact-downloads"' : 'class="platform-download windows"');
-    assert.ok(native > installer && installer >= 0, product.name);
-    assert.ok(card.includes(`href="${startWiz.asset('SHA256SUMS')}"`));
+    assert.ok(native > button && button >= 0, product.name);
+    assert.ok(card.includes(`aria-label="Download ${product.name} from its GitHub releases"`));
+    assert.ok(card.includes(`>Download ${product.name}</a>`));
+    assert.ok(!card.includes('-Setup.ewz'), product.name);
     if (product.prerelease) assert.match(card, /Requires Windows 11 x64/);
   }
   const rerendered = renderPage(template, '9.8.7');
