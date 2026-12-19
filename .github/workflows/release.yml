@@ -138,7 +138,7 @@ jobs:
         with:
           name: startwiz-release
           path: release/
-      - name: Publish universal installers, picker binaries, launchers, site and checksums
+      - name: Publish the universal installer, picker binaries, launchers, site and checksums
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: release
@@ -147,4 +147,4 @@ jobs:
           gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" \
             --target main --verify-tag --title "StartWiz $GITHUB_REF_NAME" --generate-notes \
             "startwiz-$GITHUB_REF_NAME.tar.gz" SHA256SUMS install.ps1 install.sh \
-            startwiz-{linux,macos}-{x64,arm64} startwiz-windows-{x64,arm64}.exe *-Setup.ewz
+            startwiz-{linux,macos}-{x64,arm64} startwiz-windows-{x64,arm64}.exe StartWiz-Setup.ewz
