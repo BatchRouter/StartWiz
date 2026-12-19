@@ -6,7 +6,7 @@
 
 ### Universal installer
 
-[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.13/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.13/SHA256SUMS)
+[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.14/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.14/SHA256SUMS)
 
 Open the file with the [ExeWiz launcher](https://batchrouter.github.io/ExeWiz/#download). You’ll need an internet connection. StartWiz supports Windows, macOS and Linux on x64 and ARM64. Available tools vary by system. You can also use the [native downloads](https://batchrouter.github.io/StartWiz/#downloads).
 
@@ -106,14 +106,14 @@ Select **GitHub Actions** as the Pages source in the repository settings. The Pa
 
 Refresh the terminal recipes with `node scripts/terminal-catalog.mjs --refresh ProductName` when changing a product pin. Omit the product name to refresh all installable products, or use `--generate` to update the Rust catalog from existing pins after a wording change. Both setup front ends read each tool’s `summary`, its picker `blurb` (40 characters at most) and its repository link from that generated catalog, so they show descriptions without a network connection. Review the asset digests and generated Rust data. Keep the launcher URLs, `package.json`, and `terminal/Cargo.toml` on the same release version.
 
-Tag the reviewed `main` commit to build the six terminal pickers and six desktop setup binaries. The release workflow checks each native binary, then uses the pinned [ExeWiz packager](https://github.com/BatchRouter/ExeWiz) to build the general installer and each tool’s focused installer. All installers, terminal pickers, launch scripts and the site archive are listed in `SHA256SUMS`.
+Tag the reviewed `main` commit to build the six terminal pickers and six desktop setup binaries. The release workflow checks each native binary, then uses the pinned [ExeWiz packager](https://github.com/BatchRouter/ExeWiz) to build `StartWiz-Setup.ewz`, the one installer for every tool. All installers, terminal pickers, launch scripts and the site archive are listed in `SHA256SUMS`.
 
 After the immutable release is public, run the Pages workflow on `main`. It checks the package list, checksums and launcher bytes against the release before deploying.
 
 To reproduce the release files, put the six terminal binaries in `release/` and the desktop binaries in `setup-binaries/`. Name each desktop binary `startwiz-setup-{windows,linux,macos}-{x64,arm64}` with an additional `.exe` on Windows. Use GNU tar and the same ExeWiz revision as the release workflow.
 
 ```sh
-EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.13 setup-binaries
+EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.14 setup-binaries
 ```
 
 ## The Wiz family
