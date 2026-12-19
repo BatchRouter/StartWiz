@@ -123,10 +123,14 @@ ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n
 }
 
 function renderArtifact(product, installerAsset) {
-  const { id, name, version, summary, keywords, assets, prerelease, checksums, guide = '' } = product;
+  const { id, name, version, summary, keywords, assets, prerelease, checksums, guide = '', website } = product;
   const { source, site, manual, release, asset } = productUrls(product);
-  const links = assets.map(([label, filename], index) =>
-    `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
+  // A tool with its own install page (ExeWiz's one-line install) leads with it; the files follow.
+  const install = website
+    ? [`              <a class="primary" href="${escape(website)}" aria-label="${escape(`Install ${name} from its website`)}">Install ${name}</a>`]
+    : [];
+  const links = install.concat(assets.map(([label, filename], index) =>
+    `              <a${index === 0 && !website ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`));
   const manualLink = `\n              <a href="${manual}">${name} manual</a>`;
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, summary, keywords].join(' '))}">

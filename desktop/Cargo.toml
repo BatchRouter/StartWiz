@@ -1,6 +1,6 @@
 [package]
 name = "startwiz-setup"
-version = "0.2.13"
+version = "0.2.14"
 edition = "2024"
 rust-version = "1.92"
 description = "Desktop installer for Wiz tools"
