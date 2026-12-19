@@ -71,7 +71,7 @@ jobs:
           generic=$("setup-smoke/StartWiz-Setup$suffix" --dry-run)
           focused=$("setup-smoke/ZipWiz-Setup$suffix" --dry-run)
           [[ "${version%$'\r'}" == "startwiz-setup ${GITHUB_REF_NAME#v}" ]]
-          [[ "$generic" == 'Choose a tool'* ]]
+          [[ "$generic" == 'Choose tools'* ]]
           [[ "$focused" == 'Review ZipWiz '* ]]
           cp "$setup" "binaries/setup/startwiz-setup-$PLATFORM$suffix"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
