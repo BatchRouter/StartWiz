@@ -12,16 +12,28 @@ use tempfile::{Builder, tempdir};
 pub struct Tool {
     pub id: &'static str,
     pub name: &'static str,
+    pub blurb: &'static str,
     pub summary: &'static str,
+    pub repository: &'static str,
     pub version: &'static str,
     pub preview: bool,
     pub action: &'static str,
+    /// Why this device cannot install the tool. Pickers still list it, disabled.
+    pub unavailable: Option<&'static str>,
+}
+
+impl Tool {
+    pub fn available(&self) -> bool {
+        self.unavailable.is_none()
+    }
 }
 
 struct Release {
     id: &'static str,
     name: &'static str,
+    blurb: &'static str,
     summary: &'static str,
+    repository: &'static str,
     version: &'static str,
     preview: bool,
     recipes: &'static [Recipe],
@@ -130,20 +142,46 @@ pub fn catalog_for_window() -> Vec<Tool> {
 }
 
 fn catalog_for(hide_console: bool) -> Vec<Tool> {
-    compatible(
+    catalog_on(
         env::consts::OS,
         env::consts::ARCH,
         windows_preview_available(hide_console),
     )
-    .map(|(release, recipe)| Tool {
-        id: release.id,
-        name: release.name,
-        summary: release.summary,
-        version: release.version,
-        preview: release.preview,
-        action: recipe.action(),
-    })
-    .collect()
+}
+
+fn catalog_on(os: &str, arch: &str, include_previews: bool) -> Vec<Tool> {
+    RELEASES
+        .iter()
+        .map(|release| {
+            let recipe = release
+                .recipes
+                .iter()
+                .find(|r| r.os == os && r.arch == arch);
+            let unavailable =
+                if release.recipes.iter().all(|r| r.os == "windows") && os != "windows" {
+                    Some("Windows only")
+                } else if recipe.is_none() {
+                    Some("Not built for this processor")
+                } else if release.preview && !include_previews {
+                    Some("Needs Windows 11")
+                } else {
+                    None
+                };
+            Tool {
+                id: release.id,
+                name: release.name,
+                blurb: release.blurb,
+                summary: release.summary,
+                repository: release.repository,
+                version: release.version,
+                preview: release.preview,
+                action: recipe
+                    .filter(|_| unavailable.is_none())
+                    .map_or("", Recipe::action),
+                unavailable,
+            }
+        })
+        .collect()
 }
 
 fn verify(path: &Path, recipe: &Recipe) -> Result<()> {
@@ -412,6 +450,47 @@ mod tests {
         assert_eq!(compatible("macos", "aarch64", true).count(), 11);
         assert_eq!(compatible("macos", "x86_64", true).count(), 11);
         assert!(compatible("windows", "x86", true).next().is_none());
+    }
+
+    #[test]
+    fn catalog_lists_every_tool_and_explains_what_is_disabled() {
+        let reasons = |os, arch, previews| -> Vec<_> {
+            catalog_on(os, arch, previews)
+                .into_iter()
+                .filter_map(|tool| Some((tool.name, tool.unavailable?)))
+                .collect()
+        };
+        for (os, arch) in [("linux", "x86_64"), ("macos", "aarch64")] {
+            assert_eq!(catalog_on(os, arch, true).len(), RELEASES.len());
+            assert_eq!(
+                reasons(os, arch, true),
+                [
+                    ("ShellWiz", "Windows only"),
+                    ("FileWiz", "Windows only"),
+                    ("KeyWiz", "Windows only"),
+                ]
+            );
+        }
+        assert!(reasons("windows", "x86_64", true).is_empty());
+        assert_eq!(reasons("windows", "x86_64", false).len(), 3);
+        assert!(
+            reasons("windows", "x86_64", false)
+                .iter()
+                .all(|(_, reason)| *reason == "Needs Windows 11")
+        );
+        let arm = catalog_on("windows", "aarch64", true);
+        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 3);
+        assert!(
+            arm.iter()
+                .all(|tool| tool.available() != tool.action.is_empty())
+        );
+        for tool in catalog_on("linux", "x86_64", true) {
+            assert_eq!(
+                tool.repository,
+                format!("https://github.com/BatchRouter/{}", tool.name)
+            );
+            assert!(!tool.blurb.is_empty() && tool.blurb.len() <= 40);
+        }
     }
 
     #[test]

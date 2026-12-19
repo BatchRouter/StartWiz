@@ -5,9 +5,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { setupProducts, stageSetup } from './package-ewz.mjs';
 
-test('makes one setup package for StartWiz and each installable product', async () => {
-  const pins = JSON.parse(await readFile(new URL('../terminal/catalog-pins.json', import.meta.url)));
-  assert.deepEqual(await setupProducts(), ['StartWiz', ...Object.keys(pins)]);
+test('releases only the StartWiz setup package', async () => {
+  assert.deepEqual(await setupProducts(), ['StartWiz']);
 });
 
 test('stages six case-preserved setup entries and gives each product its own package identity', async t => {

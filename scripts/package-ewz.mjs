@@ -8,9 +8,9 @@ const targets = [
   'windows-x64', 'windows-arm64', 'linux-x64', 'linux-arm64', 'macos-x64', 'macos-arm64',
 ];
 
+// Each product publishes its own setup from its own releases; StartWiz ships only its own.
 export async function setupProducts() {
-  const pins = JSON.parse(await readFile(new URL('../terminal/catalog-pins.json', import.meta.url)));
-  return ['StartWiz', ...Object.keys(pins)];
+  return ['StartWiz'];
 }
 
 export async function stageSetup(product, version, nativeDir, stagingDir) {

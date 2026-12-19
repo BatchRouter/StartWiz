@@ -20,11 +20,19 @@ impl Selection {
         }
     }
 
-    fn chosen(&self) -> Vec<usize> {
+    fn toggle(&mut self, tools: &[Tool]) {
+        if tools[self.cursor].available() {
+            self.checked[self.cursor] = !self.checked[self.cursor];
+        }
+    }
+
+    /// The ticked tools, or the focused one when nothing is ticked. Empty when
+    /// that focused tool cannot run here, so review never offers it.
+    fn chosen(&self, tools: &[Tool]) -> Vec<usize> {
         let marked: Vec<_> = (0..self.checked.len())
             .filter(|&index| self.checked[index])
             .collect();
-        if marked.is_empty() {
+        if marked.is_empty() && tools[self.cursor].available() {
             return vec![self.cursor];
         }
         marked
@@ -123,6 +131,16 @@ fn preview_label(tool: &Tool) -> &'static str {
     if tool.preview { "  PREVIEW" } else { "" }
 }
 
+fn picker_row(tool: &Tool, focused: bool, checked: bool) -> String {
+    let pointer = if focused { '>' } else { ' ' };
+    let (mark, note) = match tool.unavailable {
+        Some(reason) => ('-', reason),
+        None if checked => ('x', tool.blurb),
+        None => (' ', tool.blurb),
+    };
+    format!("{pointer} [{mark}] {:<9} {note}", tool.name)
+}
+
 fn draw_picker(
     out: &mut impl Write,
     tools: &[Tool],
@@ -131,46 +149,44 @@ fn draw_picker(
     height: u16,
     color: bool,
 ) -> io::Result<()> {
-    header(out, width, "Pick the Wiz tools you want to install.", color)?;
-    let take = usize::from(height - 8);
+    header(out, width, "Tick the Wiz tools you want to install.", color)?;
+    let take = usize::from(height - 9);
     let start = rows_start(selection.cursor, tools.len(), take);
     for (row, (index, tool)) in tools.iter().enumerate().skip(start).take(take).enumerate() {
         let focused = index == selection.cursor;
         if focused {
             queue!(out, SetAttribute(Attribute::Reverse))?;
         }
-        let pointer = if focused { '>' } else { ' ' };
-        let checked = if selection.checked[index] { 'x' } else { ' ' };
+        if color && !tool.available() {
+            queue!(out, SetForegroundColor(Color::DarkGrey))?;
+        }
         line(
             out,
             3 + row as u16,
             width,
-            &format!(
-                "{pointer} [{checked}] {:<9} {}{}",
-                tool.name,
-                tool.version,
-                preview_label(tool)
-            ),
+            &picker_row(tool, focused, selection.checked[index]),
         )?;
-        if focused {
-            queue!(out, SetAttribute(Attribute::Reset))?;
-        }
+        queue!(
+            out,
+            SetAttribute(Attribute::Reset),
+            SetForegroundColor(Color::Reset)
+        )?;
     }
     let tool = &tools[selection.cursor];
     for (row, summary) in wrap(tool.summary, width).iter().take(2).enumerate() {
-        line(out, height - 4 + row as u16, width, summary)?;
+        line(out, height - 5 + row as u16, width, summary)?;
     }
+    line(out, height - 3, width, tool.repository)?;
     let marked = selection.checked.iter().filter(|&&checked| checked).count();
-    line(
-        out,
-        height - 2,
-        width,
-        &format!(
-            "{} of {} · {marked} picked · Esc cancel",
+    let status = match tool.unavailable {
+        Some(reason) => format!("{} of {} · {reason}", selection.cursor + 1, tools.len()),
+        None => format!(
+            "{} of {} · {marked} ticked · Esc cancel",
             selection.cursor + 1,
             tools.len()
         ),
-    )?;
+    };
+    line(out, height - 2, width, &status)?;
     line(
         out,
         height - 1,
@@ -302,11 +318,12 @@ fn screen_pick(screen: &mut Screen, tools: &[Tool]) -> Result<Option<Vec<usize>>
         } else {
             match code {
                 KeyCode::Esc | KeyCode::Char('q' | 'Q') => return Ok(None),
-                KeyCode::Char(' ') if kind == KeyEventKind::Press => {
-                    selection.checked[selection.cursor] = !selection.checked[selection.cursor];
-                }
+                KeyCode::Char(' ') if kind == KeyEventKind::Press => selection.toggle(tools),
                 KeyCode::Enter if kind == KeyEventKind::Press => {
-                    review = Some((selection.chosen(), 0));
+                    let chosen = selection.chosen(tools);
+                    if !chosen.is_empty() {
+                        review = Some((chosen, 0));
+                    }
                 }
                 _ => selection.cursor = movement(selection.cursor, tools.len(), code),
             }
@@ -357,6 +374,10 @@ fn plain_pick(
             preview_label(tool)
         )?;
         writeln!(out, "    {}", tool.summary)?;
+        if let Some(reason) = tool.unavailable {
+            writeln!(out, "    Unavailable on this computer: {reason}")?;
+        }
+        writeln!(out, "    {}", tool.repository)?;
     }
     loop {
         let caption =
@@ -371,6 +392,19 @@ fn plain_pick(
             writeln!(out, "Choose numbers from 1 to {}.", tools.len())?;
             continue;
         };
+        if let Some(tool) = chosen
+            .iter()
+            .map(|&index| &tools[index])
+            .find(|tool| !tool.available())
+        {
+            writeln!(
+                out,
+                "{} is unavailable on this computer ({}).",
+                tool.name,
+                tool.unavailable.unwrap_or_default()
+            )?;
+            continue;
+        }
         writeln!(out, "\nReview installation")?;
         for &index in &chosen {
             let tool = &tools[index];
@@ -394,23 +428,27 @@ fn plain_pick(
 mod tests {
     use super::*;
 
-    fn fixture() -> [Tool; 2] {
+    fn tool(name: &'static str, preview: bool, action: &'static str) -> Tool {
+        Tool {
+            id: "",
+            name,
+            blurb: "Short blurb",
+            summary: "Longer summary",
+            repository: "https://github.com/BatchRouter/Example",
+            version: "v1.0.0",
+            preview,
+            action,
+            unavailable: None,
+        }
+    }
+
+    fn fixture() -> [Tool; 3] {
         [
+            tool("SearchWiz", false, "Set up SearchWiz for your account"),
+            tool("KeyWiz", true, "Extract the portable KeyWiz preview"),
             Tool {
-                id: "search",
-                name: "SearchWiz",
-                summary: "Find a file by name",
-                version: "v1.0.0",
-                preview: false,
-                action: "Set up SearchWiz for your account",
-            },
-            Tool {
-                id: "keywiz",
-                name: "KeyWiz",
-                summary: "Edit keyboard shortcuts",
-                version: "v1.0.1",
-                preview: true,
-                action: "Extract the portable KeyWiz preview",
+                unavailable: Some("Windows only"),
+                ..tool("FileWiz", true, "")
             },
         ]
     }
@@ -418,15 +456,18 @@ mod tests {
     #[test]
     fn plain_menu_checks_every_number_and_requires_confirmation() -> Result<()> {
         let tools = fixture();
-        let mut input = &b"0\n1,2 2\ny\n"[..];
+        let mut input = &b"0\n2 3\n1,2 2\ny\n"[..];
         let mut output = Vec::new();
         assert_eq!(
             plain_pick(&mut input, &mut output, &tools)?,
             Some(vec![0, 1])
         );
         let output = String::from_utf8(output)?;
-        assert!(output.contains("Choose numbers from 1 to 2"));
-        assert!(output.contains("KeyWiz v1.0.1  PREVIEW"));
+        assert!(output.contains("Choose numbers from 1 to 3"));
+        assert!(output.contains("Unavailable on this computer: Windows only"));
+        assert!(output.contains("FileWiz is unavailable on this computer (Windows only)."));
+        assert!(output.contains("https://github.com/BatchRouter/Example"));
+        assert!(output.contains("KeyWiz v1.0.0  PREVIEW"));
         assert!(output.contains("Extract the portable KeyWiz preview"));
 
         for input in ["", "\n", "1\n", "1\nn\n", "q\n"] {
@@ -440,12 +481,31 @@ mod tests {
 
     #[test]
     fn review_uses_focused_tool_until_a_selection_is_made() {
-        let mut selection = Selection::new(4);
-        selection.cursor = movement(selection.cursor, 4, KeyCode::PageDown);
-        assert_eq!(selection.chosen(), [3]);
-        selection.checked[0] = true;
-        selection.checked[2] = true;
-        assert_eq!(selection.chosen(), [0, 2]);
+        let tools = fixture();
+        let mut selection = Selection::new(tools.len());
+        selection.cursor = movement(selection.cursor, tools.len(), KeyCode::PageDown);
+        assert_eq!(selection.cursor, 2);
+        selection.toggle(&tools);
+        assert_eq!(selection.chosen(&tools), Vec::<usize>::new());
+        selection.cursor = 1;
+        assert_eq!(selection.chosen(&tools), [1]);
+        selection.toggle(&tools);
+        selection.cursor = 0;
+        selection.toggle(&tools);
+        assert_eq!(selection.chosen(&tools), [0, 1]);
         assert_eq!(rows_start(13, 14, 3), 11);
+    }
+
+    #[test]
+    fn picker_rows_show_blurbs_and_disable_unavailable_tools() {
+        let tools = fixture();
+        assert_eq!(
+            picker_row(&tools[0], true, true),
+            "> [x] SearchWiz Short blurb"
+        );
+        assert_eq!(
+            picker_row(&tools[2], false, true),
+            "  [-] FileWiz   Windows only"
+        );
     }
 }

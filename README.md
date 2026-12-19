@@ -10,9 +10,11 @@
 
 Open the file with the [ExeWiz launcher](https://batchrouter.github.io/ExeWiz/#download). You’ll need an internet connection. StartWiz supports Windows, macOS and Linux on x64 and ARM64. Available tools vary by system. You can also use the [native downloads](https://batchrouter.github.io/StartWiz/#downloads).
 
-Choose a tool, review its version and confirm the installation. StartWiz downloads the package and verifies its SHA-256 checksum. You can also open a tool’s own .ewz file from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads) to go straight to its review screen. ShellWiz, FileWiz and KeyWiz require Windows 11 x64.
+Choose a tool, review its version and confirm the installation. StartWiz downloads the package and verifies its SHA-256 checksum. Each tool’s own downloads are on its GitHub releases page, linked from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads). ShellWiz, FileWiz and KeyWiz require Windows 11 x64.
 
-<p align="center"><img src="docs/media/startwiz-setup.png" width="500" alt="StartWiz Setup lists the tools available for this Windows x64 computer."></p>
+<p align="center"><img src="docs/media/startwiz-setup.png" width="500" alt="StartWiz Setup lists every Wiz tool with a checkbox, a short description and a GitHub link. Two tools are ticked."></p>
+
+Under **I want these tools**, tick every tool you want and review them together. Each row has a short description built into StartWiz and a **GitHub** link to the tool’s repository. Tools your system can’t run stay in the list, disabled, with the reason: ShellWiz, FileWiz and KeyWiz show **Windows only** on macOS and Linux. StartWiz installs the ticked tools one at a time and shows each tool’s progress. If one fails, the rest still install, and **Review and retry failed** ticks only the tools that failed.
 
 ### Terminal picker
 
@@ -30,7 +32,7 @@ irm https://batchrouter.github.io/StartWiz/install.ps1 | iex
 curl -fsSL https://batchrouter.github.io/StartWiz/install.sh | sh
 ```
 
-Use the arrow keys to move and **Space** to mark one or more tools. Press **Enter** to review and **Y** to install. **Esc** returns from review or exits the picker. **Ctrl+C** cancels from either screen.
+Use the arrow keys to move and **Space** to tick one or more tools. Each row shows a short description. The focused tool’s full description and GitHub repository appear below the list. Tools your system can’t run are shown as `[-]` with the reason and can’t be ticked. Press **Enter** to review and **Y** to install. **Esc** returns from review or exits the picker. **Ctrl+C** cancels from either screen.
 
 [View the PowerShell script](https://batchrouter.github.io/StartWiz/install.ps1) · [View the shell script](https://batchrouter.github.io/StartWiz/install.sh) · [Browse individual downloads](https://batchrouter.github.io/StartWiz/#downloads)
 
@@ -42,7 +44,7 @@ For example, select **Linux** on an x64 Debian or Ubuntu system, choose **DEB fo
 
 ## Terminal options
 
-The commands above download a temporary StartWiz picker, verify its SHA-256, and remove it when you exit. Only the tools you confirm are installed. The menu shows compatible releases for your operating system and CPU. Windows 11 x64 previews are labeled. Windows McpWiz and previews are portable and print the folder to open.
+The commands above download a temporary StartWiz picker, verify its SHA-256, and remove it when you exit. Only the tools you confirm are installed. The menu lists every Wiz tool and disables the ones your operating system or CPU can’t run. Windows 11 x64 previews are labeled. If one tool fails, the picker installs the rest and lists the failures at the end. Windows McpWiz and previews are portable and print the folder to open.
 
 For repeat use, download the [standalone picker](https://github.com/BatchRouter/StartWiz/releases/latest) and compare its SHA-256 with the release manifest. Choose x64 or ARM64 for your OS. On macOS and Linux, make the file executable with `chmod +x` and run it from its folder. These examples assume the binary is on your PATH as `startwiz`.
 
@@ -50,17 +52,17 @@ For repeat use, download the [standalone picker](https://github.com/BatchRouter/
 | --- | --- |
 | `startwiz` | Pick one or more apps and review the plan. |
 | `startwiz --plain` | Use a numbered menu for small terminals and screen readers. |
-| `startwiz --list` | Show available versions without installing. |
+| `startwiz --list` | Show every tool’s version, description and repository, and mark the ones this computer can’t run. |
 | `startwiz --dry-run CopyWiz ZipWiz` | Preview each action without downloading or installing anything. |
 
 Use Windows PowerShell 5.1 or PowerShell 7 with curl.exe, or a POSIX shell with curl and sha256sum or shasum. Linux builds target glibc. Some product installers also need tar. For another platform or to review packages individually, use the [download catalog](https://batchrouter.github.io/StartWiz/#downloads).
 
 ## Quick start
 
-Use the web catalog for a tool-specific .ewz installer or a native package, architecture, or portable archive.
+Use the web catalog to reach a tool’s releases page or pick a native package, architecture, or portable archive.
 
 1. Choose the installer or archive for your operating system and processor.
-2. Use **Installer SHA-256** for an .ewz file or the product card’s **SHA-256 manifest** for a native package. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
+2. Use **Installer SHA-256** for the StartWiz .ewz file or the product card’s **SHA-256 manifest** for a native package. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
 3. Check that the calculated hash matches the entry for that filename. Open .ewz files in ExeWiz. For native packages, run the installer or follow the platform instructions under the download options.
 
 On Windows, expand **Other downloads and commands** for the supported architectures and install commands. Where a [Scoop](https://scoop.sh/) command is available, it installs the version pinned in the published manifest. On macOS and Linux, the same panel shows archive variants and shell instructions where the release supports them.
@@ -102,7 +104,7 @@ Generate a Scoop pin from the public Windows archive with `python scripts/scoop-
 
 Select **GitHub Actions** as the Pages source in the repository settings. The Pages workflow builds and deploys updates from `main`. CI checks pushes and pull requests for `dev` and `main`.
 
-Refresh the terminal recipes with `node scripts/terminal-catalog.mjs --refresh ProductName` when changing a product pin. Omit the product name to refresh all installable products, or use `--generate` to update the Rust catalog from existing pins after a wording change. Review the asset digests and generated Rust data. Keep the launcher URLs, `package.json`, and `terminal/Cargo.toml` on the same release version.
+Refresh the terminal recipes with `node scripts/terminal-catalog.mjs --refresh ProductName` when changing a product pin. Omit the product name to refresh all installable products, or use `--generate` to update the Rust catalog from existing pins after a wording change. Both setup front ends read each tool’s `summary`, its picker `blurb` (40 characters at most) and its repository link from that generated catalog, so they show descriptions without a network connection. Review the asset digests and generated Rust data. Keep the launcher URLs, `package.json`, and `terminal/Cargo.toml` on the same release version.
 
 Tag the reviewed `main` commit to build the six terminal pickers and six desktop setup binaries. The release workflow checks each native binary, then uses the pinned [ExeWiz packager](https://github.com/BatchRouter/ExeWiz) to build the general installer and each tool’s focused installer. All installers, terminal pickers, launch scripts and the site archive are listed in `SHA256SUMS`.
 

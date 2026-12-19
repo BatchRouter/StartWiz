@@ -82,12 +82,8 @@ function productMark(name) {
 function renderExeWiz(product, installerAsset) {
   const { name, prerelease } = product;
   return `            <div class="exewiz-download">
-              <a class="primary" href="${installerAsset(`${name}-Setup.ewz`)}" aria-label="Install ${name} with ExeWiz (.ewz)">Install with ExeWiz (.ewz)</a>
+              <a class="primary" href="https://github.com/BatchRouter/${name}/releases/latest" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>
               ${prerelease ? '<p class="preview-requirements">Requires Windows 11 x64.</p>' : ''}
-              <div class="exewiz-links">
-                <a href="#installer-help">Installer requirements</a>
-                <a href="${installerAsset('SHA256SUMS')}" aria-label="Installer SHA-256 for ${name} .ewz">Installer SHA-256</a>
-              </div>
             </div>`;
 }
 

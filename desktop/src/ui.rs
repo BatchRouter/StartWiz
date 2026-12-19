@@ -5,8 +5,7 @@ use std::{
 };
 
 use eframe::egui::{
-    self, Align, Align2, Context, FontId, Frame, Layout, Margin, Rect, RichText, Sense, Stroke,
-    StrokeKind, Ui, ViewportCommand, WidgetInfo, WidgetType, pos2, vec2,
+    self, Align, Context, Frame, Layout, Margin, RichText, Stroke, Ui, ViewportCommand,
 };
 use wiz_ui::{Button, Icon, Product, Role, fonts, mark, palette};
 
@@ -20,121 +19,199 @@ struct Outcome {
     details: String,
 }
 
+enum Progress {
+    Started(usize),
+    Finished(usize, Outcome),
+}
+
+enum Status {
+    Waiting,
+    Running,
+    Done(Outcome),
+}
+
 enum Screen {
     Browse,
-    Review(usize),
+    Review,
     Unsupported(String),
-    Installing(usize, Receiver<Outcome>),
-    Finished(usize, Outcome),
+    Installing(Vec<(usize, Status)>, Receiver<Progress>),
+    Finished(Vec<(usize, Outcome)>),
 }
 
 pub struct Setup {
     tools: Vec<Tool>,
+    /// The "I want these tools" ticks, one per catalog row.
+    checked: Vec<bool>,
     screen: Screen,
 }
 
 impl Setup {
     pub fn new(ctx: &Context, tools: Vec<Tool>, entry: Entry) -> Self {
         wiz_ui::configure_product_local(ctx, Product::StartWiz);
+        let mut checked = vec![false; tools.len()];
         let screen = match entry {
             Entry::Browse => Screen::Browse,
-            Entry::Review(index) => Screen::Review(index),
+            Entry::Review(index) => {
+                checked[index] = true;
+                Screen::Review
+            }
             Entry::Unsupported(name) => Screen::Unsupported(name),
         };
-        Self { tools, screen }
+        Self {
+            tools,
+            checked,
+            screen,
+        }
     }
 
-    fn start(&self, index: usize, ctx: &Context) -> Screen {
-        let tool = self.tools[index];
+    fn chosen(&self) -> Vec<usize> {
+        (0..self.tools.len())
+            .filter(|&index| self.checked[index] && self.tools[index].available())
+            .collect()
+    }
+
+    fn start(&self, ctx: &Context) -> Screen {
+        let chosen = self.chosen();
+        let queue: Vec<_> = chosen
+            .iter()
+            .map(|&index| (index, self.tools[index]))
+            .collect();
         let (sender, receiver) = mpsc::channel();
         let ctx = ctx.clone();
         let worker = thread::Builder::new()
             .name("startwiz-install".into())
             .spawn(move || {
-                let mut details = String::new();
-                let error = installer::install_with_output(
-                    &tool,
-                    &mut installer::Output::Captured(&mut details),
-                )
-                .err()
-                .map(|error| format!("{error:#}"));
-                let _ = sender.send(Outcome { error, details });
-                ctx.request_repaint();
+                // One tool at a time: installers share PATH, Start menu entries and the
+                // portable folder. A failure is reported and the queue moves on.
+                for (index, tool) in queue {
+                    if sender.send(Progress::Started(index)).is_err() {
+                        return;
+                    }
+                    ctx.request_repaint();
+                    let mut details = String::new();
+                    let error = installer::install_with_output(
+                        &tool,
+                        &mut installer::Output::Captured(&mut details),
+                    )
+                    .err()
+                    .map(|error| format!("{error:#}"));
+                    let _ = sender.send(Progress::Finished(index, Outcome { error, details }));
+                    ctx.request_repaint();
+                }
             });
         match worker {
-            Ok(_) => Screen::Installing(index, receiver),
+            Ok(_) => Screen::Installing(
+                chosen
+                    .into_iter()
+                    .map(|index| (index, Status::Waiting))
+                    .collect(),
+                receiver,
+            ),
             Err(error) => Screen::Finished(
-                index,
-                Outcome {
-                    error: Some(format!("Could not start setup: {error}")),
-                    details: String::new(),
-                },
+                chosen
+                    .into_iter()
+                    .map(|index| {
+                        let outcome = Outcome {
+                            error: Some(format!("Could not start setup: {error}")),
+                            details: String::new(),
+                        };
+                        (index, outcome)
+                    })
+                    .collect(),
             ),
         }
     }
 
     fn poll_installation(&mut self, ctx: &Context) {
-        let Screen::Installing(index, receiver) = &self.screen else {
+        let Screen::Installing(statuses, receiver) = &mut self.screen else {
             return;
         };
-        let outcome = match receiver.try_recv() {
-            Ok(outcome) => outcome,
-            Err(TryRecvError::Disconnected) => Outcome {
-                error: Some("Setup stopped before reporting a result.".into()),
-                details: String::new(),
-            },
-            Err(TryRecvError::Empty) => {
-                if ctx.input(|input| input.viewport().close_requested()) {
-                    ctx.send_viewport_cmd(ViewportCommand::CancelClose);
+        loop {
+            match receiver.try_recv() {
+                Ok(progress) => apply(statuses, progress),
+                Err(TryRecvError::Empty) => {
+                    if ctx.input(|input| input.viewport().close_requested()) {
+                        ctx.send_viewport_cmd(ViewportCommand::CancelClose);
+                    }
+                    return;
                 }
-                return;
+                Err(TryRecvError::Disconnected) => break,
             }
-        };
-        self.screen = Screen::Finished(*index, outcome);
+        }
+        let results = std::mem::take(statuses).into_iter().map(settle).collect();
+        self.screen = Screen::Finished(results);
     }
 
-    fn actions(&self, ui: &mut Ui) -> Option<Screen> {
+    fn actions(&mut self, ui: &mut Ui) -> Option<Screen> {
         match &self.screen {
-            Screen::Browse | Screen::Installing(..) => None,
-            Screen::Review(index) => {
+            Screen::Installing(..) => None,
+            Screen::Browse => {
+                let count = self.chosen().len();
+                muted(ui, format!("{count} ticked"));
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let label = match count {
+                        0 => "Tick a tool".to_owned(),
+                        1 => "Review 1 tool".to_owned(),
+                        count => format!("Review {count} tools"),
+                    };
+                    ui.add_enabled(count > 0, Button::primary(Icon::List, &label))
+                        .clicked()
+                        .then_some(Screen::Review)
+                })
+                .inner
+            }
+            Screen::Review => {
                 let back = ui.add(Button::quiet(Icon::Back, "All tools")).clicked();
+                let chosen = self.chosen();
                 let install = ui
                     .with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let label = format!("Install {}", self.tools[*index].name);
-                        ui.add(Button::primary(Icon::Extract, &label)).clicked()
+                        let label = match chosen.as_slice() {
+                            [index] => format!("Install {}", self.tools[*index].name),
+                            chosen => format!("Install {} tools", chosen.len()),
+                        };
+                        ui.add_enabled(!chosen.is_empty(), Button::primary(Icon::Extract, &label))
+                            .clicked()
                     })
                     .inner;
                 if install {
-                    Some(self.start(*index, ui.ctx()))
+                    Some(self.start(ui.ctx()))
                 } else {
                     back.then_some(Screen::Browse)
                 }
             }
             Screen::Unsupported(_) => {
-                if self.tools.is_empty() {
-                    close_button(ui);
-                    None
-                } else {
+                if self.tools.iter().any(Tool::available) {
                     ui.add(Button::secondary(Icon::List, "Browse available tools"))
                         .clicked()
                         .then_some(Screen::Browse)
+                } else {
+                    close_button(ui);
+                    None
                 }
             }
-            Screen::Finished(index, outcome) => {
+            Screen::Finished(results) => {
+                let failed: Vec<_> = results
+                    .iter()
+                    .filter(|(_, outcome)| outcome.error.is_some())
+                    .map(|(index, _)| *index)
+                    .collect();
                 let browse = ui.add(Button::quiet(Icon::Back, "All tools")).clicked();
                 let retry = ui
                     .with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if outcome.error.is_some() {
-                            ui.add(Button::primary(Icon::Refresh, "Review and retry"))
-                                .clicked()
-                        } else {
+                        if failed.is_empty() {
                             close_button(ui);
                             false
+                        } else {
+                            ui.add(Button::primary(Icon::Refresh, "Review and retry failed"))
+                                .clicked()
                         }
                     })
                     .inner;
                 if retry {
-                    Some(Screen::Review(*index))
+                    self.checked = (0..self.tools.len())
+                        .map(|index| failed.contains(&index))
+                        .collect();
+                    Some(Screen::Review)
                 } else {
                     browse.then_some(Screen::Browse)
                 }
@@ -142,61 +219,71 @@ impl Setup {
         }
     }
 
-    fn body(&self, ui: &mut Ui) -> Option<Screen> {
+    fn body(&mut self, ui: &mut Ui) -> Option<Screen> {
         match &self.screen {
             Screen::Browse => {
-                heading(ui, "Choose a tool");
-                let available = if self.tools.is_empty() {
-                    format!("No installers are available for {}.", platform())
-                } else {
-                    format!("{} available for {}", self.tools.len(), platform())
-                };
-                muted(ui, available);
+                heading(ui, "I want these tools");
+                let available = self.tools.iter().filter(|tool| tool.available()).count();
+                muted(
+                    ui,
+                    if available == 0 {
+                        format!("No installers are available for {}.", platform())
+                    } else {
+                        format!(
+                            "Tick every tool to install. {available} of {} run on {}.",
+                            self.tools.len(),
+                            platform()
+                        )
+                    },
+                );
                 ui.add_space(8.0);
                 ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
                 egui::ScrollArea::vertical()
                     .id_salt("catalog")
                     .show(ui, |ui| {
-                        let mut selected = None;
-                        for (index, tool) in self.tools.iter().enumerate() {
-                            if tool_row(ui, tool) {
-                                selected = Some(Screen::Review(index));
-                            }
+                        for (tool, checked) in self.tools.iter().zip(&mut self.checked) {
+                            tool_row(ui, tool, checked);
+                            ui.add_space(6.0);
                         }
-                        selected
-                    })
-                    .inner
+                    });
+                None
             }
-            Screen::Review(index) => {
-                let tool = &self.tools[*index];
+            Screen::Review => {
                 heading(ui, "Review installation");
                 muted(ui, format!("Setup for {}", platform()));
                 ui.add_space(8.0);
-                card(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        mark::show(ui, product(tool), 36.0);
-                        ui.vertical(|ui| {
-                            ui.label(fonts::weight(ui.ctx(), tool.name, fonts::BRAND).size(18.0));
-                            ui.label(tool.summary);
+                for index in self.chosen() {
+                    let tool = &self.tools[index];
+                    card(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            mark::show(ui, product(tool), 36.0);
+                            ui.vertical(|ui| {
+                                ui.label(
+                                    fonts::weight(ui.ctx(), tool.name, fonts::BRAND).size(18.0),
+                                );
+                                ui.label(tool.summary);
+                            });
                         });
+                        ui.separator();
+                        let version = if tool.preview {
+                            format!("{} · Preview", tool.version)
+                        } else {
+                            tool.version.to_owned()
+                        };
+                        ui.label(
+                            RichText::new(version)
+                                .strong()
+                                .color(palette(ui.ctx()).accent),
+                        );
+                        ui.label(tool.action);
+                        ui.hyperlink_to(tool.repository, tool.repository);
                     });
-                    ui.separator();
-                    let version = if tool.preview {
-                        format!("{} · Preview", tool.version)
-                    } else {
-                        tool.version.to_owned()
-                    };
-                    ui.label(
-                        RichText::new(version)
-                            .strong()
-                            .color(palette(ui.ctx()).accent),
-                    );
-                    ui.label(tool.action);
-                });
-                ui.add_space(6.0);
+                    ui.add_space(6.0);
+                }
                 muted(
                     ui,
-                    "Setup checks the downloaded file against the pinned release.",
+                    "Setup checks each downloaded file against the pinned release. \
+                     If one tool fails, the others still install.",
                 );
                 None
             }
@@ -209,47 +296,78 @@ impl Setup {
                         platform()
                     ),
                 );
-                if !self.tools.is_empty() {
+                if self.tools.iter().any(Tool::available) {
                     ui.label("You can still use StartWiz to set up other tools.");
                 }
                 None
             }
-            Screen::Installing(index, _) => {
-                heading(ui, format!("Setting up {}", self.tools[*index].name));
+            Screen::Installing(statuses, _) => {
+                let done = statuses
+                    .iter()
+                    .filter(|(_, status)| matches!(status, Status::Done(_)))
+                    .count();
+                heading(ui, format!("Setting up {} of {}", done + 1, statuses.len()));
                 muted(ui, "Keep this window open until setup finishes.");
                 ui.add_space(10.0);
-                ui.spinner();
+                for (index, status) in statuses {
+                    progress_row(ui, &self.tools[*index], status);
+                }
                 None
             }
-            Screen::Finished(index, outcome) => {
-                let tool = &self.tools[*index];
-                if let Some(error) = &outcome.error {
-                    heading(ui, format!("Could not set up {}", tool.name));
-                    ui.label(error);
-                } else {
-                    heading(ui, format!("{} is ready", tool.name));
-                    muted(ui, format!("Setup completed for {}.", tool.version));
+            Screen::Finished(results) => {
+                let failed = results
+                    .iter()
+                    .filter(|(_, outcome)| outcome.error.is_some())
+                    .count();
+                heading(
+                    ui,
+                    match (failed, results.as_slice()) {
+                        (0, [(index, _)]) => format!("{} is ready", self.tools[*index].name),
+                        (0, _) => format!("All {} tools are ready", results.len()),
+                        (_, [(index, _)]) => {
+                            format!("Could not set up {}", self.tools[*index].name)
+                        }
+                        _ => format!(
+                            "{} of {} tools are ready",
+                            results.len() - failed,
+                            results.len()
+                        ),
+                    },
+                );
+                if failed > 0 && results.len() > 1 {
+                    muted(ui, "The other tools kept installing after a failure.");
                 }
-                if !outcome.details.is_empty() {
-                    ui.add_space(8.0);
-                    egui::CollapsingHeader::new("Setup details")
-                        .default_open(true)
-                        .show(ui, |ui| {
-                            ui.add(
-                                egui::Label::new(
-                                    RichText::new(outcome.details.trim_end())
-                                        .monospace()
-                                        .size(12.0),
-                                )
-                                .wrap()
-                                .selectable(true),
-                            );
-                        });
+                ui.add_space(8.0);
+                for (index, outcome) in results {
+                    result_card(ui, &self.tools[*index], outcome);
+                    ui.add_space(6.0);
                 }
                 None
             }
         }
     }
+}
+
+fn apply(statuses: &mut [(usize, Status)], progress: Progress) {
+    let (target, status) = match progress {
+        Progress::Started(index) => (index, Status::Running),
+        Progress::Finished(index, outcome) => (index, Status::Done(outcome)),
+    };
+    if let Some((_, slot)) = statuses.iter_mut().find(|(index, _)| *index == target) {
+        *slot = status;
+    }
+}
+
+/// The worker has exited, so a tool it never reported on did not finish.
+fn settle((index, status): (usize, Status)) -> (usize, Outcome) {
+    let outcome = match status {
+        Status::Done(outcome) => outcome,
+        Status::Waiting | Status::Running => Outcome {
+            error: Some("Setup stopped before reporting a result.".into()),
+            details: String::new(),
+        },
+    };
+    (index, outcome)
 }
 
 impl eframe::App for Setup {
@@ -271,7 +389,7 @@ impl eframe::App for Setup {
                     });
                 });
             });
-        if !matches!(self.screen, Screen::Browse | Screen::Installing(..)) {
+        if !matches!(self.screen, Screen::Installing(..)) {
             let next = egui::Panel::bottom("setup-actions")
                 .exact_size(58.0)
                 .frame(chrome)
@@ -353,81 +471,148 @@ fn card(ui: &mut Ui, contents: impl FnOnce(&mut Ui)) {
         });
 }
 
-fn picker_summary(tool: &Tool) -> &str {
-    match tool.id {
-        "spacewiz" => "Find large files and folders",
-        "searchwiz" => "Search by file or folder name",
-        "copywiz" => "Copy files with optional verification",
-        "zipwiz" => "Create, inspect and extract archives",
-        "mcpwiz" => "Use Wiz commands from an MCP client",
-        "diskwiz" => "Inspect disks and plan partitions",
-        "apiwiz" => "Send and inspect HTTP requests",
-        "grepwiz" => "Search text in files and streams",
-        "hashwiz" => "Compute and verify file checksums",
-        "watchwiz" => "Watch for file and folder changes",
-        "benchwiz" => "Measure command and disk I/O timings",
-        "shellwiz" => "Replace the Windows taskbar",
-        "filewiz" => "Browse and preview files in tabs",
-        "keywiz" => "Edit ShellWiz keyboard shortcuts",
-        _ => tool.summary,
-    }
+fn tool_row(ui: &mut Ui, tool: &Tool, checked: &mut bool) {
+    let palette = palette(ui.ctx());
+    let stroke = if *checked && tool.available() {
+        palette.accent
+    } else {
+        palette.line
+    };
+    Frame::new()
+        .fill(palette.panel)
+        .stroke(Stroke::new(1.0_f32, stroke))
+        .corner_radius(8)
+        .inner_margin(Margin::symmetric(12, 8))
+        .show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            ui.horizontal(|ui| {
+                mark::show(ui, product(tool), 30.0);
+                ui.vertical(|ui| {
+                    ui.spacing_mut().item_spacing.y = 0.0;
+                    let name = fonts::weight(ui.ctx(), tool.name, fonts::BRAND).size(15.0);
+                    ui.add_enabled(tool.available(), egui::Checkbox::new(checked, name))
+                        .on_hover_text(tool.summary)
+                        .on_disabled_hover_text(tool.unavailable.unwrap_or_default());
+                    let detail = match tool.unavailable {
+                        Some(reason) => format!("{reason} · {}", tool.blurb),
+                        None if tool.preview => {
+                            format!("{} · {} preview", tool.blurb, tool.version)
+                        }
+                        None => format!("{} · {}", tool.blurb, tool.version),
+                    };
+                    // Line the detail up under the name, past the checkbox.
+                    let indent = ui.spacing().icon_width + ui.spacing().icon_spacing;
+                    ui.horizontal(|ui| {
+                        ui.add_space(indent);
+                        ui.label(RichText::new(detail).size(12.0).color(palette.muted));
+                    });
+                });
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.hyperlink_to("GitHub", tool.repository)
+                        .on_hover_text(tool.repository);
+                });
+            });
+        });
 }
 
-fn tool_row(ui: &mut Ui, tool: &Tool) -> bool {
-    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 58.0), Sense::click());
-    response.widget_info(|| {
-        WidgetInfo::labeled(WidgetType::Button, true, format!("Review {}", tool.name))
+fn progress_row(ui: &mut Ui, tool: &Tool, status: &Status) {
+    ui.horizontal(|ui| {
+        mark::show(ui, product(tool), 24.0);
+        ui.label(fonts::weight(ui.ctx(), tool.name, fonts::BRAND).size(15.0));
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| match status {
+            Status::Waiting => muted(ui, "Waiting"),
+            Status::Running => {
+                ui.spinner();
+                muted(ui, "Installing");
+            }
+            Status::Done(Outcome { error: None, .. }) => {
+                ui.label(RichText::new("Ready").color(palette(ui.ctx()).accent));
+            }
+            Status::Done(Outcome { error: Some(_), .. }) => {
+                ui.label(RichText::new("Failed").color(ui.visuals().error_fg_color));
+            }
+        });
     });
-    if ui.is_rect_visible(rect) {
-        let palette = palette(ui.ctx());
-        let active = response.hovered() || response.has_focus();
-        let (fill, border) = if response.is_pointer_button_down_on() {
-            (palette.active, palette.accent)
-        } else if active {
-            (palette.hover, palette.accent)
-        } else {
-            (palette.panel, palette.line)
-        };
-        let painter = ui.painter();
-        painter.rect(
-            rect,
-            8,
-            fill,
-            Stroke::new(1.0_f32, border),
-            StrokeKind::Inside,
+    ui.add_space(4.0);
+}
+
+fn result_card(ui: &mut Ui, tool: &Tool, outcome: &Outcome) {
+    card(ui, |ui| {
+        ui.horizontal(|ui| {
+            mark::show(ui, product(tool), 24.0);
+            ui.label(fonts::weight(ui.ctx(), tool.name, fonts::BRAND).size(15.0));
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if outcome.error.is_some() {
+                    ui.label(RichText::new("Failed").color(ui.visuals().error_fg_color));
+                } else {
+                    ui.label(
+                        RichText::new(format!("{} ready", tool.version))
+                            .color(palette(ui.ctx()).accent),
+                    );
+                }
+            });
+        });
+        if let Some(error) = &outcome.error {
+            ui.label(error);
+        }
+        if !outcome.details.is_empty() {
+            egui::CollapsingHeader::new("Setup details")
+                .id_salt(("setup-details", tool.id))
+                .default_open(outcome.error.is_some())
+                .show(ui, |ui| {
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(outcome.details.trim_end())
+                                .monospace()
+                                .size(12.0),
+                        )
+                        .wrap()
+                        .selectable(true),
+                    );
+                });
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn outcome(error: Option<&str>) -> Outcome {
+        Outcome {
+            error: error.map(str::to_owned),
+            details: String::new(),
+        }
+    }
+
+    #[test]
+    fn progress_keeps_going_after_a_failure_and_settles_unreported_tools() {
+        let mut statuses = vec![
+            (0, Status::Waiting),
+            (3, Status::Waiting),
+            (5, Status::Waiting),
+        ];
+        apply(&mut statuses, Progress::Started(0));
+        assert!(matches!(statuses[0].1, Status::Running));
+        apply(
+            &mut statuses,
+            Progress::Finished(0, outcome(Some("curl download failed"))),
         );
-        mark::paint(
-            painter,
-            Rect::from_center_size(pos2(rect.left() + 28.0, rect.center().y), vec2(30.0, 30.0)),
-            product(tool),
-        );
-        let left = rect.left() + 56.0;
-        painter.text(
-            pos2(left, rect.top() + 19.0),
-            Align2::LEFT_CENTER,
-            tool.name,
-            fonts::font(ui.ctx(), 15.0, fonts::BRAND),
-            palette.text,
-        );
-        let mut job = egui::text::LayoutJob::simple(
-            picker_summary(tool).to_owned(),
-            FontId::proportional(12.0),
-            palette.muted,
-            (rect.right() - left - 28.0).max(0.0),
-        );
-        job.wrap.max_rows = 1;
-        painter.galley(
-            pos2(left, rect.top() + 31.0),
-            painter.layout_job(job),
-            palette.muted,
-        );
-        painter.text(
-            pos2(rect.right() - 13.0, rect.center().y),
-            Align2::RIGHT_CENTER,
-            "›",
-            FontId::proportional(21.0),
-            palette.accent,
+        apply(&mut statuses, Progress::Started(3));
+        apply(&mut statuses, Progress::Finished(3, outcome(None)));
+        apply(&mut statuses, Progress::Started(5));
+        let results: Vec<_> = statuses.into_iter().map(settle).collect();
+        let errors: Vec<_> = results
+            .iter()
+            .map(|(index, outcome)| (*index, outcome.error.as_deref()))
+            .collect();
+        assert_eq!(
+            errors,
+            [
+                (0, Some("curl download failed")),
+                (3, None),
+                (5, Some("Setup stopped before reporting a result.")),
+            ]
         );
     }
-    response.on_hover_text(tool.summary).clicked()
 }
