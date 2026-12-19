@@ -30,6 +30,13 @@ function archiveRelease(product) {
   };
 }
 
+// How a Windows install is reached once StartWiz has finished (terminal/src/installer.rs reads this
+// from the generated catalog): a command-line tool needs its folder on PATH under `command`;
+// `legacyDir` names a %LOCALAPPDATA% folder that older standalone installs used.
+const cli = (command, legacyDir) => ({ kind: 'cli', command, ...(legacyDir ? { legacyDir } : {}) });
+// A portable desktop app needs a Start menu shortcut so people can find it.
+const gui = () => ({ kind: 'gui' });
+
 export const products = [
   {
     id: 'space',
@@ -226,6 +233,8 @@ export const products = [
     blurb: 'Use Wiz commands from an MCP client',
     keywords: 'codex claude agent stdio mcp server workspace archive search bundle',
     icon: 'mcpwiz-mark.svg',
+    // Older standalone McpWiz installs put mcpwiz.exe in %LOCALAPPDATA%\McpWiz and stay first on PATH.
+    windowsLaunch: cli('mcpwiz', 'McpWiz'),
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
     checksums: 'SHA256SUMS',
     additionalAssets: [['MCP Bundle for compatible clients', 'mcpwiz-0.2.1.mcpb']],
@@ -264,6 +273,7 @@ export const products = [
     blurb: 'Inspect disks and plan partitions',
     keywords: 'view partition table drives hard disk gpt image disk inventory',
     related: ['space', 'Find what uses disk space with SpaceWiz'],
+    windowsLaunch: cli('diskwiz'),
     scoop: {
       package: 'diskwiz',
       architecture: 'Windows x64',
@@ -278,6 +288,7 @@ export const products = [
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     blurb: 'Send and inspect HTTP requests',
     keywords: 'send test rest json get post patch requests',
+    windowsLaunch: cli('apiwiz'),
     scoop: {
       package: 'apiwiz',
       architecture: 'Windows x64',
@@ -293,6 +304,7 @@ export const products = [
     blurb: 'Search text in files and streams',
     keywords: 'grep find file contents search text regex pattern replace matching lines',
     related: ['search', 'Find files by name with SearchWiz'],
+    windowsLaunch: cli('grepwiz'),
     scoop: { package: 'grepwiz', architecture: 'Windows x64' },
     research: [
       ['Search benchmarks', 'https://github.com/BatchRouter/GrepWiz/tree/v0.1.1/benchmarks'],
@@ -306,6 +318,7 @@ export const products = [
     summary: 'Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.',
     blurb: 'Compute and verify file checksums',
     keywords: 'calculate sha256 file checksum duplicate files integrity compare hashes',
+    windowsLaunch: cli('hashwiz'),
     scoop: { package: 'hashwiz', architecture: 'Windows x64' },
     research: [
       ['Hashing benchmarks', 'https://github.com/BatchRouter/HashWiz/tree/v0.1.1/benchmarks'],
@@ -319,6 +332,7 @@ export const products = [
     summary: 'Stream file and folder changes from the terminal as readable lines or JSON events.',
     blurb: 'Watch for file and folder changes',
     keywords: 'monitor directory filesystem changes detect create modify rename delete files',
+    windowsLaunch: cli('watchwiz'),
     scoop: { package: 'watchwiz', architecture: 'Windows x64' },
     research: [
       ['Event latency benchmarks', 'https://github.com/BatchRouter/WatchWiz/tree/v0.1.1/bench'],
@@ -332,6 +346,7 @@ export const products = [
     summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
     blurb: 'Measure command and disk I/O timings',
     keywords: 'benchmark command runtime performance launch elapsed time read write speed',
+    windowsLaunch: cli('benchwiz'),
     scoop: { package: 'benchwiz', architecture: 'Windows x64' },
     research: [
       ['Timing measurements', 'https://github.com/BatchRouter/BenchWiz/tree/v0.1.1/research/startup-and-io'],
@@ -367,6 +382,7 @@ export function scriptFor(product, platform) {
 
 const windowsPreview = (product) => ({
   ...product,
+  windowsLaunch: gui(),
   checksums: 'SHA256SUMS',
   prerelease: true,
   assets: [['Windows 11 x64 ZIP', `${product.name}-windows-x64.zip`]],
@@ -426,19 +442,22 @@ export const developerResources = [{
 }, {
   id: 'exewiz',
   name: 'ExeWiz',
-  version: 'v0.4.1',
-  summary: 'Open .ewz installers and build portable apps. These preview kits are unsigned. The macOS app has an ad-hoc signature and is not notarized.',
-  keywords: 'developer preview portable app packaging launcher windows linux macos arm64 x64 webassembly wasm lua',
+  version: 'v0.5.1',
+  summary: 'Runs .ewz apps and installers with a double-click, and builds portable apps. Install it with one command from its website.',
+  keywords: 'portable app packaging runner installer windows linux macos arm64 x64 webassembly wasm lua',
   operatingSystems: ['Windows x64', 'Windows ARM64', 'macOS Intel', 'macOS Apple silicon', 'Linux x64', 'Linux ARM64'],
   checksums: 'SHA256SUMS',
-  prerelease: true,
+  prerelease: false,
+  website: 'https://batchrouter.github.io/ExeWiz/#download',
   assets: [
-    ['Windows x64 ZIP', 'ExeWiz-0.4.1-windows-x64.zip'],
-    ['Windows ARM64 ZIP', 'ExeWiz-0.4.1-windows-arm64.zip'],
-    ['macOS Intel', 'ExeWiz-0.4.1-macos-x64.tar.gz'],
-    ['macOS Apple silicon', 'ExeWiz-0.4.1-macos-arm64.tar.gz'],
-    ['Linux x64 tar.gz', 'ExeWiz-0.4.1-linux-x64.tar.gz'],
-    ['Linux ARM64 tar.gz', 'ExeWiz-0.4.1-linux-arm64.tar.gz'],
+    ['Windows x64 setup', 'ExeWiz-0.5.1-windows-x64-setup.exe'],
+    ['Windows ARM64 setup', 'ExeWiz-0.5.1-windows-arm64-setup.exe'],
+    ['macOS Intel (.dmg)', 'ExeWiz-0.5.1-macos-x64.dmg'],
+    ['macOS Apple silicon (.dmg)', 'ExeWiz-0.5.1-macos-arm64.dmg'],
+    ['Linux x64 (.deb)', 'ExeWiz-0.5.1-linux-x64.deb'],
+    ['Linux ARM64 (.deb)', 'ExeWiz-0.5.1-linux-arm64.deb'],
+    ['Linux x64 (.rpm)', 'ExeWiz-0.5.1-linux-x64.rpm'],
+    ['Linux ARM64 (.rpm)', 'ExeWiz-0.5.1-linux-arm64.rpm'],
     ['Offline manual (HTML)', 'ExeWiz-Manual.html'],
   ],
 }];
