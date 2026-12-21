@@ -42,7 +42,7 @@ Use the arrow keys to move and **Space** to tick one or more tools. Each row sho
 
 For example, select **Linux** on an x64 Debian or Ubuntu system, choose **DEB for x64** on the CopyWiz card, and use that card’s **SHA-256 manifest** to verify the file.
 
-## Terminal options
+### Terminal options
 
 The commands above download a temporary StartWiz picker, verify its SHA-256, and remove it when you exit. Only the tools you confirm are installed. The menu lists every Wiz tool and disables the ones your operating system or CPU can’t run. Windows 11 x64 previews are labeled. If one tool fails, the picker installs the rest and lists the failures at the end. Windows McpWiz and previews are portable and print the folder to open.
 
