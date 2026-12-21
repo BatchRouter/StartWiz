@@ -41,6 +41,7 @@ PRODUCTS = {
             "arm64": "copywiz-windows-arm64.zip",
         },
         "bin": ["copywiz.exe", "cwz.exe"],
+        "upgrade": ("0.5.0", {"shortcuts": [["copywiz-desktop.exe", "CopyWiz"]]}),
     },
     "spacewiz": {
         "repo": "SpaceWiz",
@@ -75,16 +76,29 @@ PRODUCTS = {
             "arm64": "mcpwiz-{version}-aarch64-pc-windows-msvc.zip",
         },
         "bin": ["mcpwiz.exe"],
+        "upgrade": ("0.3.0", {
+            "bin": ["mwz.exe", "mcpwiz.exe"],
+            "shortcuts": [["mwz.exe", "McpWiz", "desktop"]],
+        }),
+    },
+    "taskwiz": {
+        "repo": "TaskWiz",
+        "description": "Inspect running processes, CPU use, memory and disk activity.",
+        "license": "Apache-2.0",
+        "checksums": "SHA256SUMS",
+        "archives": {"64bit": "taskwiz-{version}-x86_64-pc-windows-msvc.zip"},
+        "bin": ["twz.exe", "taskwiz.exe"],
+        "shortcuts": [["twz.exe", "TaskWiz", "desktop"]],
     },
 }
 
-for repo, description, desktop in (
-    ("DiskWiz", "Inspect disk layouts and plan partition changes.", True),
-    ("ApiWiz", "Build HTTP requests and inspect their responses.", True),
-    ("GrepWiz", "Search files and streams and preview text replacements.", False),
-    ("HashWiz", "Compute and verify checksums and find identical files.", False),
-    ("WatchWiz", "Watch files and folders for filesystem changes.", False),
-    ("BenchWiz", "Compare command timings and measure temporary-file I/O.", False),
+for repo, description, short_name, legacy_shortcut in (
+    ("DiskWiz", "Inspect disk layouts and plan partition changes.", "dwz", True),
+    ("ApiWiz", "Build HTTP requests and inspect their responses.", "awz", True),
+    ("GrepWiz", "Search files and streams and preview text replacements.", "gwz", False),
+    ("HashWiz", "Compute and verify checksums and find identical files.", "hwz", False),
+    ("WatchWiz", "Watch files and folders for filesystem changes.", "wwz", False),
+    ("BenchWiz", "Compare command timings and measure temporary-file I/O.", "bwiz", False),
 ):
     command = repo.lower()
     executable = f"{command}.exe"
@@ -95,8 +109,12 @@ for repo, description, desktop in (
         "checksums": "SHA256SUMS",
         "archives": {"64bit": f"{command}-{{version}}-x86_64-pc-windows-msvc.zip"},
         "bin": [executable],
+        "upgrade": ("0.2.0", {
+            "bin": [f"{short_name}.exe", executable],
+            "shortcuts": [[f"{short_name}.exe", repo, "desktop"]],
+        }),
     }
-    if desktop:
+    if legacy_shortcut:
         PRODUCTS[command]["shortcuts"] = [[executable, repo]]
 
 
@@ -115,9 +133,20 @@ def asset_url(asset, product, tag, filename):
     return url
 
 
+def package_spec(spec, tag):
+    upgrade = spec.get("upgrade")
+    if upgrade is None:
+        return spec
+    introduced, changes = upgrade
+    version = tuple(map(int, tag[1:].split(".")))
+    if version < tuple(map(int, introduced.split("."))):
+        return spec
+    return {**spec, **changes}
+
+
 def verify_executables(archive_path, machine, spec):
     console = spec["bin"][:]
-    graphical = [entry for entry, _ in spec.get("shortcuts", []) if entry not in console]
+    graphical = [shortcut[0] for shortcut in spec.get("shortcuts", []) if shortcut[0] not in console]
     if backend_executable := spec.get("backend_executable"):
         console.append(backend_executable)
     with ZipFile(archive_path) as archive:
@@ -160,6 +189,7 @@ def verify_release(product, spec, requested_tag, temp):
         or (requested_tag and tag != requested_tag)
     ):
         raise ValueError(f"{repo}: expected a public, stable, versioned release")
+    spec = package_spec(spec, tag)
     assets = {asset["name"]: asset for asset in release["assets"]}
     checksums = spec["checksums"]
     with open_url(asset_url(assets[checksums], repo, tag, checksums)) as response:

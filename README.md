@@ -18,6 +18,8 @@ Under **I want these tools**, tick every tool you want and review them together.
 
 ### Terminal picker
 
+The catalog in this branch adds TaskWiz and updates 11 earlier version pins. The published v0.2.14 picker still uses the older catalog. For TaskWiz, use its [verified release downloads](https://github.com/BatchRouter/TaskWiz/releases/tag/v0.1.0) until the next StartWiz release.
+
 Source builds of the setup package now include the matching terminal picker. With a build of [ExeWiz that supports `exec`](https://github.com/BatchRouter/ExeWiz/pull/17), run `ewiz StartWiz-Setup.ewz -- --list` to print the catalog or omit `-- --list` to enter the picker. The published v0.2.14 setup only contains the desktop. Use the commands below for that release.
 
 Run the command for your system in an interactive terminal.

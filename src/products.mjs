@@ -115,9 +115,9 @@ export const products = [
   {
     id: 'copy',
     name: 'CopyWiz',
-    version: 'v0.4.1',
+    version: 'v0.5.0',
     task: 'Copy and verify files',
-    summary: 'Copy files from the terminal with optional BLAKE3 verification and a report of what could not be preserved.',
+    summary: 'Copy files from the desktop or terminal with optional BLAKE3 verification and a report of what could not be preserved.',
     blurb: 'Copy files with optional verification',
     keywords: 'transfer backup folders command line verify file copy',
     checksums: 'SHA256SUMS',
@@ -227,7 +227,7 @@ export const products = [
   {
     id: 'mcp',
     name: 'McpWiz',
-    version: 'v0.2.1',
+    version: 'v0.3.0',
     task: 'Connect an MCP client',
     summary: 'Find guides for all 18 Wiz projects and use installed Wiz commands from an MCP client. Workspace tools start in read-only mode.',
     blurb: 'Use Wiz commands from an MCP client',
@@ -237,29 +237,29 @@ export const products = [
     windowsLaunch: cli('mcpwiz', 'McpWiz'),
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
     checksums: 'SHA256SUMS',
-    additionalAssets: [['MCP Bundle for compatible clients', 'mcpwiz-0.2.1.mcpb']],
+    additionalAssets: [['MCP Bundle for compatible clients', 'mcpwiz-0.3.0.mcpb']],
     scoop: {
       package: 'mcpwiz',
       architecture: 'Windows x64 or ARM64',
       scope: 'Installs the mcpwiz command. Use the client setup guide to connect it to your MCP client.',
     },
-    unixInstallUrl: 'https://github.com/BatchRouter/McpWiz/releases/download/v0.2.1/install.sh',
+    unixInstallUrl: 'https://github.com/BatchRouter/McpWiz/releases/download/v0.3.0/install.sh',
     unixVersionFlag: '',
     unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
     downloads: {
       windows: {
-        primary: ['ZIP for x64', 'mcpwiz-0.2.1-x86_64-pc-windows-msvc.zip'],
-        portable: [['ZIP for ARM64', 'mcpwiz-0.2.1-aarch64-pc-windows-msvc.zip']],
+        primary: ['ZIP for x64', 'mcpwiz-0.3.0-x86_64-pc-windows-msvc.zip'],
+        portable: [['ZIP for ARM64', 'mcpwiz-0.3.0-aarch64-pc-windows-msvc.zip']],
         installScript: false,
       },
       macos: {
-        primary: ['Tar archive for Apple silicon', 'mcpwiz-0.2.1-aarch64-apple-darwin.tar.gz'],
-        portable: [['Tar archive for Intel', 'mcpwiz-0.2.1-x86_64-apple-darwin.tar.gz']],
+        primary: ['Tar archive for Apple silicon', 'mcpwiz-0.3.0-aarch64-apple-darwin.tar.gz'],
+        portable: [['Tar archive for Intel', 'mcpwiz-0.3.0-x86_64-apple-darwin.tar.gz']],
         requirements: 'Requires macOS 12 or later.',
       },
       linux: {
-        primary: ['Tar archive for x64', 'mcpwiz-0.2.1-x86_64-unknown-linux-gnu.tar.gz'],
-        portable: [['Tar archive for ARM64', 'mcpwiz-0.2.1-aarch64-unknown-linux-gnu.tar.gz']],
+        primary: ['Tar archive for x64', 'mcpwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz'],
+        portable: [['Tar archive for ARM64', 'mcpwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz']],
         requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
       },
     },
@@ -267,7 +267,7 @@ export const products = [
   archiveRelease({
     id: 'disk',
     name: 'DiskWiz',
-    version: 'v0.1.4',
+    version: 'v0.2.0',
     task: 'Inspect disks and partitions',
     summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
     blurb: 'Inspect disks and plan partitions',
@@ -283,7 +283,7 @@ export const products = [
   archiveRelease({
     id: 'api',
     name: 'ApiWiz',
-    version: 'v0.1.4',
+    version: 'v0.2.0',
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     blurb: 'Send and inspect HTTP requests',
@@ -298,7 +298,7 @@ export const products = [
   archiveRelease({
     id: 'grep',
     name: 'GrepWiz',
-    version: 'v0.1.1',
+    version: 'v0.2.0',
     task: 'Search inside files',
     summary: 'Search the contents of files and streams, preview replacements and export structured matches.',
     blurb: 'Search text in files and streams',
@@ -313,7 +313,7 @@ export const products = [
   archiveRelease({
     id: 'hash',
     name: 'HashWiz',
-    version: 'v0.1.1',
+    version: 'v0.2.0',
     task: 'Check hashes and duplicates',
     summary: 'Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.',
     blurb: 'Compute and verify file checksums',
@@ -327,7 +327,7 @@ export const products = [
   archiveRelease({
     id: 'watch',
     name: 'WatchWiz',
-    version: 'v0.1.1',
+    version: 'v0.2.0',
     task: 'Watch a folder for changes',
     summary: 'Stream file and folder changes from the terminal as readable lines or JSON events.',
     blurb: 'Watch for file and folder changes',
@@ -341,7 +341,7 @@ export const products = [
   archiveRelease({
     id: 'bench',
     name: 'BenchWiz',
-    version: 'v0.1.1',
+    version: 'v0.2.0',
     task: 'Time commands and file I/O',
     summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
     blurb: 'Measure command and disk I/O timings',
@@ -351,6 +351,17 @@ export const products = [
     research: [
       ['Timing measurements', 'https://github.com/BatchRouter/BenchWiz/tree/v0.1.1/research/startup-and-io'],
     ],
+  }),
+  archiveRelease({
+    id: 'task',
+    name: 'TaskWiz',
+    version: 'v0.1.0',
+    task: 'Monitor running processes',
+    summary: 'Compare CPU, memory and disk activity by process on your desktop or in a terminal.',
+    blurb: 'Monitor running processes',
+    keywords: 'task manager monitor process list cpu memory disk io activity',
+    windowsLaunch: cli('taskwiz'),
+    scoop: { package: 'taskwiz', architecture: 'Windows x64' },
   }),
 ];
 
@@ -392,7 +403,7 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'shellwiz',
     name: 'ShellWiz',
-    version: 'v0.1.11',
+    version: 'v0.1.13',
     summary: 'Replace the Windows taskbar, open tray apps and search active services. Manage settings, network and audio.',
     blurb: 'Replace the Windows taskbar',
     keywords: 'desktop shell taskbar start menu launcher windows 11 x64 previews end task settings network wifi audio mixer tray icons windows services process id pid',
@@ -418,26 +429,26 @@ export const windowsPreviews = [
 export const developerResources = [{
   id: 'docwiz',
   name: 'DocWiz',
-  version: 'v0.1.4',
+  version: 'v0.2.1',
   summary: 'Find install steps, examples and manuals for the Wiz suite. Keep the offline ZIP for use without a connection.',
   keywords: 'docs documentation manuals guides help offline mcp clients',
   guide: '',
   checksums: 'SHA256SUMS',
   prerelease: false,
-  assets: [['Offline manuals ZIP', 'docwiz-v0.1.4.zip']],
+  assets: [['Offline manuals ZIP', 'docwiz-v0.2.1.zip']],
 }, {
   id: 'designwiz',
   name: 'DesignWiz',
-  version: 'v0.5.1',
-  summary: 'Browse 222 Wiz Sunset icons, including 20 product and suite marks. Explore palettes, accessible web controls and Settings patterns.',
+  version: 'v0.6.0',
+  summary: 'Browse 263 Wiz Sunset icons, including 21 product and suite marks. Explore palettes, accessible web controls and Settings patterns.',
   keywords: 'developer design system css web patterns typography themes accessibility sunset icons windows ico svg',
   guide: '#wiz-sunset',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Windows icons and SVGs', 'Wiz-Sunset-0.5.1.zip'],
-    ['Offline gallery ZIP', 'DesignWiz-gallery-0.5.1.zip'],
-    ['npm package tarball', 'batchrouter-designwiz-0.5.1.tgz'],
+    ['Windows icons and SVGs', 'Wiz-Sunset-0.6.0.zip'],
+    ['Offline gallery ZIP', 'DesignWiz-gallery-0.6.0.zip'],
+    ['npm package tarball', 'batchrouter-designwiz-0.6.0.tgz'],
   ],
 }, {
   id: 'exewiz',
