@@ -635,17 +635,17 @@ mod tests {
 
     #[test]
     fn filters_previews_and_architectures() {
-        assert_eq!(compatible("windows", "x86_64", false).count(), 11);
-        assert_eq!(compatible("windows", "x86_64", true).count(), 14);
+        assert_eq!(compatible("windows", "x86_64", false).count(), 12);
+        assert_eq!(compatible("windows", "x86_64", true).count(), 15);
         for os in ["linux", "windows"] {
             let arm: Vec<_> = compatible(os, "aarch64", true)
                 .map(|(release, _)| release.name)
                 .collect();
             assert_eq!(arm, ["CopyWiz", "ZipWiz", "McpWiz"]);
         }
-        assert_eq!(compatible("linux", "x86_64", true).count(), 11);
-        assert_eq!(compatible("macos", "aarch64", true).count(), 11);
-        assert_eq!(compatible("macos", "x86_64", true).count(), 11);
+        assert_eq!(compatible("linux", "x86_64", true).count(), 12);
+        assert_eq!(compatible("macos", "aarch64", true).count(), 12);
+        assert_eq!(compatible("macos", "x86_64", true).count(), 12);
         assert!(compatible("windows", "x86", true).next().is_none());
     }
 
@@ -726,6 +726,7 @@ mod tests {
                 ("HashWiz", None),
                 ("WatchWiz", None),
                 ("BenchWiz", None),
+                ("TaskWiz", None),
             ]
         );
         assert_eq!(apps, ["ShellWiz", "FileWiz", "KeyWiz"]);

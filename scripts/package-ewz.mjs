@@ -13,7 +13,7 @@ export async function setupProducts() {
   return ['StartWiz'];
 }
 
-export async function stageSetup(product, version, nativeDir, stagingDir) {
+export async function stageSetup(product, version, nativeDir, stagingDir, pickerDir) {
   if (!/^[A-Za-z][A-Za-z0-9]*Wiz$/.test(product)) {
     throw new Error(`Invalid setup product name: ${product}`);
   }
@@ -35,6 +35,13 @@ export async function stageSetup(product, version, nativeDir, stagingDir) {
     await mkdir(executableDir, { recursive: true });
     await copyFile(join(nativeDir, `startwiz-setup-${target}${suffix}`), executable);
     await chmod(executable, 0o755);
+    // ExeWiz resolves the terminal entry beside the desktop entry, including
+    // beside the .app on macOS. Leave the app bundle itself intact.
+    if (product === 'StartWiz') {
+      const command = join(root, `ewz-cli${suffix}`);
+      await copyFile(join(pickerDir, `startwiz-${target}${suffix}`), command);
+      await chmod(command, 0o755);
+    }
     await copyFile(new URL('../LICENSE', import.meta.url), join(root, 'LICENSE'));
     await cp(new URL('../desktop/notices/', import.meta.url), join(root, 'notices'), { recursive: true });
     if (mac) {
@@ -76,7 +83,7 @@ async function packageSetups(ewiz, nativeDir, releaseDir) {
   for (const product of await setupProducts()) {
     const stagingDir = await mkdtemp(join(tmpdir(), 'startwiz-ewz-'));
     try {
-      const recipe = await stageSetup(product, version, nativeDir, stagingDir);
+      const recipe = await stageSetup(product, version, nativeDir, stagingDir, releaseDir);
       const recipeFile = join(stagingDir, 'recipe.json');
       await writeFile(recipeFile, JSON.stringify(recipe, null, 2));
       const output = resolve(releaseDir, `${product}-Setup.ewz`);

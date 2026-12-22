@@ -18,6 +18,10 @@ Under **I want these tools**, tick every tool you want and review them together.
 
 ### Terminal picker
 
+The catalog in this branch adds TaskWiz and updates 11 earlier version pins. The published v0.2.14 picker still uses the older catalog. For TaskWiz, use its [verified release downloads](https://github.com/BatchRouter/TaskWiz/releases/tag/v0.1.0) until the next StartWiz release.
+
+Source builds of the setup package now include the matching terminal picker. With a build of [ExeWiz that supports `exec`](https://github.com/BatchRouter/ExeWiz/pull/17), run `ewiz StartWiz-Setup.ewz -- --list` to print the catalog or omit `-- --list` to enter the picker. The published v0.2.14 setup only contains the desktop. Use the commands below for that release.
+
 Run the command for your system in an interactive terminal.
 
 **Windows PowerShell**
@@ -42,7 +46,7 @@ Use the arrow keys to move and **Space** to tick one or more tools. Each row sho
 
 For example, select **Linux** on an x64 Debian or Ubuntu system, choose **DEB for x64** on the CopyWiz card, and use that card’s **SHA-256 manifest** to verify the file.
 
-## Terminal options
+### Terminal options
 
 The commands above download a temporary StartWiz picker, verify its SHA-256, and remove it when you exit. Only the tools you confirm are installed. The menu lists every Wiz tool and disables the ones your operating system or CPU can’t run. Windows 11 x64 previews are labeled. If one tool fails, the picker installs the rest and lists the failures at the end. Windows McpWiz and previews are portable and print the folder to open.
 
