@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=StartWiz
+Comment=Choose and install Wiz tools
+Exec=startwiz-setup
+Icon=com.batchrouter.StartWiz
+Terminal=false
+Categories=Utility;
