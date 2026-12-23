@@ -19,4 +19,4 @@ tar --sort=name --mtime="@$commit_time" --owner=0 --group=0 --numeric-owner \
   --mode='u=rwX,go=rX' -C dist -cf - LICENSE index.html install.ps1 install.sh platform.js catalog.js sitemap.xml styles.css assets \
   | gzip -n > "release/$archive"
 node scripts/package-ewz.mjs "$ewiz" "$setup_binaries" release
-(cd release && sha256sum "$archive" install.ps1 install.sh startwiz-{linux,macos}-{x64,arm64} startwiz-linux-{x64,arm64}.AppImage startwiz-windows-{x64,arm64}.exe StartWiz-Setup.ewz > SHA256SUMS)
+(cd release && sha256sum "$archive" install.ps1 install.sh startwiz-{linux,macos}-{x64,arm64} startwiz-linux-{x64,arm64}.AppImage{,.zsync} startwiz-windows-{x64,arm64}.exe StartWiz-Setup.ewz > SHA256SUMS)
