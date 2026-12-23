@@ -33,6 +33,25 @@ jobs:
           cargo clippy --locked --manifest-path desktop/Cargo.toml --all-targets -- -D warnings
           cargo test --locked --manifest-path desktop/Cargo.toml --all-targets
 
+  appimage:
+    # The release runner, so the bundled libraries and glibc match the published file.
+    runs-on: ubuntu-22.04
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and verify the Linux AppImage
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends squashfs-tools fuse3 desktop-file-utils xvfb xauth xdotool libegl1 libgl1-mesa-dri libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 pkg-config libgl1-mesa-dev libxkbcommon-dev libwayland-dev
+          rustup toolchain install stable --profile minimal
+          cargo +stable build --locked --release --manifest-path terminal/Cargo.toml
+          cargo +stable build --locked --release --manifest-path desktop/Cargo.toml --bin startwiz-setup
+          version=$(node -p "require('./package.json').version")
+          bash packaging/build.sh build/release/startwiz build/release/startwiz-setup "$version" x64 build/startwiz-linux-x64.AppImage
+
   windows:
     runs-on: windows-2022
     permissions:

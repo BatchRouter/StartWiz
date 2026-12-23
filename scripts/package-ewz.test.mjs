@@ -68,7 +68,21 @@ test('stages six case-preserved setup entries and gives each product its own pac
     }
   }
 
-  const picker = await stageSetup('StartWiz', '0.2.11', nativeDir, join(temp, 'startwiz'));
+  const pickerDir = join(temp, 'release');
+  await mkdir(pickerDir);
+  for (const target of Object.keys(expectedEntries)) {
+    const suffix = target.startsWith('windows-') ? '.exe' : '';
+    await writeFile(join(pickerDir, `startwiz-${target}${suffix}`), `cli-${target}`);
+  }
+  const stage = join(temp, 'startwiz');
+  const picker = await stageSetup('StartWiz', '0.2.11', nativeDir, stage, pickerDir);
+  for (const { target, root } of picker.sources) {
+    const command = join(stage, root, target.startsWith('windows-') ? 'ewz-cli.exe' : 'ewz-cli');
+    assert.equal(await readFile(command, 'utf8'), `cli-${target}`);
+    if (process.platform !== 'win32') assert.equal((await stat(command)).mode & 0o111, 0o111);
+  }
+  await rm(join(pickerDir, 'startwiz-linux-x64'));
+  await assert.rejects(stageSetup('StartWiz', '0.2.11', nativeDir, join(temp, 'incomplete'), pickerDir), { code: 'ENOENT' });
   assert.equal(picker.id, 'com.batchrouter.startwiz.setup');
   assert.equal(picker.sources[0].entry, 'StartWiz-Setup.exe');
 });

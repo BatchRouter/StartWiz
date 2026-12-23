@@ -17,6 +17,7 @@ test('only the PowerShell-installed and portable command-line tools are put on P
     HashWiz: { kind: 'cli', command: 'hashwiz' },
     WatchWiz: { kind: 'cli', command: 'watchwiz' },
     BenchWiz: { kind: 'cli', command: 'benchwiz' },
+    TaskWiz: { kind: 'cli', command: 'taskwiz' },
   });
   for (const { name, windowsLaunch } of products.filter((product) => product.windowsLaunch)) {
     assert.equal(windowsLaunch.command, name.toLowerCase());
