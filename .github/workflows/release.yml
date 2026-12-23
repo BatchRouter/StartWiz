@@ -54,7 +54,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends squashfs-tools fuse3 desktop-file-utils xvfb xauth xdotool libegl1 libgl1-mesa-dri libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libgl1-mesa-dev libwayland-dev libxkbcommon-dev pkg-config
+          sudo apt-get install -y --no-install-recommends squashfs-tools zsync fuse3 desktop-file-utils xvfb xauth xdotool libegl1 libgl1-mesa-dri libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libgl1-mesa-dev libwayland-dev libxkbcommon-dev pkg-config
       - name: Test and build the native setup window
         shell: bash
         run: |
@@ -152,4 +152,4 @@ jobs:
           gh release create --repo "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" \
             --target main --verify-tag --title "StartWiz $GITHUB_REF_NAME" --generate-notes \
             "startwiz-$GITHUB_REF_NAME.tar.gz" SHA256SUMS install.ps1 install.sh \
-            startwiz-{linux,macos}-{x64,arm64} startwiz-linux-{x64,arm64}.AppImage startwiz-windows-{x64,arm64}.exe StartWiz-Setup.ewz
+            startwiz-{linux,macos}-{x64,arm64} startwiz-linux-{x64,arm64}.AppImage{,.zsync} startwiz-windows-{x64,arm64}.exe StartWiz-Setup.ewz
