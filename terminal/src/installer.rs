@@ -5,7 +5,8 @@ use std::fmt::{Display, Write};
 use std::fs::{self, File};
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use tempfile::{Builder, tempdir};
 
 #[derive(Clone, Copy)]
@@ -240,28 +241,91 @@ fn configure_console(command: &mut Command, _hide_console: bool) -> &mut Command
     command
 }
 
+/// Lets the window stop a setup, also one that waits for the network.
+#[derive(Default)]
+pub struct Stop(Mutex<Running>);
+
+#[derive(Default)]
+struct Running {
+    stopped: bool,
+    process: Option<u32>,
+}
+
+impl Stop {
+    fn state(&self) -> MutexGuard<'_, Running> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    #[allow(dead_code)] // Used by the desktop installer.
+    pub fn requested(&self) -> bool {
+        self.state().stopped
+    }
+
+    /// End the running step with everything it started, and refuse later ones.
+    #[allow(dead_code)] // Used by the desktop installer.
+    pub fn stop(&self) {
+        let mut running = self.state();
+        running.stopped = true;
+        let Some(process) = running.process else {
+            return;
+        };
+        let mut command = if cfg!(windows) {
+            let mut command = windows_program("taskkill.exe");
+            command.args(["/T", "/F", "/PID", &process.to_string()]);
+            command
+        } else {
+            // Every step is the leader of its own process group.
+            let mut command = Command::new("kill");
+            command.args(["-TERM", "--", &format!("-{process}")]);
+            command
+        };
+        let _ = configure_console(&mut command, true).output();
+    }
+
+    fn output(&self, command: &mut Command, label: &str) -> Result<std::process::Output> {
+        #[cfg(unix)]
+        std::os::unix::process::CommandExt::process_group(command, 0);
+        let child = {
+            let mut running = self.state();
+            ensure!(!running.stopped, "{label} was stopped");
+            let child = configure_console(command, true)
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .with_context(|| format!("Could not start {label}"))?;
+            running.process = Some(child.id());
+            child
+        };
+        let output = child.wait_with_output();
+        let mut running = self.state();
+        running.process = None;
+        ensure!(!running.stopped, "{label} was stopped");
+        output.with_context(|| format!("Could not follow {label}"))
+    }
+}
+
 pub enum Output<'a> {
     Terminal,
     #[allow(dead_code)] // Used by the desktop installer.
-    Captured(&'a mut String),
+    Captured(&'a mut String, &'a Stop),
 }
 
 impl Output<'_> {
     fn line(&mut self, line: impl Display) {
         match self {
             Self::Terminal => println!("{line}"),
-            Self::Captured(details) => writeln!(details, "{line}").expect("write to string"),
+            Self::Captured(details, _) => writeln!(details, "{line}").expect("write to string"),
         }
     }
 
     fn run(&mut self, command: &mut Command, label: &str) -> Result<()> {
-        let start_error = || format!("Could not start {label}");
         let status = match self {
-            Self::Terminal => command.status().with_context(start_error)?,
-            Self::Captured(_) => {
-                let output = configure_console(command, true)
-                    .output()
-                    .with_context(start_error)?;
+            Self::Terminal => command
+                .status()
+                .with_context(|| format!("Could not start {label}"))?,
+            Self::Captured(_, stop) => {
+                let output = stop.output(command, label)?;
                 for stream in [&output.stdout, &output.stderr] {
                     if !stream.is_empty() {
                         self.line(String::from_utf8_lossy(stream).trim_end());
@@ -347,7 +411,7 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
     let (release, recipe) = compatible(
         env::consts::OS,
         env::consts::ARCH,
-        windows_preview_available(matches!(output, Output::Captured(_))),
+        windows_preview_available(matches!(output, Output::Captured(..))),
     )
     .find(|(release, _)| release.id == tool.id && release.version == tool.version)
     .context("This package is unavailable on your platform")?;
@@ -400,8 +464,11 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
             "2",
             "--connect-timeout",
             "15",
-            "--max-time",
-            "240",
+            // Gives up on a stalled connection. A slow one gets the time it needs.
+            "--speed-limit",
+            "1024",
+            "--speed-time",
+            "60",
             "--max-filesize",
             &recipe.size.to_string(),
             "--output",
@@ -479,7 +546,7 @@ fn make_reachable(_: &Release, _: &Path, _: &mut Output<'_>) {}
 /// install itself has succeeded by now, so a failure here is reported, not returned.
 #[cfg(windows)]
 fn make_reachable(release: &Release, executable: &Path, output: &mut Output<'_>) {
-    let hide_console = matches!(output, Output::Captured(_));
+    let hide_console = matches!(output, Output::Captured(..));
     let result = match release.launch {
         Launch::None => return,
         Launch::Gui => add_start_menu_shortcut(release, executable, hide_console, output),
@@ -809,8 +876,8 @@ mod tests {
 
     #[test]
     fn captured_output_keeps_both_streams_and_failure() {
-        let mut details = String::new();
-        let mut output = Output::Captured(&mut details);
+        let (mut details, stop) = (String::new(), Stop::default());
+        let mut output = Output::Captured(&mut details, &stop);
         let mut command = if cfg!(windows) {
             let mut command = Command::new("cmd.exe");
             command.args(["/d", "/c", "echo progress & echo reason 1>&2 & exit /b 4"]);
@@ -824,5 +891,36 @@ mod tests {
         assert!(details.contains("progress"), "{details}");
         assert!(details.contains("reason"), "{details}");
         assert!(error.to_string().contains("sample setup failed"), "{error}");
+    }
+
+    #[test]
+    fn stopping_ends_a_step_and_what_it_started() {
+        let stop = Stop::default();
+        let started = std::time::Instant::now();
+        let error = std::thread::scope(|scope| {
+            let step = scope.spawn(|| {
+                let mut command = if cfg!(windows) {
+                    let mut command = Command::new("cmd.exe");
+                    command.args(["/d", "/c", "ping -n 30 127.0.0.1 & echo done"]);
+                    command
+                } else {
+                    let mut command = Command::new("sh");
+                    command.args(["-c", "sleep 30; echo done"]);
+                    command
+                };
+                let mut details = String::new();
+                Output::Captured(&mut details, &stop).run(&mut command, "sample setup")
+            });
+            while stop.state().process.is_none() {
+                std::thread::yield_now();
+            }
+            stop.stop();
+            step.join().unwrap().unwrap_err()
+        });
+        assert_eq!(error.to_string(), "sample setup was stopped");
+        assert!(started.elapsed().as_secs() < 20);
+        let mut details = String::new();
+        let later = Output::Captured(&mut details, &stop).run(&mut Command::new("sh"), "next");
+        assert_eq!(later.unwrap_err().to_string(), "next was stopped");
     }
 }
