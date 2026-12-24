@@ -93,13 +93,8 @@ test('describes the complete crawlable catalog in the page schema', () => {
     assert.deepEqual(item.operatingSystem, ['Windows 11 x64']);
   }
   for (const { item } of schema.mainEntity.itemListElement.slice(-developerResources.length)) {
-    if (item.name === 'ExeWiz') {
-      assert.equal(item['@type'], 'SoftwareApplication');
-      assert.deepEqual(item.operatingSystem, ['Windows x64', 'Windows ARM64', 'macOS Intel', 'macOS Apple silicon', 'Linux x64', 'Linux ARM64']);
-    } else {
-      assert.equal(item['@type'], 'WebApplication');
-      assert.equal(item.operatingSystem, undefined);
-    }
+    assert.equal(item['@type'], 'WebApplication');
+    assert.equal(item.operatingSystem, undefined);
   }
 });
 
@@ -140,39 +135,6 @@ test('links the independent Windows preview releases and developer downloads in 
   for (const url of [docUrls.site, docUrls.release, docUrls.asset(docWiz.checksums),
     docUrls.asset(`docwiz-${docWiz.version}.zip`)]) assert.ok(card.includes(`href="${url}"`), url);
   assert.doesNotMatch(card, /scoop install|platform-download/);
-});
-
-test('links the ExeWiz 0.5.1 installers and sends its main button to the ExeWiz website', async () => {
-  const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
-  const card = resources?.match(/<article class="product exewiz"[\s\S]+?<\/article>/)?.[0];
-  assert.ok(card);
-  assert.ok(card.includes('<p class="version">Release v0.5.1</p>'));
-  assert.ok(card.includes('src="./assets/exewiz-mark.svg" alt=""'));
-  const mark = await readFile(new URL('../src/assets/exewiz-mark.svg', import.meta.url), 'utf8');
-  assert.match(mark, /<svg\b/);
-  assert.ok(card.includes('href="https://batchrouter.github.io/ExeWiz/#download" aria-label="Install ExeWiz from its website">Install ExeWiz</a>'));
-  assert.doesNotMatch(card, /releases\/latest" aria-label="Download ExeWiz/);
-  const repo = 'https://github.com/BatchRouter/ExeWiz';
-  const download = `${repo}/releases/download/v0.5.1`;
-  for (const [file, label] of [
-    ['ExeWiz-0.5.1-windows-x64-setup.exe', 'Windows x64 setup'],
-    ['ExeWiz-0.5.1-windows-arm64-setup.exe', 'Windows ARM64 setup'],
-    ['ExeWiz-0.5.1-macos-x64.dmg', 'macOS Intel (.dmg)'],
-    ['ExeWiz-0.5.1-macos-arm64.dmg', 'macOS Apple silicon (.dmg)'],
-    ['ExeWiz-0.5.1-linux-x64.deb', 'Linux x64 (.deb)'],
-    ['ExeWiz-0.5.1-linux-arm64.deb', 'Linux ARM64 (.deb)'],
-    ['ExeWiz-0.5.1-linux-x64.rpm', 'Linux x64 (.rpm)'],
-    ['ExeWiz-0.5.1-linux-arm64.rpm', 'Linux ARM64 (.rpm)'],
-    ['ExeWiz-Manual.html', 'Offline manual (HTML)'],
-  ]) {
-    assert.ok(card.includes(`href="${download}/${file}" aria-label="Download ExeWiz ${label}">${label}</a>`), file);
-  }
-  for (const url of [
-    'https://batchrouter.github.io/ExeWiz/',
-    `${repo}/releases/tag/v0.5.1`,
-    `${download}/SHA256SUMS`,
-  ]) assert.ok(card.includes(`href="${url}"`), url);
-  assert.doesNotMatch(card, /Windows 11|scoop install|platform-download/);
 });
 
 test('catalog filtering keeps the live count and hides groups without matches', async () => {
@@ -234,9 +196,7 @@ test('verifies preview and developer downloads against their release checksums',
   assert.equal(await verify(designWiz, fixture(designWiz)), 3);
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   assert.equal(await verify(docWiz, fixture(docWiz)), 1);
-  const exeWiz = developerResources.find(({ name }) => name === 'ExeWiz');
-  assert.equal(await verify(exeWiz, fixture(exeWiz)), 9);
-  await assert.rejects(verify(exeWiz, fixture(exeWiz, { prerelease: true })), /Expected a stable release/);
+  await assert.rejects(verify(docWiz, fixture(docWiz, { prerelease: true })), /Expected a stable release/);
   const omitHash = 'batchrouter-designwiz-0.6.0.tgz';
   await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.6\.0\.tgz/);
 });

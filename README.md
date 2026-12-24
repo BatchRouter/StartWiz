@@ -128,6 +128,8 @@ EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
 - [SearchWiz](https://batchrouter.github.io/SearchWiz/) finds files and folders by name.
 - [CopyWiz](https://batchrouter.github.io/CopyWiz/) copies files with optional verification.
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
+- [StoreWiz](https://batchrouter.github.io/StoreWiz/) finds, installs and updates apps from a public library.
+- [ExeWiz](https://batchrouter.github.io/ExeWiz/) runs and builds portable `.ewz` apps.
 - [McpWiz](https://batchrouter.github.io/McpWiz/) connects MCP clients to local Wiz tools and supports read-only workspace access.
 - [CoreWiz](https://batchrouter.github.io/CoreWiz/) provides shared libraries and the development workspace.
 - [DiskWiz](https://batchrouter.github.io/DiskWiz/) inspects disks and plans partition layouts.
@@ -136,6 +138,11 @@ EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
 - [HashWiz](https://batchrouter.github.io/HashWiz/) computes and verifies checksums and finds identical files.
 - [WatchWiz](https://batchrouter.github.io/WatchWiz/) reports file and folder changes as they happen.
 - [BenchWiz](https://batchrouter.github.io/BenchWiz/) measures command runtimes and temporary-file I/O.
+- [TaskWiz](https://batchrouter.github.io/TaskWiz/) shows running processes and what they use.
+- [ShellWiz](https://batchrouter.github.io/ShellWiz/) replaces the taskbar and arranges windows.
+- [FileWiz](https://batchrouter.github.io/FileWiz/) browses folders in tabs and previews files.
+- [KeyWiz](https://batchrouter.github.io/KeyWiz/) sets keyboard shortcuts for ShellWiz.
+- [DesignWiz](https://batchrouter.github.io/DesignWiz/) has the shared icons, colors and web controls.
 - [DocWiz](https://batchrouter.github.io/DocWiz/) publishes manuals for the Wiz suite.
 
 ## License

@@ -442,7 +442,12 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
                 ]),
                 release.name,
             )?;
-            output.line("Open ZipWiz from the Start menu or run zwz in a new terminal.");
+            let command = match release.id {
+                "zipwiz" => " or run zwz in a new terminal",
+                "exewiz" => " or run ewiz in a new terminal",
+                _ => "",
+            };
+            output.line(&format!("Open {} from the Start menu{command}.", release.name));
         }
         Method::Portable(entry_point) => {
             let destination = portable.context("Portable install directory is missing")?;
@@ -646,17 +651,17 @@ mod tests {
 
     #[test]
     fn filters_previews_and_architectures() {
-        assert_eq!(compatible("windows", "x86_64", false).count(), 12);
-        assert_eq!(compatible("windows", "x86_64", true).count(), 15);
+        assert_eq!(compatible("windows", "x86_64", false).count(), 14);
+        assert_eq!(compatible("windows", "x86_64", true).count(), 17);
         for os in ["linux", "windows"] {
             let arm: Vec<_> = compatible(os, "aarch64", true)
                 .map(|(release, _)| release.name)
                 .collect();
-            assert_eq!(arm, ["CopyWiz", "ZipWiz", "McpWiz"]);
+            assert_eq!(arm, ["CopyWiz", "ZipWiz", "StoreWiz", "ExeWiz", "McpWiz"]);
         }
-        assert_eq!(compatible("linux", "x86_64", true).count(), 12);
-        assert_eq!(compatible("macos", "aarch64", true).count(), 12);
-        assert_eq!(compatible("macos", "x86_64", true).count(), 12);
+        assert_eq!(compatible("linux", "x86_64", true).count(), 14);
+        assert_eq!(compatible("macos", "aarch64", true).count(), 14);
+        assert_eq!(compatible("macos", "x86_64", true).count(), 14);
         assert!(compatible("windows", "x86", true).next().is_none());
     }
 
@@ -687,7 +692,7 @@ mod tests {
                 .all(|(_, reason)| *reason == "Needs Windows 11")
         );
         let arm = catalog_on("windows", "aarch64", true);
-        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 3);
+        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 5);
         assert!(
             arm.iter()
                 .all(|tool| tool.available() != tool.action.is_empty())
@@ -742,7 +747,9 @@ mod tests {
         );
         assert_eq!(apps, ["ShellWiz", "FileWiz", "KeyWiz"]);
         // An installer that already handles PATH and the Start menu is left alone.
-        for name in ["ZipWiz", "SpaceWiz", "SearchWiz", "CopyWiz"] {
+        for name in [
+            "ZipWiz", "SpaceWiz", "SearchWiz", "CopyWiz", "StoreWiz", "ExeWiz",
+        ] {
             let release = RELEASES.iter().find(|r| r.name == name).unwrap();
             assert!(matches!(release.launch, Launch::None), "{name}");
         }

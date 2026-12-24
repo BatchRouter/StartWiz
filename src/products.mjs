@@ -280,6 +280,53 @@ export const products = [
     },
   },
   {
+    id: 'exe',
+    name: 'ExeWiz',
+    version: 'v0.5.2',
+    task: 'Run and build .ewz apps',
+    summary: 'Runs .ewz apps and installers with a double-click, and builds portable apps for Windows, macOS and Linux.',
+    blurb: 'Run and build .ewz apps',
+    keywords: 'portable app packaging runner installer windows linux macos arm64 x64 webassembly wasm lua',
+    related: ['store', 'Find .ewz apps with StoreWiz'],
+    checksums: 'SHA256SUMS',
+    additionalAssets: [['Offline manual', 'ExeWiz-Manual.html']],
+    unixInstallUrl: 'https://github.com/BatchRouter/ExeWiz/releases/download/v0.5.2/install.sh',
+    unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
+    downloads: {
+      windows: {
+        primary: ['Setup for x64', 'ExeWiz-0.5.2-windows-x64-setup.exe'],
+        installers: [['Setup for ARM64', 'ExeWiz-0.5.2-windows-arm64-setup.exe']],
+        portable: [
+          ['ZIP for x64', 'ExeWiz-0.5.2-windows-x64.zip'],
+          ['ZIP for ARM64', 'ExeWiz-0.5.2-windows-arm64.zip'],
+        ],
+        installScript: false,
+      },
+      macos: {
+        primary: ['DMG for Apple silicon', 'ExeWiz-0.5.2-macos-arm64.dmg'],
+        installers: [['DMG for Intel', 'ExeWiz-0.5.2-macos-x64.dmg']],
+        portable: [
+          ['Tar archive for Apple silicon', 'ExeWiz-0.5.2-macos-arm64.tar.gz'],
+          ['Tar archive for Intel', 'ExeWiz-0.5.2-macos-x64.tar.gz'],
+        ],
+        requirements: 'Requires macOS 13 or later.',
+      },
+      linux: {
+        primary: ['DEB for x64', 'ExeWiz-0.5.2-linux-x64.deb'],
+        installers: [
+          ['RPM for x64', 'ExeWiz-0.5.2-linux-x64.rpm'],
+          ['DEB for ARM64', 'ExeWiz-0.5.2-linux-arm64.deb'],
+          ['RPM for ARM64', 'ExeWiz-0.5.2-linux-arm64.rpm'],
+        ],
+        portable: [
+          ['Tar archive for x64', 'ExeWiz-0.5.2-linux-x64.tar.gz'],
+          ['Tar archive for ARM64', 'ExeWiz-0.5.2-linux-arm64.tar.gz'],
+        ],
+        requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
+      },
+    },
+  },
+  {
     id: 'mcp',
     name: 'McpWiz',
     version: 'v0.3.0',
@@ -504,27 +551,6 @@ export const developerResources = [{
     ['Windows icons and SVGs', 'Wiz-Sunset-0.6.0.zip'],
     ['Offline gallery ZIP', 'DesignWiz-gallery-0.6.0.zip'],
     ['npm package tarball', 'batchrouter-designwiz-0.6.0.tgz'],
-  ],
-}, {
-  id: 'exewiz',
-  name: 'ExeWiz',
-  version: 'v0.5.1',
-  summary: 'Runs .ewz apps and installers with a double-click, and builds portable apps. Install it with one command from its website.',
-  keywords: 'portable app packaging runner installer windows linux macos arm64 x64 webassembly wasm lua',
-  operatingSystems: ['Windows x64', 'Windows ARM64', 'macOS Intel', 'macOS Apple silicon', 'Linux x64', 'Linux ARM64'],
-  checksums: 'SHA256SUMS',
-  prerelease: false,
-  website: 'https://batchrouter.github.io/ExeWiz/#download',
-  assets: [
-    ['Windows x64 setup', 'ExeWiz-0.5.1-windows-x64-setup.exe'],
-    ['Windows ARM64 setup', 'ExeWiz-0.5.1-windows-arm64-setup.exe'],
-    ['macOS Intel (.dmg)', 'ExeWiz-0.5.1-macos-x64.dmg'],
-    ['macOS Apple silicon (.dmg)', 'ExeWiz-0.5.1-macos-arm64.dmg'],
-    ['Linux x64 (.deb)', 'ExeWiz-0.5.1-linux-x64.deb'],
-    ['Linux ARM64 (.deb)', 'ExeWiz-0.5.1-linux-arm64.deb'],
-    ['Linux x64 (.rpm)', 'ExeWiz-0.5.1-linux-x64.rpm'],
-    ['Linux ARM64 (.rpm)', 'ExeWiz-0.5.1-linux-arm64.rpm'],
-    ['Offline manual (HTML)', 'ExeWiz-Manual.html'],
   ],
 }];
 

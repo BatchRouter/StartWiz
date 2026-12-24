@@ -32,7 +32,7 @@ function stableRecipe(product, [os, arch, label, target]) {
   const lower = name.toLowerCase();
   const arm64 = arch === 'aarch64';
   const windows = os === 'windows';
-  if (arm64 && os !== 'macos' && !['CopyWiz', 'ZipWiz', 'McpWiz'].includes(name)) return null;
+  if (arm64 && os !== 'macos' && !['CopyWiz', 'ZipWiz', 'StoreWiz', 'ExeWiz', 'McpWiz'].includes(name)) return null;
 
   let payload;
   let kind;
@@ -50,6 +50,13 @@ function stableRecipe(product, [os, arch, label, target]) {
   } else if (name === 'SearchWiz') {
     payload = windows ? 'searchwiz-windows-x64-setup.exe'
       : os === 'linux' ? 'searchwiz-linux-x64.tar.gz' : `searchwiz-macos-${label}.dmg`;
+  } else if (name === 'StoreWiz') {
+    payload = windows ? `storewiz-windows-${label}-setup.exe` : `storewiz-${os}-${label}.tar.gz`;
+    if (windows) kind = 'Setup';
+  } else if (name === 'ExeWiz') {
+    const cpu = arm64 ? 'arm64' : 'x64';
+    payload = `ExeWiz-${version.slice(1)}-${os}-${cpu}${windows ? '-setup.exe' : '.tar.gz'}`;
+    if (windows) kind = 'Setup';
   } else {
     payload = `${lower}-${version.slice(1)}-${target}.${windows ? 'zip' : 'tar.gz'}`;
     if (windows && name === 'McpWiz') {
@@ -103,6 +110,9 @@ async function refresh(product) {
   if (release.tag_name !== version || release.draft || release.prerelease !== Boolean(product.prerelease)) {
     throw new Error(`${name} ${version} has unexpected release metadata`);
   }
+  // An install script checks its download against the list in the same release, so that list
+  // must not change either.
+  if (!release.immutable) throw new Error(`${name} ${version} is not an immutable release`);
   const assets = new Map(release.assets.map((asset) => [asset.name, asset]));
   const manifest = Buffer.from(await (await fetchChecked(`${base}/${checksums}`)).arrayBuffer());
   const manifestDigest = createHash('sha256').update(manifest).digest('hex');
