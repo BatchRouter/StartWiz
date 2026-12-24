@@ -10,7 +10,7 @@ use std::{
 use eframe::egui::{
     self, Align, Context, Frame, Layout, Margin, RichText, Stroke, Ui, ViewportCommand,
 };
-use wiz_ui::{Button, Icon, Product, Role, fonts, mark, palette};
+use wiz_ui::{Button, Header, Icon, Product, Role, fonts, mark, palette};
 
 use crate::{
     Entry, TITLE,
@@ -396,17 +396,11 @@ impl eframe::App for Setup {
         let chrome = Frame::new()
             .fill(palette.panel)
             .inner_margin(Margin::symmetric(20, 0));
-        egui::Panel::top("setup-header")
-            .exact_size(62.0)
-            .frame(chrome)
-            .show_inside(root, |ui| {
-                ui.horizontal_centered(|ui| {
-                    mark::show(ui, Product::StartWiz, 36.0);
-                    ui.label(fonts::weight(ui.ctx(), TITLE, fonts::BRAND).size(20.0));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        muted(ui, env!("CARGO_PKG_VERSION"));
-                    });
-                });
+        Header::new(Product::StartWiz)
+            .title(TITLE)
+            .window()
+            .show_inside(root, |bar| {
+                bar.trailing(|ui| muted(ui, env!("CARGO_PKG_VERSION")));
             });
         let next = egui::Panel::bottom("setup-actions")
             .exact_size(58.0)
