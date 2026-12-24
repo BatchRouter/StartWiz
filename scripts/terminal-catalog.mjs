@@ -103,6 +103,9 @@ async function refresh(product) {
   if (release.tag_name !== version || release.draft || release.prerelease !== Boolean(product.prerelease)) {
     throw new Error(`${name} ${version} has unexpected release metadata`);
   }
+  // An install script checks its download against the list in the same release, so that list
+  // must not change either.
+  if (!release.immutable) throw new Error(`${name} ${version} is not an immutable release`);
   const assets = new Map(release.assets.map((asset) => [asset.name, asset]));
   const manifest = Buffer.from(await (await fetchChecked(`${base}/${checksums}`)).arrayBuffer());
   const manifestDigest = createHash('sha256').update(manifest).digest('hex');

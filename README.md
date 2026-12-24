@@ -10,7 +10,7 @@
 
 Open the file with the [ExeWiz launcher](https://batchrouter.github.io/ExeWiz/#download). You’ll need an internet connection. StartWiz supports Windows, macOS and Linux on x64 and ARM64. Available tools vary by system. You can also use the [native downloads](https://batchrouter.github.io/StartWiz/#downloads).
 
-Choose a tool, review its version and confirm the installation. StartWiz downloads the package and verifies its SHA-256 checksum. Each tool’s own downloads are on its GitHub releases page, linked from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads). ShellWiz, FileWiz and KeyWiz require Windows 11 x64.
+Choose a tool, review its version and confirm the installation. StartWiz downloads the package or the tool's own install script and verifies its SHA-256 checksum. An install script checks its download against the checksum list of the same release, and a published release cannot be changed. Each tool’s own downloads are on its GitHub releases page, linked from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads). ShellWiz, FileWiz and KeyWiz require Windows 11 x64.
 
 <p align="center"><img src="docs/media/startwiz-setup.png" width="500" alt="StartWiz Setup lists every Wiz tool with a checkbox, a short description and a GitHub link. Two tools are ticked."></p>
 
