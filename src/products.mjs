@@ -41,7 +41,7 @@ export const products = [
   {
     id: 'space',
     name: 'SpaceWiz',
-    version: 'v0.6.4',
+    version: 'v0.6.6',
     task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     blurb: 'Find large files and folders',
@@ -71,14 +71,17 @@ export const products = [
       linux: {
         primary: ['DEB for x64', 'spacewiz-linux-x64.deb'],
         installers: [['RPM for x64', 'spacewiz-linux-x64.rpm']],
-        portable: [['Tar archive for x64', 'spacewiz-x86_64-unknown-linux-gnu.tar.gz']],
+        portable: [
+          ['AppImage for x64', 'spacewiz-linux-x64.AppImage'],
+          ['Tar archive for x64', 'spacewiz-x86_64-unknown-linux-gnu.tar.gz'],
+        ],
       },
     },
   },
   {
     id: 'search',
     name: 'SearchWiz',
-    version: 'v0.4.4',
+    version: 'v0.4.6',
     task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     blurb: 'Search by file or folder name',
@@ -108,14 +111,17 @@ export const products = [
       linux: {
         primary: ['DEB for x64', 'searchwiz-linux-x64.deb'],
         installers: [['RPM for x64', 'searchwiz-linux-x64.rpm']],
-        portable: [['Tar archive for x64', 'searchwiz-linux-x64.tar.gz']],
+        portable: [
+          ['AppImage for x64', 'searchwiz-linux-x64.AppImage'],
+          ['Tar archive for x64', 'searchwiz-linux-x64.tar.gz'],
+        ],
       },
     },
   },
   {
     id: 'copy',
     name: 'CopyWiz',
-    version: 'v0.5.0',
+    version: 'v0.5.2',
     task: 'Copy and verify files',
     summary: 'Copy files from the desktop or terminal with optional BLAKE3 verification and a report of what could not be preserved.',
     blurb: 'Copy files with optional verification',
@@ -158,6 +164,8 @@ export const products = [
           ['RPM for ARM64', 'copywiz-linux-arm64.rpm'],
         ],
         portable: [
+          ['AppImage for x64', 'copywiz-linux-x64.AppImage'],
+          ['AppImage for ARM64', 'copywiz-linux-arm64.AppImage'],
           ['Tar archive for x64', 'copywiz-linux-x64.tar.gz'],
           ['Tar archive for ARM64', 'copywiz-linux-arm64.tar.gz'],
         ],
@@ -167,7 +175,7 @@ export const products = [
   {
     id: 'zip',
     name: 'ZipWiz',
-    version: 'v0.3.7',
+    version: 'v0.3.8',
     task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     blurb: 'Create, inspect and extract archives',
@@ -215,6 +223,8 @@ export const products = [
           ['RPM for ARM64', 'zipwiz-linux-arm64.rpm'],
         ],
         portable: [
+          ['AppImage for x64', 'zipwiz-linux-x64.AppImage'],
+          ['AppImage for ARM64', 'zipwiz-linux-arm64.AppImage'],
           ['Tar archive for x64', 'zipwiz-linux-x64.tar.gz'],
           ['Tar archive for ARM64', 'zipwiz-linux-arm64.tar.gz'],
           ['CLI tar archive for x64', 'zipwiz-linux-x64-cli.tar.gz'],
@@ -283,7 +293,7 @@ export const products = [
   archiveRelease({
     id: 'api',
     name: 'ApiWiz',
-    version: 'v0.2.0',
+    version: 'v0.2.2',
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     blurb: 'Send and inspect HTTP requests',
@@ -355,7 +365,7 @@ export const products = [
   archiveRelease({
     id: 'task',
     name: 'TaskWiz',
-    version: 'v0.1.0',
+    version: 'v0.2.0',
     task: 'Monitor running processes',
     summary: 'Compare CPU, memory and disk activity by process on your desktop or in a terminal.',
     blurb: 'Monitor running processes',
