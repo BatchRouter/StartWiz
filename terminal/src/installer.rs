@@ -447,7 +447,10 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
                 "exewiz" => " or run ewiz in a new terminal",
                 _ => "",
             };
-            output.line(&format!("Open {} from the Start menu{command}.", release.name));
+            output.line(&format!(
+                "Open {} from the Start menu{command}.",
+                release.name
+            ));
         }
         Method::Portable(entry_point) => {
             let destination = portable.context("Portable install directory is missing")?;
@@ -748,7 +751,12 @@ mod tests {
         assert_eq!(apps, ["ShellWiz", "FileWiz", "KeyWiz"]);
         // An installer that already handles PATH and the Start menu is left alone.
         for name in [
-            "ZipWiz", "SpaceWiz", "SearchWiz", "CopyWiz", "StoreWiz", "ExeWiz",
+            "ZipWiz",
+            "SpaceWiz",
+            "SearchWiz",
+            "CopyWiz",
+            "StoreWiz",
+            "ExeWiz",
         ] {
             let release = RELEASES.iter().find(|r| r.name == name).unwrap();
             assert!(matches!(release.launch, Launch::None), "{name}");
