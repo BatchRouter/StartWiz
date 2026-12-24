@@ -590,7 +590,7 @@ fn add_to_path(
     }
 
     let expand = |entry: &str| pathenv::expand_variables(entry, &|name| env::var(name).ok());
-    let old = pathenv::read_user_path(hide_console)?;
+    let old = pathenv::read_user_path()?;
     let update = pathenv::merge_path(
         &old,
         &pathenv::PathChange {
