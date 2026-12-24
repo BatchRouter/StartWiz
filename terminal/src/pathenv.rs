@@ -3,9 +3,9 @@
 //!
 //! The decisions are pure functions so they are tested on every platform. Only the small
 //! `system` module at the bottom touches the registry, the shell or the desktop, and only on
-//! Windows. It needs no extra crates: `reg.exe` and PowerShell (both already used by the
-//! installer) read and write the registry value and create the shortcut, and one `user32`
-//! call broadcasts the change.
+//! Windows. It needs no extra crates: one `advapi32` call reads the registry value, `reg.exe`
+//! and PowerShell (both already used by the installer) write it and create the shortcut, and
+//! one `user32` call broadcasts the change.
 #![cfg_attr(not(windows), allow(dead_code))]
 
 /// One edit of the user PATH.
@@ -138,25 +138,6 @@ pub fn expand_variables(text: &str, lookup: &dyn Fn(&str) -> Option<String>) -> 
     result
 }
 
-/// The `Path` value in `reg query` output. `reg` prints REG_EXPAND_SZ data unexpanded.
-pub fn parse_reg_path(output: &str) -> Option<String> {
-    output.lines().find_map(|line| {
-        let line = line.trim_start();
-        let (name, rest) = line.split_once(char::is_whitespace)?;
-        if !name.eq_ignore_ascii_case("Path") {
-            return None;
-        }
-        let rest = rest.trim_start();
-        let (kind, value) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
-        kind.starts_with("REG_").then(|| {
-            value
-                .trim_start()
-                .trim_end_matches(['\r', '\n'])
-                .to_string()
-        })
-    })
-}
-
 /// The first `major.minor.patch` in a command's output, such as `mcpwiz 0.1.1`.
 pub fn parse_version(text: &str) -> Option<(u64, u64, u64)> {
     text.split(|c: char| !(c.is_ascii_digit() || c == '.'))
@@ -171,43 +152,88 @@ pub use system::{broadcast_environment_change, create_shortcut, read_user_path, 
 
 #[cfg(windows)]
 mod system {
-    use super::super::configure_console as configure;
-    use super::parse_reg_path;
-    use anyhow::{Context, Result, ensure};
+    use super::super::{configure_console as configure, powershell, windows_program};
+    use anyhow::{Context, Result, bail, ensure};
     use std::os::windows::ffi::OsStrExt;
     use std::path::Path;
-    use std::process::Command;
 
-    fn reg(args: &[&str], hide_console: bool) -> Result<std::process::Output> {
-        configure(&mut Command::new("reg.exe"), hide_console)
+    pub(super) fn reg(args: &[&str], hide_console: bool) -> Result<std::process::Output> {
+        configure(&mut windows_program("reg.exe"), hide_console)
             .args(args)
             .output()
             .context("Could not start reg.exe")
     }
 
+    #[link(name = "advapi32")]
+    unsafe extern "system" {
+        fn RegGetValueW(
+            key: isize,
+            subkey: *const u16,
+            value: *const u16,
+            flags: u32,
+            kind: *mut u32,
+            data: *mut u16,
+            size: *mut u32,
+        ) -> u32;
+    }
+
+    fn wide(text: &str) -> Vec<u16> {
+        text.encode_utf16().chain(Some(0)).collect()
+    }
+
     /// The raw, unexpanded user PATH. A missing value is an empty PATH, but a failed read is an
     /// error: writing back a guess would erase the user's entries.
-    pub fn read_user_path(hide_console: bool) -> Result<String> {
-        let output = reg(&["query", r"HKCU\Environment", "/v", "Path"], hide_console)?;
-        if output.status.success() {
-            return parse_reg_path(&String::from_utf8_lossy(&output.stdout))
-                .context("Could not read the user PATH value");
+    pub fn read_user_path() -> Result<String> {
+        read_path_value("Environment")
+    }
+
+    /// Read `Path` as UTF-16. `reg.exe` prints it in the console code page, which loses letters
+    /// such as those in a user's folder name, and the result is written back.
+    pub(super) fn read_path_value(subkey: &str) -> Result<String> {
+        const HKEY_CURRENT_USER: isize = 0x8000_0001_u32 as i32 as isize;
+        const STRING_UNEXPANDED: u32 = 0x1000_0006; // RRF_NOEXPAND | REG_EXPAND_SZ | REG_SZ
+        const ERROR_FILE_NOT_FOUND: u32 = 2;
+        const ERROR_MORE_DATA: u32 = 234;
+        let (subkey, value) = (wide(subkey), wide("Path"));
+        let mut data = vec![0u16; 4096];
+        loop {
+            let mut size = u32::try_from(data.len() * 2)?;
+            // SAFETY: both names are NUL-terminated, `size` is the length of `data` in bytes,
+            // and every pointer outlives the call.
+            let status = unsafe {
+                RegGetValueW(
+                    HKEY_CURRENT_USER,
+                    subkey.as_ptr(),
+                    value.as_ptr(),
+                    STRING_UNEXPANDED,
+                    std::ptr::null_mut(),
+                    data.as_mut_ptr(),
+                    &mut size,
+                )
+            };
+            match status {
+                0 => {
+                    let end = data.iter().position(|&unit| unit == 0);
+                    return String::from_utf16(&data[..end.unwrap_or(data.len())])
+                        .context("The user PATH is not valid text");
+                }
+                ERROR_FILE_NOT_FOUND => return Ok(String::new()),
+                ERROR_MORE_DATA => data.resize(data.len() * 2, 0),
+                code => bail!("Could not read the user PATH value (error {code})"),
+            }
         }
-        let listing = reg(&["query", r"HKCU\Environment"], hide_console)?;
-        ensure!(listing.status.success(), "Could not read HKCU\\Environment");
-        ensure!(
-            parse_reg_path(&String::from_utf8_lossy(&listing.stdout)).is_none(),
-            "Could not read the user PATH value"
-        );
-        Ok(String::new())
     }
 
     /// Store the user PATH as REG_EXPAND_SZ, so `%VAR%` entries keep working.
     pub fn write_user_path(value: &str, hide_console: bool) -> Result<()> {
+        write_path_value(r"HKCU\Environment", value, hide_console)
+    }
+
+    pub(super) fn write_path_value(key: &str, value: &str, hide_console: bool) -> Result<()> {
         let output = reg(
             &[
                 "add",
-                r"HKCU\Environment",
+                key,
                 "/v",
                 "Path",
                 "/t",
@@ -270,9 +296,9 @@ mod system {
         if let Some(parent) = shortcut.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        let mut command = Command::new("powershell.exe");
+        let mut command = powershell();
         command
-            .args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"])
+            .arg("-Command")
             .arg(concat!(
                 "$ErrorActionPreference = 'Stop'; ",
                 "$link = (New-Object -ComObject WScript.Shell).CreateShortcut($env:STARTWIZ_LINK); ",
@@ -425,23 +451,6 @@ mod tests {
     }
 
     #[test]
-    fn reads_the_raw_value_from_reg_output() {
-        let output = "\r\nHKEY_CURRENT_USER\\Environment\r\n    Path    REG_EXPAND_SZ    %USERPROFILE%\\bin;C:\\Program Files\\Git\\cmd;\r\n\r\n";
-        assert_eq!(
-            parse_reg_path(output).as_deref(),
-            Some(r"%USERPROFILE%\bin;C:\Program Files\Git\cmd;")
-        );
-        let plain = "HKEY_CURRENT_USER\\Environment\n    PATH    REG_SZ    C:\\a\n    TEMP    REG_EXPAND_SZ    C:\\t\n";
-        assert_eq!(parse_reg_path(plain).as_deref(), Some(r"C:\a"));
-        let empty = "    Path    REG_SZ    \n";
-        assert_eq!(parse_reg_path(empty).as_deref(), Some(""));
-        // Another variable, or a name that only starts with Path, is not the PATH.
-        assert_eq!(parse_reg_path("    TEMP    REG_EXPAND_SZ    C:\\t\n"), None);
-        assert_eq!(parse_reg_path("    Path Extra    REG_SZ    C:\\t\n"), None);
-        assert_eq!(parse_reg_path(""), None);
-    }
-
-    #[test]
     fn finds_a_version_in_command_output() {
         assert_eq!(parse_version("mcpwiz 0.1.1"), Some((0, 1, 1)));
         assert_eq!(parse_version("McpWiz v0.2.10 (abc)\n"), Some((0, 2, 10)));
@@ -453,9 +462,29 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
+    fn a_path_survives_reading_and_writing_letter_for_letter() {
+        // A key of its own: never writes the real PATH.
+        let subkey = format!(r"Software\StartWiz-Test-{}", std::process::id());
+        let key = format!(r"HKCU\{subkey}");
+        assert_eq!(system::read_path_value(&subkey).unwrap(), "");
+        let long = r"C:\Users\Zoë\東京;".repeat(500);
+        for path in [
+            r"%USERPROFILE%\bin;C:\Users\Zoë\東京\bin;C:\100%\",
+            &long,
+            "",
+        ] {
+            system::write_path_value(&key, path, true).unwrap();
+            let read = system::read_path_value(&subkey);
+            assert_eq!(read.expect("read the value back"), path);
+        }
+        system::reg(&["delete", &key, "/f"], true).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
     fn reads_this_machines_user_path_and_creates_a_shortcut() {
         // Read-only: never writes the real registry.
-        let path = read_user_path(true).expect("read the user PATH");
+        let path = read_user_path().expect("read the user PATH");
         assert!(!path.contains('\0'));
 
         let directory = tempfile::tempdir().unwrap();

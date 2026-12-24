@@ -108,11 +108,18 @@ include!("installer_catalog.rs");
 #[path = "pathenv.rs"]
 mod pathenv;
 
+/// A program from the Windows system folder, named in full. For a bare name, Windows first
+/// looks in the folder StartWiz was opened from, which is often a shared Downloads folder.
+fn windows_program(path: &str) -> Command {
+    let windows = env::var_os("SystemRoot").map_or_else(|| r"C:\Windows".into(), PathBuf::from);
+    Command::new(windows.join("System32").join(path))
+}
+
 #[cfg(windows)]
 fn windows_preview_available(hide_console: bool) -> bool {
     // Windows 11 still identifies itself as OS version 10.0. Use its build number.
     // https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information
-    configure_console(&mut Command::new("reg.exe"), hide_console)
+    configure_console(&mut windows_program("reg.exe"), hide_console)
         .args([
             "query",
             r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion",
@@ -269,7 +276,7 @@ impl Output<'_> {
 }
 
 fn powershell() -> Command {
-    let mut command = Command::new("powershell.exe");
+    let mut command = windows_program(r"WindowsPowerShell\v1.0\powershell.exe");
     command.args(["-NoLogo", "-NoProfile", "-NonInteractive"]);
     command
 }
@@ -373,30 +380,34 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
         "Downloading {} {}…",
         release.name, release.version
     ));
+    let mut curl = if cfg!(windows) {
+        windows_program("curl.exe")
+    } else {
+        Command::new("curl")
+    };
     output.run(
-        Command::new(if cfg!(windows) { "curl.exe" } else { "curl" })
-            .args([
-                "-q",
-                "--fail",
-                "--silent",
-                "--show-error",
-                "--location",
-                "--proto",
-                "=https",
-                "--proto-redir",
-                "=https",
-                "--retry",
-                "2",
-                "--connect-timeout",
-                "15",
-                "--max-time",
-                "240",
-                "--max-filesize",
-                &recipe.size.to_string(),
-                "--output",
-            ])
-            .arg(&file)
-            .arg(&url),
+        curl.args([
+            "-q",
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "--retry",
+            "2",
+            "--connect-timeout",
+            "15",
+            "--max-time",
+            "240",
+            "--max-filesize",
+            &recipe.size.to_string(),
+            "--output",
+        ])
+        .arg(&file)
+        .arg(&url),
         "curl download",
     )?;
     verify(&file, recipe)?;
@@ -579,7 +590,7 @@ fn add_to_path(
     }
 
     let expand = |entry: &str| pathenv::expand_variables(entry, &|name| env::var(name).ok());
-    let old = pathenv::read_user_path(hide_console)?;
+    let old = pathenv::read_user_path()?;
     let update = pathenv::merge_path(
         &old,
         &pathenv::PathChange {
@@ -734,6 +745,30 @@ mod tests {
         for name in ["ZipWiz", "SpaceWiz", "SearchWiz", "CopyWiz"] {
             let release = RELEASES.iter().find(|r| r.name == name).unwrap();
             assert!(matches!(release.launch, Launch::None), "{name}");
+        }
+    }
+
+    #[test]
+    fn windows_programs_come_from_the_system_folder() {
+        for command in [
+            windows_program("curl.exe"),
+            windows_program("reg.exe"),
+            powershell(),
+        ] {
+            let program = Path::new(command.get_program());
+            assert!(
+                program
+                    .components()
+                    .any(|part| part.as_os_str() == "System32"),
+                "{}",
+                program.display()
+            );
+            #[cfg(windows)]
+            assert!(
+                program.is_absolute() && program.is_file(),
+                "{}",
+                program.display()
+            );
         }
     }
 
