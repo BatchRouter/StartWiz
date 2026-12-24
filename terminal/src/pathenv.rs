@@ -171,15 +171,14 @@ pub use system::{broadcast_environment_change, create_shortcut, read_user_path, 
 
 #[cfg(windows)]
 mod system {
-    use super::super::configure_console as configure;
+    use super::super::{configure_console as configure, powershell, windows_program};
     use super::parse_reg_path;
     use anyhow::{Context, Result, ensure};
     use std::os::windows::ffi::OsStrExt;
     use std::path::Path;
-    use std::process::Command;
 
     fn reg(args: &[&str], hide_console: bool) -> Result<std::process::Output> {
-        configure(&mut Command::new("reg.exe"), hide_console)
+        configure(&mut windows_program("reg.exe"), hide_console)
             .args(args)
             .output()
             .context("Could not start reg.exe")
@@ -270,9 +269,9 @@ mod system {
         if let Some(parent) = shortcut.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        let mut command = Command::new("powershell.exe");
+        let mut command = powershell();
         command
-            .args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"])
+            .arg("-Command")
             .arg(concat!(
                 "$ErrorActionPreference = 'Stop'; ",
                 "$link = (New-Object -ComObject WScript.Shell).CreateShortcut($env:STARTWIZ_LINK); ",
