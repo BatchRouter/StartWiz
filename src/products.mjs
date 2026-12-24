@@ -235,6 +235,51 @@ export const products = [
     },
   },
   {
+    id: 'store',
+    name: 'StoreWiz',
+    version: 'v0.1.0',
+    task: 'Find and update apps',
+    summary: 'Find apps packed as .ewz files, install them with one click and keep them up to date. StoreWiz sets up ExeWiz by itself.',
+    blurb: 'Find, install and update apps',
+    keywords: 'app store package manager software library download update remove uninstall ewz',
+    related: ['exe', 'Pack your own app with ExeWiz'],
+    checksums: 'SHA256SUMS',
+    unixInstallUrl: 'https://github.com/BatchRouter/StoreWiz/releases/download/v0.1.0/install.sh',
+    downloads: {
+      windows: {
+        primary: ['Setup for x64', 'storewiz-windows-x64-setup.exe'],
+        installers: [['Setup for ARM64', 'storewiz-windows-arm64-setup.exe']],
+        portable: [
+          ['ZIP for x64', 'storewiz-windows-x64.zip'],
+          ['ZIP for ARM64', 'storewiz-windows-arm64.zip'],
+        ],
+        installScript: false,
+      },
+      macos: {
+        primary: ['Universal DMG', 'storewiz-macos-universal.dmg'],
+        portable: [
+          ['Tar archive for Apple silicon', 'storewiz-macos-apple-silicon.tar.gz'],
+          ['Tar archive for Intel', 'storewiz-macos-intel.tar.gz'],
+        ],
+      },
+      linux: {
+        primary: ['DEB for x64', 'storewiz-linux-x64.deb'],
+        installers: [
+          ['RPM for x64', 'storewiz-linux-x64.rpm'],
+          ['DEB for ARM64', 'storewiz-linux-arm64.deb'],
+          ['RPM for ARM64', 'storewiz-linux-arm64.rpm'],
+        ],
+        portable: [
+          ['AppImage for x64', 'storewiz-linux-x64.AppImage'],
+          ['AppImage for ARM64', 'storewiz-linux-arm64.AppImage'],
+          ['Tar archive for x64', 'storewiz-linux-x64.tar.gz'],
+          ['Tar archive for ARM64', 'storewiz-linux-arm64.tar.gz'],
+        ],
+        requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
+      },
+    },
+  },
+  {
     id: 'mcp',
     name: 'McpWiz',
     version: 'v0.3.0',
