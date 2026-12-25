@@ -76,7 +76,7 @@ export const products = [
   {
     id: 'space',
     name: 'SpaceWiz',
-    version: 'v0.6.6',
+    version: 'v0.6.7',
     task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     blurb: 'Find large files and folders',
@@ -116,7 +116,7 @@ export const products = [
   {
     id: 'search',
     name: 'SearchWiz',
-    version: 'v0.4.6',
+    version: 'v0.4.7',
     task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     blurb: 'Search by file or folder name',
@@ -156,7 +156,7 @@ export const products = [
   {
     id: 'copy',
     name: 'CopyWiz',
-    version: 'v0.5.2',
+    version: 'v0.5.3',
     task: 'Copy and verify files',
     summary: 'Copy files from the desktop or terminal with optional BLAKE3 verification and a report of what could not be preserved.',
     blurb: 'Copy files with optional verification',
@@ -210,7 +210,7 @@ export const products = [
   {
     id: 'zip',
     name: 'ZipWiz',
-    version: 'v0.3.8',
+    version: 'v0.3.9',
     task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     blurb: 'Create, inspect and extract archives',
@@ -358,9 +358,9 @@ export const products = [
   {
     id: 'mcp',
     name: 'McpWiz',
-    version: 'v0.3.0',
+    version: 'v0.4.0',
     task: 'Connect an MCP client',
-    summary: 'Find guides for all 18 Wiz projects and use installed Wiz commands from an MCP client. Workspace tools start in read-only mode.',
+    summary: 'Find guides for all 20 Wiz projects and use installed Wiz commands from an MCP client. Workspace tools start in read-only mode.',
     blurb: 'Use Wiz commands from an MCP client',
     keywords: 'codex claude agent stdio mcp server workspace archive search bundle',
     icon: 'mcpwiz-mark.svg',
@@ -368,29 +368,29 @@ export const products = [
     windowsLaunch: cli('mcpwiz', 'McpWiz'),
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
     checksums: 'SHA256SUMS',
-    additionalAssets: [['MCP Bundle for compatible clients', 'mcpwiz-0.3.0.mcpb']],
+    additionalAssets: [['MCP Bundle for compatible clients', 'mcpwiz-0.4.0.mcpb']],
     scoop: {
       package: 'mcpwiz',
       architecture: 'Windows x64 or ARM64',
       scope: 'Installs the mcpwiz command. Use the client setup guide to connect it to your MCP client.',
     },
-    unixInstallUrl: 'https://github.com/BatchRouter/McpWiz/releases/download/v0.3.0/install.sh',
+    unixInstallUrl: 'https://github.com/BatchRouter/McpWiz/releases/download/v0.4.0/install.sh',
     unixVersionFlag: '',
     unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
     downloads: {
       windows: {
-        primary: ['ZIP for x64', 'mcpwiz-0.3.0-x86_64-pc-windows-msvc.zip'],
-        portable: [['ZIP for ARM64', 'mcpwiz-0.3.0-aarch64-pc-windows-msvc.zip']],
+        primary: ['ZIP for x64', 'mcpwiz-0.4.0-x86_64-pc-windows-msvc.zip'],
+        portable: [['ZIP for ARM64', 'mcpwiz-0.4.0-aarch64-pc-windows-msvc.zip']],
         installScript: false,
       },
       macos: {
-        primary: ['Tar archive for Apple silicon', 'mcpwiz-0.3.0-aarch64-apple-darwin.tar.gz'],
-        portable: [['Tar archive for Intel', 'mcpwiz-0.3.0-x86_64-apple-darwin.tar.gz']],
+        primary: ['Tar archive for Apple silicon', 'mcpwiz-0.4.0-aarch64-apple-darwin.tar.gz'],
+        portable: [['Tar archive for Intel', 'mcpwiz-0.4.0-x86_64-apple-darwin.tar.gz']],
         requirements: 'Requires macOS 12 or later.',
       },
       linux: {
-        primary: ['Tar archive for x64', 'mcpwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz'],
-        portable: [['Tar archive for ARM64', 'mcpwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz']],
+        primary: ['Tar archive for x64', 'mcpwiz-0.4.0-x86_64-unknown-linux-gnu.tar.gz'],
+        portable: [['Tar archive for ARM64', 'mcpwiz-0.4.0-aarch64-unknown-linux-gnu.tar.gz']],
         requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
       },
     },
@@ -398,7 +398,7 @@ export const products = [
   archiveRelease({
     id: 'disk',
     name: 'DiskWiz',
-    version: 'v0.2.0',
+    version: 'v0.2.1',
     task: 'Inspect disks and partitions',
     summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
     blurb: 'Inspect disks and plan partitions',
@@ -414,7 +414,7 @@ export const products = [
   archiveRelease({
     id: 'api',
     name: 'ApiWiz',
-    version: 'v0.2.2',
+    version: 'v0.2.3',
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     blurb: 'Send and inspect HTTP requests',
@@ -429,7 +429,7 @@ export const products = [
   archiveRelease({
     id: 'grep',
     name: 'GrepWiz',
-    version: 'v0.2.0',
+    version: 'v0.2.1',
     task: 'Search inside files',
     summary: 'Search the contents of files and streams, preview replacements and export structured matches.',
     blurb: 'Search text in files and streams',
@@ -444,7 +444,7 @@ export const products = [
   archiveRelease({
     id: 'hash',
     name: 'HashWiz',
-    version: 'v0.2.0',
+    version: 'v0.2.1',
     task: 'Check hashes and duplicates',
     summary: 'Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.',
     blurb: 'Compute and verify file checksums',
@@ -458,7 +458,7 @@ export const products = [
   archiveRelease({
     id: 'watch',
     name: 'WatchWiz',
-    version: 'v0.2.0',
+    version: 'v0.2.1',
     task: 'Watch a folder for changes',
     summary: 'Stream file and folder changes from the terminal as readable lines or JSON events.',
     blurb: 'Watch for file and folder changes',
@@ -472,7 +472,7 @@ export const products = [
   archiveRelease({
     id: 'bench',
     name: 'BenchWiz',
-    version: 'v0.2.0',
+    version: 'v0.2.1',
     task: 'Time commands and file I/O',
     summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
     blurb: 'Measure command and disk I/O timings',
@@ -486,7 +486,7 @@ export const products = [
   archiveRelease({
     id: 'task',
     name: 'TaskWiz',
-    version: 'v0.2.0',
+    version: 'v0.2.1',
     task: 'Monitor running processes',
     summary: 'Compare CPU, memory and disk activity by process on your desktop or in a terminal.',
     blurb: 'Monitor running processes',
@@ -534,7 +534,7 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'shellwiz',
     name: 'ShellWiz',
-    version: 'v0.1.13',
+    version: 'v0.1.14',
     summary: 'Replace the Windows taskbar, open tray apps and search active services. Manage settings, network and audio.',
     blurb: 'Replace the Windows taskbar',
     keywords: 'desktop shell taskbar start menu launcher windows 11 x64 previews end task settings network wifi audio mixer tray icons windows services process id pid',
@@ -542,7 +542,7 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'filewiz',
     name: 'FileWiz',
-    version: 'v0.1.3',
+    version: 'v0.1.5',
     summary: 'Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.',
     blurb: 'Browse and preview files in tabs',
     keywords: 'file manager explorer folders tabs windows 11 x64',
@@ -550,7 +550,7 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'keywiz',
     name: 'KeyWiz',
-    version: 'v0.1.3',
+    version: 'v0.1.4',
     summary: 'Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.',
     blurb: 'Edit ShellWiz keyboard shortcuts',
     keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64',
@@ -560,26 +560,26 @@ export const windowsPreviews = [
 export const developerResources = [{
   id: 'docwiz',
   name: 'DocWiz',
-  version: 'v0.2.1',
+  version: 'v0.2.2',
   summary: 'Find install steps, examples and manuals for the Wiz suite. Keep the offline ZIP for use without a connection.',
   keywords: 'docs documentation manuals guides help offline mcp clients',
   guide: '',
   checksums: 'SHA256SUMS',
   prerelease: false,
-  assets: [['Offline manuals ZIP', 'docwiz-v0.2.1.zip']],
+  assets: [['Offline manuals ZIP', 'docwiz-v0.2.2.zip']],
 }, {
   id: 'designwiz',
   name: 'DesignWiz',
-  version: 'v0.6.0',
+  version: 'v0.7.0',
   summary: 'Browse 263 Wiz Sunset icons, including 21 product and suite marks. Explore palettes, accessible web controls and Settings patterns.',
   keywords: 'developer design system css web patterns typography themes accessibility sunset icons windows ico svg',
   guide: '#wiz-sunset',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Windows icons and SVGs', 'Wiz-Sunset-0.6.0.zip'],
-    ['Offline gallery ZIP', 'DesignWiz-gallery-0.6.0.zip'],
-    ['npm package tarball', 'batchrouter-designwiz-0.6.0.tgz'],
+    ['Windows icons and SVGs', 'Wiz-Sunset-0.7.0.zip'],
+    ['Offline gallery ZIP', 'DesignWiz-gallery-0.7.0.zip'],
+    ['npm package tarball', 'batchrouter-designwiz-0.7.0.tgz'],
   ],
 }];
 
