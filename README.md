@@ -122,6 +122,8 @@ To reproduce the release files, put the six terminal binaries and two Linux AppI
 EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
 ```
 
+To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.
+
 ## The Wiz family
 
 - [SpaceWiz](https://batchrouter.github.io/SpaceWiz/) explores disk usage and helps review cleanup.
