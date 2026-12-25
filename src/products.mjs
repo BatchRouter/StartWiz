@@ -129,7 +129,7 @@ export const products = [
   {
     id: 'copy',
     name: 'CopyWiz',
-    version: 'v0.5.5',
+    version: 'v0.5.6',
     task: 'Copy and verify files',
     summary: 'Copy files from the desktop or terminal with optional BLAKE3 verification and a report of what could not be preserved.',
     blurb: 'Copy files with optional verification',
@@ -185,7 +185,7 @@ export const products = [
   {
     id: 'zip',
     name: 'ZipWiz',
-    version: 'v0.3.11',
+    version: 'v0.3.12',
     task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     blurb: 'Create, inspect and extract archives',
