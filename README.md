@@ -129,6 +129,7 @@ EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
 - [CopyWiz](https://batchrouter.github.io/CopyWiz/) copies files with optional verification.
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
 - [SortWiz](https://batchrouter.github.io/SortWiz/) sorts files into folders by what is in them.
+- [BootWiz](https://batchrouter.github.io/BootWiz/) writes images to USB sticks and memory cards.
 - [StoreWiz](https://batchrouter.github.io/StoreWiz/) finds, installs and updates apps from a public library.
 - [ExeWiz](https://batchrouter.github.io/ExeWiz/) runs and builds portable `.ewz` apps.
 - [McpWiz](https://batchrouter.github.io/McpWiz/) connects MCP clients to local Wiz tools and supports read-only workspace access.
