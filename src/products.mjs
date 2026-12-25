@@ -534,7 +534,7 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'shellwiz',
     name: 'ShellWiz',
-    version: 'v0.1.15',
+    version: 'v0.1.16',
     summary: 'Replace the Windows taskbar, open tray apps and search active services. Manage settings, network and audio.',
     blurb: 'Replace the Windows taskbar',
     keywords: 'desktop shell taskbar start menu launcher windows 11 x64 previews end task settings network wifi audio mixer tray icons windows services process id pid',

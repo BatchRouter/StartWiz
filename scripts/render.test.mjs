@@ -104,7 +104,7 @@ test('links the independent Windows preview releases and developer downloads in 
   assert.ok(previews && resources);
   assert.match(resources, /263 Wiz Sunset icons, including 21 product and suite marks/);
   assert.match(previews, /Windows 11 x64 previews/);
-  const expectedVersions = { ShellWiz: 'v0.1.15', FileWiz: 'v0.1.6', KeyWiz: 'v0.1.5' };
+  const expectedVersions = { ShellWiz: 'v0.1.16', FileWiz: 'v0.1.6', KeyWiz: 'v0.1.5' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
   for (const [name, version] of Object.entries(expectedVersions)) {
     const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
