@@ -21,12 +21,13 @@ const targets = {
 };
 
 /**
- * The files BuildWiz makes for an app. `archive` names the ZIP or tar archive of a system, for
- * apps that had other names before. `eachMac` adds a disk image for each kind of Mac.
+ * The files BuildWiz makes for an app. `archive` and `appImage` name those files for a system,
+ * for apps that had other names before. `eachMac` adds a disk image for each kind of Mac.
  */
-const buildFiles = (product, { archive, eachMac = false, installScript = true } = {}) => {
+const buildFiles = (product, { archive, appImage, eachMac = false, installScript = true } = {}) => {
   const name = product.toLowerCase();
   archive ??= (system) => `${name}-${system}`;
+  appImage ??= (system) => `${name}-${system}`;
   const ewz = ['EWZ for ExeWiz', `${product}-Setup.ewz`];
   return {
     windows: {
@@ -62,8 +63,8 @@ const buildFiles = (product, { archive, eachMac = false, installScript = true } 
         ewz,
       ],
       portable: [
-        ['AppImage for x64', `${name}-linux-x64.AppImage`],
-        ['AppImage for ARM64', `${name}-linux-arm64.AppImage`],
+        ['AppImage for x64', `${appImage('linux-x64')}.AppImage`],
+        ['AppImage for ARM64', `${appImage('linux-arm64')}.AppImage`],
         ['Tar archive for x64', `${archive('linux-x64')}.tar.gz`],
         ['Tar archive for ARM64', `${archive('linux-arm64')}.tar.gz`],
       ],
@@ -75,6 +76,7 @@ const buildFiles = (product, { archive, eachMac = false, installScript = true } 
 /** An app whose archives and install scripts name the version and the Rust target. */
 function archiveRelease(product) {
   const name = product.name.toLowerCase();
+  const archive = (system) => `${name}-${product.version.slice(1)}-${targets[system]}`;
   return {
     ...product,
     icon: `${name}-mark.svg`,
@@ -83,7 +85,8 @@ function archiveRelease(product) {
     windowsInstallRequirements: 'Use 64-bit PowerShell and curl.exe on Windows.',
     unixVersionFlag: '',
     unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
-    downloads: buildFiles(product.name, { archive: (system) => `${name}-${product.version.slice(1)}-${targets[system]}` }),
+    // An installed ApiWiz AppImage looks for updates under the name it had from the start.
+    downloads: buildFiles(product.name, { archive, appImage: name === 'apiwiz' ? archive : undefined }),
   };
 }
 
