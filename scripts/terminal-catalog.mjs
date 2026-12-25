@@ -35,7 +35,7 @@ function stableRecipe(product, [os, arch, label, target]) {
   const lower = name.toLowerCase();
   const arm64 = arch === 'aarch64';
   const windows = os === 'windows';
-  if (arm64 && os !== 'macos' && !['CopyWiz', 'ZipWiz', 'SortWiz', 'BootWiz', 'StoreWiz', 'ExeWiz', 'McpWiz'].includes(name)) return null;
+  if (arm64 && os !== 'macos' && !['CopyWiz', 'ZipWiz', 'SortWiz', 'StoreWiz', 'ExeWiz', 'McpWiz'].includes(name)) return null;
 
   let payload;
   let kind;
@@ -53,7 +53,7 @@ function stableRecipe(product, [os, arch, label, target]) {
   } else if (name === 'SearchWiz') {
     payload = windows ? 'searchwiz-windows-x64-setup.exe'
       : os === 'linux' ? 'searchwiz-linux-x64.tar.gz' : `searchwiz-macos-${label}.dmg`;
-  } else if (['SortWiz', 'BootWiz', 'StoreWiz'].includes(name)) {
+  } else if (['SortWiz', 'StoreWiz'].includes(name)) {
     payload = windows ? `${lower}-windows-${label}-setup.exe` : `${lower}-${os}-${label}.tar.gz`;
     if (windows) kind = 'Setup';
   } else if (name === 'ExeWiz') {

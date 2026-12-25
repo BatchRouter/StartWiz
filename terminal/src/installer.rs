@@ -721,22 +721,20 @@ mod tests {
 
     #[test]
     fn filters_previews_and_architectures() {
-        assert_eq!(compatible("windows", "x86_64", false).count(), 16);
-        assert_eq!(compatible("windows", "x86_64", true).count(), 19);
+        assert_eq!(compatible("windows", "x86_64", false).count(), 15);
+        assert_eq!(compatible("windows", "x86_64", true).count(), 18);
         for os in ["linux", "windows"] {
             let arm: Vec<_> = compatible(os, "aarch64", true)
                 .map(|(release, _)| release.name)
                 .collect();
             assert_eq!(
                 arm,
-                [
-                    "CopyWiz", "ZipWiz", "SortWiz", "BootWiz", "StoreWiz", "ExeWiz", "McpWiz"
-                ]
+                ["CopyWiz", "ZipWiz", "SortWiz", "StoreWiz", "ExeWiz", "McpWiz"]
             );
         }
-        assert_eq!(compatible("linux", "x86_64", true).count(), 16);
-        assert_eq!(compatible("macos", "aarch64", true).count(), 16);
-        assert_eq!(compatible("macos", "x86_64", true).count(), 16);
+        assert_eq!(compatible("linux", "x86_64", true).count(), 15);
+        assert_eq!(compatible("macos", "aarch64", true).count(), 15);
+        assert_eq!(compatible("macos", "x86_64", true).count(), 15);
         assert!(compatible("windows", "x86", true).next().is_none());
     }
 
@@ -828,7 +826,6 @@ mod tests {
             "SearchWiz",
             "CopyWiz",
             "SortWiz",
-            "BootWiz",
             "StoreWiz",
             "ExeWiz",
         ] {
