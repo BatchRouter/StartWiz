@@ -41,8 +41,7 @@ test('leads with the versioned universal installer and keeps both terminal comma
 });
 
 test('offers one universal installer and sends each tool to its own releases page', () => {
-  const allInstallers = [...page.matchAll(/href="([^"]+\/[^/"]+-Setup\.ewz)"/g)].map(([, url]) => url);
-  assert.deepEqual(allInstallers, [startWiz.asset('StartWiz-Setup.ewz')]);
+  assert.equal(page.split(startWiz.asset('StartWiz-Setup.ewz')).length, 2);
   for (const product of [...products, ...windowsPreviews]) {
     const card = page.match(new RegExp(`<article class="product ${product.id}"[\\s\\S]+?</article>`))?.[0];
     assert.ok(card);
@@ -52,7 +51,9 @@ test('offers one universal installer and sends each tool to its own releases pag
     assert.ok(native > button && button >= 0, product.name);
     assert.ok(card.includes(`aria-label="Download ${product.name} from its GitHub releases"`));
     assert.ok(card.includes(`>Download ${product.name}</a>`));
-    assert.ok(!card.includes('-Setup.ewz'), product.name);
+    // ExeWiz opens .ewz files, so it cannot come as one.
+    const ewz = productUrls(product).asset(`${product.name}-Setup.ewz`);
+    assert.equal(card.includes(`href="${ewz}"`), product.name !== 'ExeWiz', product.name);
     if (product.prerelease) assert.match(card, /Requires Windows 11 x64/);
   }
   const rerendered = renderPage(template, '9.8.7');
@@ -104,7 +105,7 @@ test('links the independent Windows preview releases and developer downloads in 
   assert.ok(previews && resources);
   assert.match(resources, /263 Wiz Sunset icons, including 21 product and suite marks/);
   assert.match(previews, /Windows 11 x64 previews/);
-  const expectedVersions = { ShellWiz: 'v0.1.16', FileWiz: 'v0.1.6', KeyWiz: 'v0.1.5' };
+  const expectedVersions = { ShellWiz: 'v0.1.16', FileWiz: 'v0.2.0', KeyWiz: 'v0.2.0' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
   for (const [name, version] of Object.entries(expectedVersions)) {
     const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
@@ -188,7 +189,7 @@ test('verifies preview and developer downloads against their release checksums',
     };
   };
   for (const preview of windowsPreviews) {
-    assert.equal(await verify(preview, fixture(preview)), 1);
+    assert.equal(await verify(preview, fixture(preview)), preview.assets.length);
   }
   const [preview] = windowsPreviews;
   await assert.rejects(verify(preview, fixture(preview, { prerelease: false })), /Expected a pre-release/);
@@ -198,7 +199,7 @@ test('verifies preview and developer downloads against their release checksums',
   assert.equal(await verify(docWiz, fixture(docWiz)), 1);
   await assert.rejects(verify(docWiz, fixture(docWiz, { prerelease: true })), /Expected a stable release/);
   const omitHash = 'batchrouter-designwiz-0.7.0.tgz';
-  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.6\.0\.tgz/);
+  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.7\.0\.tgz/);
 });
 
 test('renders copy controls with fixed product, platform and command method values', () => {
@@ -260,9 +261,11 @@ test('links the seven versioned archives and their positional installer commands
     assert.ok(page.includes(`href="#product-${product.id}"`));
     for (const filename of [
       'x86_64-pc-windows-msvc.zip',
+      'aarch64-pc-windows-msvc.zip',
       'aarch64-apple-darwin.tar.gz',
       'x86_64-apple-darwin.tar.gz',
       'x86_64-unknown-linux-gnu.tar.gz',
+      'aarch64-unknown-linux-gnu.tar.gz',
     ]) {
       assert.ok(card.includes(`href="${prefix}${filename}"`), filename);
     }
@@ -313,10 +316,9 @@ test('links the exact McpWiz archives, install commands, and client setup in its
   assert.ok(card.includes('href="https://batchrouter.github.io/McpWiz/#connect"'));
   assert.ok(card.includes(`href="${release}SHA256SUMS"`));
   assert.ok(card.includes(`href="${release}mcpwiz-${version}.mcpb"`));
-  for (const [platform, [primary, alternate]] of Object.entries(archives)) {
+  for (const [platform, files] of Object.entries(archives)) {
     const pane = card.split(`class="platform-download ${platform}">`)[1].split('\n            </div>')[0];
-    assert.ok(pane.includes(`class="primary" href="${release}${primary}"`));
-    assert.ok(pane.includes(`href="${release}${alternate}"`));
+    for (const file of files) assert.ok(pane.includes(`href="${release}${file}"`), file);
     if (platform === 'windows') {
       assert.ok(pane.includes('<code>scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json</code>'));
       assert.ok(pane.includes('Windows x64 or ARM64'));
@@ -333,7 +335,7 @@ test('links the exact McpWiz archives, install commands, and client setup in its
 test('pins McpWiz Scoop to both catalog ZIPs with both CLI names and a desktop shortcut', async () => {
   const manifest = JSON.parse(await readFile(new URL('../bucket/mcpwiz.json', import.meta.url), 'utf8'));
   const product = products.find(({ name }) => name === 'McpWiz');
-  const { primary, portable } = product.downloads.windows;
+  const { portable } = product.downloads.windows;
   const { asset, site } = productUrls(product);
 
   assert.deepEqual(Object.keys(manifest).sort(), ['architecture', 'bin', 'description', 'homepage', 'license', 'shortcuts', 'version']);
@@ -341,9 +343,9 @@ test('pins McpWiz Scoop to both catalog ZIPs with both CLI names and a desktop s
   assert.equal(manifest.homepage, site);
   assert.equal(manifest.license, 'Apache-2.0');
   assert.deepEqual(manifest.bin, ['mwz.exe', 'mcpwiz.exe']);
-  assert.deepEqual(manifest.shortcuts, [['mwz.exe', 'McpWiz', 'desktop']]);
+  assert.deepEqual(manifest.shortcuts, [['mcpwiz-desktop.exe', 'McpWiz']]);
   assert.deepEqual(Object.keys(manifest.architecture).sort(), ['64bit', 'arm64']);
-  for (const [architecture, [, filename]] of [['64bit', primary], ['arm64', portable[0]]]) {
+  for (const [architecture, [, filename]] of [['64bit', portable[0]], ['arm64', portable[1]]]) {
     const pin = manifest.architecture[architecture];
     assert.deepEqual(Object.keys(pin).sort(), ['hash', 'url']);
     assert.equal(pin.url, asset(filename));
