@@ -7,7 +7,7 @@ static RELEASES: &[Release] = &[
         blurb: "Find large files and folders",
         summary: "See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.",
         repository: "https://github.com/BatchRouter/SpaceWiz",
-        version: "v0.6.4",
+        version: "v0.6.6",
         preview: false,
         launch: Launch::None,
         recipes: &[
@@ -23,7 +23,7 @@ static RELEASES: &[Release] = &[
         blurb: "Search by file or folder name",
         summary: "Find files and folders by name from a local index, on your desktop or in your terminal.",
         repository: "https://github.com/BatchRouter/SearchWiz",
-        version: "v0.4.4",
+        version: "v0.4.6",
         preview: false,
         launch: Launch::None,
         recipes: &[
@@ -39,7 +39,7 @@ static RELEASES: &[Release] = &[
         blurb: "Copy files with optional verification",
         summary: "Copy files from the desktop or terminal with optional BLAKE3 verification and a report of what could not be preserved.",
         repository: "https://github.com/BatchRouter/CopyWiz",
-        version: "v0.5.0",
+        version: "v0.5.2",
         preview: false,
         launch: Launch::None,
         recipes: &[
@@ -57,12 +57,12 @@ static RELEASES: &[Release] = &[
         blurb: "Create, inspect and extract archives",
         summary: "Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.",
         repository: "https://github.com/BatchRouter/ZipWiz",
-        version: "v0.3.7",
+        version: "v0.3.8",
         preview: false,
         launch: Launch::None,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Setup, "zipwiz-windows-x64-setup.exe", 10314009, "2842a2454cb7097e250325da495e6d6698a33559effde8691db3135665506504"),
-            Recipe::new("windows", "aarch64", Method::Setup, "zipwiz-windows-arm64-setup.exe", 9525379, "bbd7ddc759706a02ff3455a190b2d3eb40eabfb56f5e712488fc510473d62930"),
+            Recipe::new("windows", "x86_64", Method::Setup, "zipwiz-windows-x64-setup.exe", 10312700, "af548d5c9428fa2016150bbebcbf630509abb8977ae06de3db56f3e7edbb5072"),
+            Recipe::new("windows", "aarch64", Method::Setup, "zipwiz-windows-arm64-setup.exe", 9524492, "247a9aaaf9829badeea252155f3477caa2d2eae00c1fe7d0924447ddca6f335c"),
             Recipe::new("macos", "x86_64", Method::Shell("--version"), "install.sh", 9290, "a00585db2436ab80b13301fd476bc1dda71708c01af7d7e00a1d3cc49fadf9e4"),
             Recipe::new("macos", "aarch64", Method::Shell("--version"), "install.sh", 9290, "a00585db2436ab80b13301fd476bc1dda71708c01af7d7e00a1d3cc49fadf9e4"),
             Recipe::new("linux", "x86_64", Method::Shell("--version"), "install.sh", 9290, "a00585db2436ab80b13301fd476bc1dda71708c01af7d7e00a1d3cc49fadf9e4"),
@@ -109,7 +109,7 @@ static RELEASES: &[Release] = &[
         blurb: "Send and inspect HTTP requests",
         summary: "Build HTTP requests and inspect response status, headers and body in a local API client.",
         repository: "https://github.com/BatchRouter/ApiWiz",
-        version: "v0.2.0",
+        version: "v0.2.2",
         preview: false,
         launch: Launch::Cli { command: "apiwiz", legacy_dir: None },
         recipes: &[
@@ -189,7 +189,7 @@ static RELEASES: &[Release] = &[
         blurb: "Monitor running processes",
         summary: "Compare CPU, memory and disk activity by process on your desktop or in a terminal.",
         repository: "https://github.com/BatchRouter/TaskWiz",
-        version: "v0.1.0",
+        version: "v0.2.0",
         preview: false,
         launch: Launch::Cli { command: "taskwiz", legacy_dir: None },
         recipes: &[

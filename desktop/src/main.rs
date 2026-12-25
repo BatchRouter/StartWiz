@@ -111,7 +111,7 @@ fn main() -> Result<()> {
     eframe::run_native(
         TITLE,
         eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default()
+            viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
                 .with_inner_size([500.0, 530.0])
                 .with_min_inner_size([400.0, 408.0])
                 .with_icon(window_icon()?),
