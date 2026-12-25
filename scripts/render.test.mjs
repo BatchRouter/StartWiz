@@ -122,11 +122,11 @@ test('links the independent Windows preview releases and developer downloads in 
   const designWiz = 'https://github.com/BatchRouter/DesignWiz/releases';
   for (const url of [
     'https://batchrouter.github.io/DesignWiz/#wiz-sunset',
-    `${designWiz}/tag/v0.6.0`,
-    `${designWiz}/download/v0.6.0/Wiz-Sunset-0.6.0.zip`,
-    `${designWiz}/download/v0.6.0/DesignWiz-gallery-0.6.0.zip`,
-    `${designWiz}/download/v0.6.0/batchrouter-designwiz-0.6.0.tgz`,
-    `${designWiz}/download/v0.6.0/SHA256SUMS`,
+    `${designWiz}/tag/v0.7.0`,
+    `${designWiz}/download/v0.7.0/Wiz-Sunset-0.7.0.zip`,
+    `${designWiz}/download/v0.7.0/DesignWiz-gallery-0.7.0.zip`,
+    `${designWiz}/download/v0.7.0/batchrouter-designwiz-0.7.0.tgz`,
+    `${designWiz}/download/v0.7.0/SHA256SUMS`,
   ]) assert.ok(resources.includes(`href="${url}"`), url);
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   const docUrls = productUrls(docWiz);
@@ -197,7 +197,7 @@ test('verifies preview and developer downloads against their release checksums',
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   assert.equal(await verify(docWiz, fixture(docWiz)), 1);
   await assert.rejects(verify(docWiz, fixture(docWiz, { prerelease: true })), /Expected a stable release/);
-  const omitHash = 'batchrouter-designwiz-0.6.0.tgz';
+  const omitHash = 'batchrouter-designwiz-0.7.0.tgz';
   await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.6\.0\.tgz/);
 });
 
