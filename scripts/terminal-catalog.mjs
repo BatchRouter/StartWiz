@@ -5,6 +5,9 @@ import { products, scriptFor, windowsPreviews } from '../src/products.mjs';
 const releaseRoot = 'https://github.com/BatchRouter';
 const pinsFile = new URL('../terminal/catalog-pins.json', import.meta.url);
 const rustFile = new URL('../terminal/src/installer_catalog.rs', import.meta.url);
+// These publish without GitHub's release lock, so that releases stay quick. The pinned digests
+// still cover the file StartWiz downloads, but not what an install script downloads after that.
+const unlockedReleases = ['ExeWiz', 'TaskWiz'];
 const [mode, ...names] = process.argv.slice(2);
 if (!['--check', '--refresh', '--generate'].includes(mode) || (mode !== '--refresh' && names.length)) {
   throw new Error('Use --check to verify, --generate to render from checked pins, or --refresh [Product ...] to read published digests.');
@@ -104,8 +107,8 @@ async function refresh(product) {
     throw new Error(`${name} ${version} has unexpected release metadata`);
   }
   // An install script checks its download against the list in the same release, so that list
-  // must not change either.
-  if (!release.immutable) throw new Error(`${name} ${version} is not an immutable release`);
+  // must not change either. The tools in unlockedReleases are the exception.
+  if (!release.immutable && !unlockedReleases.includes(name)) throw new Error(`${name} ${version} is not an immutable release`);
   const assets = new Map(release.assets.map((asset) => [asset.name, asset]));
   const manifest = Buffer.from(await (await fetchChecked(`${base}/${checksums}`)).arrayBuffer());
   const manifestDigest = createHash('sha256').update(manifest).digest('hex');
