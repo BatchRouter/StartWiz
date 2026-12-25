@@ -37,6 +37,41 @@ const cli = (command, legacyDir) => ({ kind: 'cli', command, ...(legacyDir ? { l
 // A portable desktop app needs a Start menu shortcut so people can find it.
 const gui = () => ({ kind: 'gui' });
 
+/** The files of the apps that share one release workflow. */
+const sameFiles = (name) => ({
+  windows: {
+    primary: ['Setup for x64', `${name}-windows-x64-setup.exe`],
+    installers: [['Setup for ARM64', `${name}-windows-arm64-setup.exe`]],
+    portable: [
+      ['ZIP for x64', `${name}-windows-x64.zip`],
+      ['ZIP for ARM64', `${name}-windows-arm64.zip`],
+    ],
+    installScript: false,
+  },
+  macos: {
+    primary: ['Universal DMG', `${name}-macos-universal.dmg`],
+    portable: [
+      ['Tar archive for Apple silicon', `${name}-macos-apple-silicon.tar.gz`],
+      ['Tar archive for Intel', `${name}-macos-intel.tar.gz`],
+    ],
+  },
+  linux: {
+    primary: ['DEB for x64', `${name}-linux-x64.deb`],
+    installers: [
+      ['RPM for x64', `${name}-linux-x64.rpm`],
+      ['DEB for ARM64', `${name}-linux-arm64.deb`],
+      ['RPM for ARM64', `${name}-linux-arm64.rpm`],
+    ],
+    portable: [
+      ['AppImage for x64', `${name}-linux-x64.AppImage`],
+      ['AppImage for ARM64', `${name}-linux-arm64.AppImage`],
+      ['Tar archive for x64', `${name}-linux-x64.tar.gz`],
+      ['Tar archive for ARM64', `${name}-linux-arm64.tar.gz`],
+    ],
+    requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
+  },
+});
+
 export const products = [
   {
     id: 'space',
@@ -235,6 +270,19 @@ export const products = [
     },
   },
   {
+    id: 'sort',
+    name: 'SortWiz',
+    version: 'v0.1.0',
+    task: 'Sort files into folders',
+    summary: 'Sorts a folder full of photos, music, films and documents into folders by what is in them. It shows every move first and can put everything back.',
+    blurb: 'Sort files into folders',
+    keywords: 'file organizer rename photos exif music tags films series documents duplicates downloads folder cleanup metadata undo',
+    related: ['copy', 'Copy folders with CopyWiz'],
+    checksums: 'SHA256SUMS',
+    unixInstallUrl: 'https://github.com/BatchRouter/SortWiz/releases/download/v0.1.0/install.sh',
+    downloads: sameFiles('sortwiz'),
+  },
+  {
     id: 'store',
     name: 'StoreWiz',
     version: 'v0.1.0',
@@ -245,39 +293,7 @@ export const products = [
     related: ['exe', 'Pack your own app with ExeWiz'],
     checksums: 'SHA256SUMS',
     unixInstallUrl: 'https://github.com/BatchRouter/StoreWiz/releases/download/v0.1.0/install.sh',
-    downloads: {
-      windows: {
-        primary: ['Setup for x64', 'storewiz-windows-x64-setup.exe'],
-        installers: [['Setup for ARM64', 'storewiz-windows-arm64-setup.exe']],
-        portable: [
-          ['ZIP for x64', 'storewiz-windows-x64.zip'],
-          ['ZIP for ARM64', 'storewiz-windows-arm64.zip'],
-        ],
-        installScript: false,
-      },
-      macos: {
-        primary: ['Universal DMG', 'storewiz-macos-universal.dmg'],
-        portable: [
-          ['Tar archive for Apple silicon', 'storewiz-macos-apple-silicon.tar.gz'],
-          ['Tar archive for Intel', 'storewiz-macos-intel.tar.gz'],
-        ],
-      },
-      linux: {
-        primary: ['DEB for x64', 'storewiz-linux-x64.deb'],
-        installers: [
-          ['RPM for x64', 'storewiz-linux-x64.rpm'],
-          ['DEB for ARM64', 'storewiz-linux-arm64.deb'],
-          ['RPM for ARM64', 'storewiz-linux-arm64.rpm'],
-        ],
-        portable: [
-          ['AppImage for x64', 'storewiz-linux-x64.AppImage'],
-          ['AppImage for ARM64', 'storewiz-linux-arm64.AppImage'],
-          ['Tar archive for x64', 'storewiz-linux-x64.tar.gz'],
-          ['Tar archive for ARM64', 'storewiz-linux-arm64.tar.gz'],
-        ],
-        requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
-      },
-    },
+    downloads: sameFiles('storewiz'),
   },
   {
     id: 'exe',
