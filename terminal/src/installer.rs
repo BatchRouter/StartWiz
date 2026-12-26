@@ -724,12 +724,27 @@ mod tests {
         assert_eq!(compatible("windows", "x86_64", false).count(), 15);
         assert_eq!(compatible("windows", "x86_64", true).count(), 18);
         for os in ["linux", "windows"] {
-            let arm: Vec<_> = compatible(os, "aarch64", true)
+            let arm: Vec<_> = compatible(os, "aarch64", false)
                 .map(|(release, _)| release.name)
                 .collect();
             assert_eq!(
                 arm,
-                ["CopyWiz", "ZipWiz", "SortWiz", "StoreWiz", "ExeWiz", "McpWiz"]
+                [
+                    "SpaceWiz",
+                    "SearchWiz",
+                    "CopyWiz",
+                    "ZipWiz",
+                    "SortWiz",
+                    "StoreWiz",
+                    "ExeWiz",
+                    "McpWiz",
+                    "ApiWiz",
+                    "GrepWiz",
+                    "HashWiz",
+                    "WatchWiz",
+                    "BenchWiz",
+                    "TaskWiz",
+                ]
             );
         }
         assert_eq!(compatible("linux", "x86_64", true).count(), 15);
@@ -765,7 +780,7 @@ mod tests {
                 .all(|(_, reason)| *reason == "Needs Windows 11")
         );
         let arm = catalog_on("windows", "aarch64", true);
-        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 5);
+        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 16);
         assert!(
             arm.iter()
                 .all(|tool| tool.available() != tool.action.is_empty())
