@@ -62,5 +62,12 @@ jobs:
           persist-credentials: false
       - run: cargo test --locked --manifest-path terminal/Cargo.toml --all-targets
       - run: cargo test --locked --manifest-path desktop/Cargo.toml --all-targets
+      - name: Check that the programs bring the Visual C++ runtime along
+        run: |
+          cargo build --locked --manifest-path terminal/Cargo.toml
+          cargo build --locked --manifest-path desktop/Cargo.toml --bin startwiz-setup
+          $found = Get-Item terminal/target/debug/startwiz.exe, desktop/target/debug/startwiz-setup.exe |
+            Select-String -SimpleMatch 'vcruntime140', 'msvcp140' -List
+          if ($found) { throw "A fresh Windows cannot start $($found.Path -join ', ')." }
       - run: |
           $null = [scriptblock]::Create((Get-Content -Raw src/install.ps1))
