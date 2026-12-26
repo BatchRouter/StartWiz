@@ -110,6 +110,37 @@ for repo, description, short_name in (
     }
 
 
+# Windows apps with their own names. An app without a command line has no shim.
+for repo, description, commands, app, archive, prerelease in (
+    ("SortWiz", "Sort a folder full of files into folders by what is in them.",
+     ["sortwiz.exe"], "sortwiz.exe", "sortwiz-windows-{cpu}.zip", False),
+    ("StoreWiz", "Find an app, install it with one click and keep it up to date.",
+     [], "storewiz.exe", "storewiz-windows-{cpu}.zip", False),
+    ("ExeWiz", "Run, install and build apps packed in one .ewz file.",
+     ["ewiz.exe"], "ExeWiz.exe", "ExeWiz-{version}-windows-{cpu}.zip", False),
+    ("FileWiz", "Open folders in tabs, preview files and stay on the keyboard.",
+     ["filewiz.exe"], "filewiz.exe", "FileWiz-windows-{cpu}.zip", True),
+    ("KeyWiz", "Give the ShellWiz actions you use most a shortcut of their own.",
+     [], "keywiz.exe", "KeyWiz-windows-{cpu}.zip", True),
+    ("ShellWiz", "Replace the Windows taskbar with one you can arrange yourself.",
+     [], "ShellWiz.exe", "ShellWiz-windows-{cpu}.zip", True),
+):
+    # ShellWiz has no ARM64 build.
+    cpus = {"64bit": "x64"} if repo == "ShellWiz" else {"64bit": "x64", "arm64": "arm64"}
+    PRODUCTS[repo.lower()] = {
+        "repo": repo,
+        "description": description,
+        "license": "Apache-2.0",
+        "checksums": "SHA256SUMS",
+        "archives": {
+            architecture: archive.replace("{cpu}", cpu) for architecture, cpu in cpus.items()
+        },
+        "bin": commands,
+        "shortcuts": [[app, repo]],
+        "prerelease": prerelease,
+    }
+
+
 def open_url(url):
     request = Request(url, headers={"User-Agent": "StartWiz-manifest-verifier"})
     # Authenticate metadata only. The public file downloads stay anonymous.
@@ -137,8 +168,9 @@ def package_spec(spec, tag):
 
 
 def verify_executables(archive_path, machine, spec):
-    console = spec["bin"][:]
-    graphical = [shortcut[0] for shortcut in spec.get("shortcuts", []) if shortcut[0] not in console]
+    # A desktop app can also be a command; it stays a windowed program.
+    graphical = [shortcut[0] for shortcut in spec.get("shortcuts", [])]
+    console = [command for command in spec["bin"] if command not in graphical]
     if backend_executable := spec.get("backend_executable"):
         console.append(backend_executable)
     with ZipFile(archive_path) as archive:
@@ -171,16 +203,19 @@ def verify_release(product, spec, requested_tag, temp):
     repo = spec["repo"]
     if requested_tag and not re.fullmatch(r"v\d+\.\d+\.\d+", requested_tag):
         raise ValueError(f"{repo}: expected a vX.Y.Z release tag")
+    prerelease = spec.get("prerelease", False)
+    if prerelease and not requested_tag:
+        raise ValueError(f"{repo}: name the preview with --version, as GitHub's latest skips it")
     release_ref = f"tags/{requested_tag}" if requested_tag else "latest"
     with open_url(f"https://api.github.com/repos/BatchRouter/{repo}/releases/{release_ref}") as response:
         release = json.load(response)
     tag = release["tag_name"]
     if (
-        release["draft"] or release["prerelease"] or not release["published_at"]
+        release["draft"] or release["prerelease"] != prerelease or not release["published_at"]
         or not re.fullmatch(r"v\d+\.\d+\.\d+", tag)
         or (requested_tag and tag != requested_tag)
     ):
-        raise ValueError(f"{repo}: expected a public, stable, versioned release")
+        raise ValueError(f"{repo}: expected a public, versioned release of the right kind")
     spec = package_spec(spec, tag)
     assets = {asset["name"]: asset for asset in release["assets"]}
     checksums = spec["checksums"]
@@ -193,8 +228,9 @@ def verify_release(product, spec, requested_tag, temp):
         "homepage": f"https://batchrouter.github.io/{repo}/",
         "license": spec["license"],
         "architecture": {},
-        "bin": spec["bin"],
     }
+    if spec["bin"]:
+        manifest["bin"] = spec["bin"]
     if "shortcuts" in spec:
         manifest["shortcuts"] = spec["shortcuts"]
     for architecture, filename_template in spec["archives"].items():
