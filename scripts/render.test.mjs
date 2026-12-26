@@ -54,7 +54,10 @@ test('offers one universal installer and sends each tool to its own releases pag
     // ExeWiz opens .ewz files, so it cannot come as one. DiskWiz has one from 0.2.1.
     const ewz = productUrls(product).asset(`${product.name}-Setup.ewz`);
     assert.equal(card.includes(`href="${ewz}"`), !['ExeWiz', 'DiskWiz'].includes(product.name), product.name);
-    if (product.prerelease) assert.match(card, /Requires Windows 11 x64/);
+    if (product.prerelease) {
+      const processors = product.name === 'ShellWiz' ? 'x64' : 'x64 or ARM64';
+      assert.ok(card.includes(`Requires Windows 11 on ${processors}.`), product.name);
+    }
   }
   const rerendered = renderPage(template, '9.8.7');
   assert.ok(rerendered.includes('https://github.com/BatchRouter/StartWiz/releases/download/v9.8.7/StartWiz-Setup.ewz'));
@@ -91,7 +94,7 @@ test('describes the complete crawlable catalog in the page schema', () => {
   assert.ok(page.includes('aria-controls="catalog-products catalog-previews catalog-resources"'));
   assert.equal((page.match(/data-search="/g) ?? []).length, releaseCatalog.length);
   for (const { item } of schema.mainEntity.itemListElement.slice(products.length, products.length + windowsPreviews.length)) {
-    assert.deepEqual(item.operatingSystem, ['Windows 11 x64']);
+    assert.deepEqual(item.operatingSystem, item.name === 'ShellWiz' ? ['Windows 11 x64'] : ['Windows 11 x64', 'Windows 11 ARM64']);
   }
   for (const { item } of schema.mainEntity.itemListElement.slice(-developerResources.length)) {
     assert.equal(item['@type'], 'WebApplication');
@@ -104,7 +107,7 @@ test('links the independent Windows preview releases and developer downloads in 
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   assert.ok(previews && resources);
   assert.match(resources, /263 Wiz Sunset icons, including 21 product and suite marks/);
-  assert.match(previews, /Windows 11 x64 previews/);
+  assert.match(previews, /Windows 11 previews/);
   const expectedVersions = { ShellWiz: 'v0.1.16', FileWiz: 'v0.2.0', KeyWiz: 'v0.2.0' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
   for (const [name, version] of Object.entries(expectedVersions)) {
