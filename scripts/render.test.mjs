@@ -51,9 +51,9 @@ test('offers one universal installer and sends each tool to its own releases pag
     assert.ok(native > button && button >= 0, product.name);
     assert.ok(card.includes(`aria-label="Download ${product.name} from its GitHub releases"`));
     assert.ok(card.includes(`>Download ${product.name}</a>`));
-    // ExeWiz opens .ewz files, so it cannot come as one.
+    // ExeWiz opens .ewz files, so it cannot come as one. DiskWiz has one from 0.2.1.
     const ewz = productUrls(product).asset(`${product.name}-Setup.ewz`);
-    assert.equal(card.includes(`href="${ewz}"`), product.name !== 'ExeWiz', product.name);
+    assert.equal(card.includes(`href="${ewz}"`), !['ExeWiz', 'DiskWiz'].includes(product.name), product.name);
     if (product.prerelease) assert.match(card, /Requires Windows 11 x64/);
   }
   const rerendered = renderPage(template, '9.8.7');
@@ -261,11 +261,11 @@ test('links the seven versioned archives and their positional installer commands
     assert.ok(page.includes(`href="#product-${product.id}"`));
     for (const filename of [
       'x86_64-pc-windows-msvc.zip',
-      'aarch64-pc-windows-msvc.zip',
       'aarch64-apple-darwin.tar.gz',
       'x86_64-apple-darwin.tar.gz',
       'x86_64-unknown-linux-gnu.tar.gz',
-      'aarch64-unknown-linux-gnu.tar.gz',
+      // DiskWiz has ARM64 files from 0.2.1.
+      ...(name === 'DiskWiz' ? [] : ['aarch64-pc-windows-msvc.zip', 'aarch64-unknown-linux-gnu.tar.gz']),
     ]) {
       assert.ok(card.includes(`href="${prefix}${filename}"`), filename);
     }
