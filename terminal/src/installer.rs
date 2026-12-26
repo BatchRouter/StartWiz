@@ -514,7 +514,7 @@ pub fn install_with_output(tool: &Tool, output: &mut Output<'_>) -> Result<()> {
                 "exewiz" => " or run ewiz in a new terminal",
                 _ => "",
             };
-            output.line(&format!(
+            output.line(format!(
                 "Open {} from the Start menu{command}.",
                 release.name
             ));
