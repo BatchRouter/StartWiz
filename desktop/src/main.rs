@@ -108,10 +108,10 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
-    eframe::run_native(
+    wiz_ui::start::run(
         TITLE,
         eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default()
+            viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
                 .with_inner_size([500.0, 530.0])
                 .with_min_inner_size([400.0, 408.0])
                 .with_icon(window_icon()?),
@@ -119,7 +119,7 @@ fn main() -> Result<()> {
         },
         Box::new(move |creation| Ok(Box::new(ui::Setup::new(&creation.egui_ctx, tools, entry)))),
     )
-    .map_err(|error| anyhow::anyhow!("{TITLE} could not open: {error}"))
+    .map_err(anyhow::Error::msg)
 }
 
 #[cfg(test)]

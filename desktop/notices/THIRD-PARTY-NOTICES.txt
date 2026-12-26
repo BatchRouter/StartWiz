@@ -1,6 +1,6 @@
 Wiz UI
 See CoreWiz-LICENSE.txt and Wiz-UI-NOTICE.txt.
-Sources are from https://github.com/BatchRouter/CoreWiz/tree/1fa481a1c7085cf87942520ec73e61e03dbf0997
+Sources are from https://github.com/BatchRouter/CoreWiz/tree/9498a7c296a7e24be325511460eaaaef43cf908c
 
 Wiz Inter
 See Inter-LICENSE.txt. CoreWiz ships an Inter 4.1 subset for desktop apps.

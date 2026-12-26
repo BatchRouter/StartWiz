@@ -80,10 +80,10 @@ function productMark(name) {
 }
 
 function renderExeWiz(product, installerAsset) {
-  const { name, prerelease } = product;
+  const { name, prerelease, processors } = product;
   return `            <div class="exewiz-download">
               <a class="primary" href="https://github.com/BatchRouter/${name}/releases/latest" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>
-              ${prerelease ? '<p class="preview-requirements">Requires Windows 11 x64.</p>' : ''}
+              ${prerelease ? `<p class="preview-requirements">Requires Windows 11 on ${processors.join(' or ')}.</p>` : ''}
             </div>`;
 }
 
@@ -123,14 +123,10 @@ ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n
 }
 
 function renderArtifact(product, installerAsset) {
-  const { id, name, version, summary, keywords, assets, prerelease, checksums, guide = '', website } = product;
+  const { id, name, version, summary, keywords, assets, prerelease, checksums, guide = '' } = product;
   const { source, site, manual, release, asset } = productUrls(product);
-  // A tool with its own install page (ExeWiz's one-line install) leads with it; the files follow.
-  const install = website
-    ? [`              <a class="primary" href="${escape(website)}" aria-label="${escape(`Install ${name} from its website`)}">Install ${name}</a>`]
-    : [];
-  const links = install.concat(assets.map(([label, filename], index) =>
-    `              <a${index === 0 && !website ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`));
+  const links = assets.map(([label, filename], index) =>
+    `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
   const manualLink = `\n              <a href="${manual}">${name} manual</a>`;
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, summary, keywords].join(' '))}">
@@ -168,13 +164,13 @@ function addCatalogSchema(template) {
         '@type': 'ListItem',
         position: index + 1,
         item: {
-          '@type': developerResources.includes(product) && !product.operatingSystems ? 'WebApplication' : 'SoftwareApplication',
+          '@type': developerResources.includes(product) ? 'WebApplication' : 'SoftwareApplication',
           name: product.name,
           description: product.summary,
           url: productUrls(product).site,
           softwareVersion: product.version.slice(1),
-          operatingSystem: product.operatingSystems ?? (windowsPreviews.includes(product) ? ['Windows 11 x64']
-            : product.downloads ? platforms.map(({ name }) => name) : undefined),
+          operatingSystem: windowsPreviews.includes(product) ? product.processors.map((name) => `Windows 11 ${name}`)
+            : product.downloads ? platforms.map(({ name }) => name) : undefined,
         },
       })),
     };

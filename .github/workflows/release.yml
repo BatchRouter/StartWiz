@@ -74,6 +74,10 @@ jobs:
           [[ "$generic" == 'Choose tools'* ]]
           [[ "$focused" == 'Review ZipWiz '* ]]
           cp "$setup" "binaries/setup/startwiz-setup-$PLATFORM$suffix"
+          if [[ "$PLATFORM" == windows-* ]] && grep -laiE 'vcruntime140|msvcp140' binaries/*/*.exe; then
+            echo '::error::A fresh Windows cannot start these programs, they need the Visual C++ runtime.'
+            exit 1
+          fi
       - name: Build and verify the AppImage
         if: runner.os == 'Linux'
         run: |

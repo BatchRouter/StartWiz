@@ -4,32 +4,6 @@ export const platforms = [
   { id: 'linux', name: 'Linux', hashCommand: "sha256sum 'filename'" },
 ];
 
-function archiveRelease(product) {
-  const archive = `${product.name.toLowerCase()}-${product.version.slice(1)}`;
-  return {
-    ...product,
-    icon: `${product.name.toLowerCase()}-mark.svg`,
-    checksums: 'SHA256SUMS',
-    windowsVersionFlag: '',
-    windowsInstallRequirements: 'Use 64-bit PowerShell and curl.exe on x64 Windows.',
-    unixVersionFlag: '',
-    unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
-    downloads: {
-      windows: {
-        primary: ['ZIP for x64', `${archive}-x86_64-pc-windows-msvc.zip`],
-      },
-      macos: {
-        primary: ['Tar archive for Apple silicon', `${archive}-aarch64-apple-darwin.tar.gz`],
-        portable: [['Tar archive for Intel', `${archive}-x86_64-apple-darwin.tar.gz`]],
-      },
-      linux: {
-        primary: ['Tar archive for x64', `${archive}-x86_64-unknown-linux-gnu.tar.gz`],
-        requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
-      },
-    },
-  };
-}
-
 // How a Windows install is reached once StartWiz has finished (terminal/src/installer.rs reads this
 // from the generated catalog): a command-line tool needs its folder on PATH under `command`;
 // `legacyDir` names a %LOCALAPPDATA% folder that older standalone installs used.
@@ -37,85 +11,125 @@ const cli = (command, legacyDir) => ({ kind: 'cli', command, ...(legacyDir ? { l
 // A portable desktop app needs a Start menu shortcut so people can find it.
 const gui = () => ({ kind: 'gui' });
 
+const targets = {
+  'windows-x64': 'x86_64-pc-windows-msvc',
+  'windows-arm64': 'aarch64-pc-windows-msvc',
+  'macos-apple-silicon': 'aarch64-apple-darwin',
+  'macos-intel': 'x86_64-apple-darwin',
+  'linux-x64': 'x86_64-unknown-linux-gnu',
+  'linux-arm64': 'aarch64-unknown-linux-gnu',
+};
+
+/**
+ * The files BuildWiz makes for an app. `archive` and `appImage` name those files for a system,
+ * for apps that had other names before. `eachMac` adds a disk image for each kind of Mac.
+ */
+const buildFiles = (product, { archive, appImage, eachMac = false, installScript = true } = {}) => {
+  const name = product.toLowerCase();
+  archive ??= (system) => `${name}-${system}`;
+  appImage ??= (system) => `${name}-${system}`;
+  const ewz = ['EWZ for ExeWiz', `${product}-Setup.ewz`];
+  return {
+    windows: {
+      primary: ['Setup for x64', `${name}-windows-x64-setup.exe`],
+      installers: [['Setup for ARM64', `${name}-windows-arm64-setup.exe`], ewz],
+      portable: [
+        ['ZIP for x64', `${archive('windows-x64')}.zip`],
+        ['ZIP for ARM64', `${archive('windows-arm64')}.zip`],
+      ],
+      ...(installScript ? {} : { installScript }),
+    },
+    macos: {
+      primary: ['Universal DMG', `${name}-macos-universal.dmg`],
+      installers: [
+        ...(eachMac ? [
+          ['DMG for Apple silicon', `${name}-macos-apple-silicon.dmg`],
+          ['DMG for Intel', `${name}-macos-intel.dmg`],
+        ] : []),
+        ['Universal PKG', `${name}-macos-universal.pkg`],
+        ewz,
+      ],
+      portable: [
+        ['Tar archive for Apple silicon', `${archive('macos-apple-silicon')}.tar.gz`],
+        ['Tar archive for Intel', `${archive('macos-intel')}.tar.gz`],
+      ],
+    },
+    linux: {
+      primary: ['DEB for x64', `${name}-linux-x64.deb`],
+      installers: [
+        ['RPM for x64', `${name}-linux-x64.rpm`],
+        ['DEB for ARM64', `${name}-linux-arm64.deb`],
+        ['RPM for ARM64', `${name}-linux-arm64.rpm`],
+        ewz,
+      ],
+      portable: [
+        ['AppImage for x64', `${appImage('linux-x64')}.AppImage`],
+        ['AppImage for ARM64', `${appImage('linux-arm64')}.AppImage`],
+        ['Tar archive for x64', `${archive('linux-x64')}.tar.gz`],
+        ['Tar archive for ARM64', `${archive('linux-arm64')}.tar.gz`],
+      ],
+      requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
+    },
+  };
+};
+
+/** An app whose archives and install scripts name the version and the Rust target. */
+function archiveRelease(product) {
+  const name = product.name.toLowerCase();
+  const archive = (system) => `${name}-${product.version.slice(1)}-${targets[system]}`;
+  return {
+    ...product,
+    icon: `${name}-mark.svg`,
+    checksums: 'SHA256SUMS',
+    windowsVersionFlag: '',
+    windowsInstallRequirements: 'Use 64-bit PowerShell and curl.exe on Windows.',
+    unixVersionFlag: '',
+    unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
+    // An installed ApiWiz AppImage looks for updates under the name it had from the start.
+    downloads: buildFiles(product.name, { archive, appImage: name === 'apiwiz' ? archive : undefined }),
+  };
+}
+
 export const products = [
   {
     id: 'space',
     name: 'SpaceWiz',
-    version: 'v0.6.4',
+    version: 'v0.7.0',
     task: 'See what fills a drive',
     summary: 'See what’s taking up disk space with a live map of your files and folders. Review caches and installed apps.',
     blurb: 'Find large files and folders',
     keywords: 'disk space analyzer largest folders large files big files free up storage drive full cleanup treemap',
     related: ['disk', 'Inspect partitions with DiskWiz'],
     checksums: 'SHA256SUMS.txt',
-    scoop: { package: 'spacewiz', architecture: 'Windows x64' },
+    scoop: { package: 'spacewiz', architecture: 'Windows x64 or ARM64' },
     research: [
       ['Scan and cleanup sources', 'https://github.com/BatchRouter/SpaceWiz/tree/main/docs'],
     ],
-    downloads: {
-      windows: {
-        primary: ['Setup for x64', 'spacewiz-windows-x64-setup.exe'],
-        portable: [['ZIP for x64', 'spacewiz-x86_64-pc-windows-msvc.zip']],
-      },
-      macos: {
-        primary: ['Universal DMG', 'spacewiz-macos-universal.dmg'],
-        installers: [
-          ['DMG for Apple silicon', 'spacewiz-macos-apple-silicon.dmg'],
-          ['DMG for Intel', 'spacewiz-macos-intel.dmg'],
-        ],
-        portable: [
-          ['Tar archive for Apple silicon', 'spacewiz-aarch64-apple-darwin.tar.gz'],
-          ['Tar archive for Intel', 'spacewiz-x86_64-apple-darwin.tar.gz'],
-        ],
-      },
-      linux: {
-        primary: ['DEB for x64', 'spacewiz-linux-x64.deb'],
-        installers: [['RPM for x64', 'spacewiz-linux-x64.rpm']],
-        portable: [['Tar archive for x64', 'spacewiz-x86_64-unknown-linux-gnu.tar.gz']],
-      },
-    },
+    downloads: buildFiles('SpaceWiz', { archive: (system) => `spacewiz-${targets[system]}`, eachMac: true }),
   },
   {
     id: 'search',
     name: 'SearchWiz',
-    version: 'v0.4.4',
+    version: 'v0.4.8',
     task: 'Find a file by name',
     summary: 'Find files and folders by name from a local index, on your desktop or in your terminal.',
     blurb: 'Search by file or folder name',
     keywords: 'search filenames locate a directory local file finder',
     related: ['grep', 'Search file contents with GrepWiz'],
     checksums: 'SHA256SUMS',
-    scoop: { package: 'searchwiz', architecture: 'Windows x64' },
+    scoop: { package: 'searchwiz', architecture: 'Windows x64 or ARM64' },
     research: [
       ['Performance method', 'https://github.com/BatchRouter/SearchWiz/blob/main/docs/performance.md'],
     ],
-    downloads: {
-      windows: {
-        primary: ['Setup for x64', 'searchwiz-windows-x64-setup.exe'],
-        portable: [['ZIP for x64', 'searchwiz-windows-x64-portable.zip']],
-      },
-      macos: {
-        primary: ['Universal DMG', 'searchwiz-macos-universal.dmg'],
-        installers: [
-          ['DMG for Apple silicon', 'searchwiz-macos-apple-silicon.dmg'],
-          ['DMG for Intel', 'searchwiz-macos-intel.dmg'],
-        ],
-        portable: [
-          ['Tar archive for Apple silicon', 'searchwiz-macos-apple-silicon.tar.gz'],
-          ['Tar archive for Intel', 'searchwiz-macos-intel.tar.gz'],
-        ],
-      },
-      linux: {
-        primary: ['DEB for x64', 'searchwiz-linux-x64.deb'],
-        installers: [['RPM for x64', 'searchwiz-linux-x64.rpm']],
-        portable: [['Tar archive for x64', 'searchwiz-linux-x64.tar.gz']],
-      },
-    },
+    downloads: buildFiles('SearchWiz', {
+      archive: (system) => `searchwiz-${system}${system.startsWith('windows') ? '-portable' : ''}`,
+      eachMac: true,
+    }),
   },
   {
     id: 'copy',
     name: 'CopyWiz',
-    version: 'v0.5.0',
+    version: 'v0.5.6',
     task: 'Copy and verify files',
     summary: 'Copy files from the desktop or terminal with optional BLAKE3 verification and a report of what could not be preserved.',
     blurb: 'Copy files with optional verification',
@@ -129,7 +143,7 @@ export const products = [
     downloads: {
       windows: {
         primary: ['Setup for x64', 'copywiz-windows-x64-setup.exe'],
-        installers: [['Setup for ARM64', 'copywiz-windows-arm64-setup.exe']],
+        installers: [['Setup for ARM64', 'copywiz-windows-arm64-setup.exe'], ['EWZ for ExeWiz', 'CopyWiz-Setup.ewz']],
         portable: [
           ['ZIP for x64', 'copywiz-windows-x64.zip'],
           ['ZIP for ARM64', 'copywiz-windows-arm64.zip'],
@@ -143,6 +157,7 @@ export const products = [
           ['Universal PKG', 'copywiz-macos-universal.pkg'],
           ['PKG for Apple silicon', 'copywiz-macos-apple-silicon.pkg'],
           ['PKG for Intel', 'copywiz-macos-intel.pkg'],
+          ['EWZ for ExeWiz', 'CopyWiz-Setup.ewz'],
         ],
         portable: [
           ['Universal tar archive', 'copywiz-macos-universal.tar.gz'],
@@ -156,8 +171,11 @@ export const products = [
           ['RPM for x64', 'copywiz-linux-x64.rpm'],
           ['DEB for ARM64', 'copywiz-linux-arm64.deb'],
           ['RPM for ARM64', 'copywiz-linux-arm64.rpm'],
+          ['EWZ for ExeWiz', 'CopyWiz-Setup.ewz'],
         ],
         portable: [
+          ['AppImage for x64', 'copywiz-linux-x64.AppImage'],
+          ['AppImage for ARM64', 'copywiz-linux-arm64.AppImage'],
           ['Tar archive for x64', 'copywiz-linux-x64.tar.gz'],
           ['Tar archive for ARM64', 'copywiz-linux-arm64.tar.gz'],
         ],
@@ -167,7 +185,7 @@ export const products = [
   {
     id: 'zip',
     name: 'ZipWiz',
-    version: 'v0.3.7',
+    version: 'v0.3.12',
     task: 'Work with archives',
     summary: 'Create, inspect, verify, and extract lossless archives on your desktop or with the zwz command.',
     blurb: 'Create, inspect and extract archives',
@@ -185,7 +203,7 @@ export const products = [
     downloads: {
       windows: {
         primary: ['Setup for x64', 'zipwiz-windows-x64-setup.exe'],
-        installers: [['Setup for ARM64', 'zipwiz-windows-arm64-setup.exe']],
+        installers: [['Setup for ARM64', 'zipwiz-windows-arm64-setup.exe'], ['EWZ for ExeWiz', 'ZipWiz-Setup.ewz']],
         portable: [
           ['ZIP for x64', 'zipwiz-windows-x64-portable.zip'],
           ['ZIP for ARM64', 'zipwiz-windows-arm64-portable.zip'],
@@ -199,6 +217,8 @@ export const products = [
         installers: [
           ['DMG for Apple silicon', 'zipwiz-macos-apple-silicon.dmg'],
           ['DMG for Intel', 'zipwiz-macos-intel.dmg'],
+          ['Universal PKG', 'zipwiz-macos-universal.pkg'],
+          ['EWZ for ExeWiz', 'ZipWiz-Setup.ewz'],
         ],
         portable: [
           ['Tar archive for Apple silicon', 'zipwiz-macos-apple-silicon.tar.gz'],
@@ -213,8 +233,11 @@ export const products = [
           ['RPM for x64', 'zipwiz-linux-x64.rpm'],
           ['DEB for ARM64', 'zipwiz-linux-arm64.deb'],
           ['RPM for ARM64', 'zipwiz-linux-arm64.rpm'],
+          ['EWZ for ExeWiz', 'ZipWiz-Setup.ewz'],
         ],
         portable: [
+          ['AppImage for x64', 'zipwiz-linux-x64.AppImage'],
+          ['AppImage for ARM64', 'zipwiz-linux-arm64.AppImage'],
           ['Tar archive for x64', 'zipwiz-linux-x64.tar.gz'],
           ['Tar archive for ARM64', 'zipwiz-linux-arm64.tar.gz'],
           ['CLI tar archive for x64', 'zipwiz-linux-x64-cli.tar.gz'],
@@ -225,11 +248,84 @@ export const products = [
     },
   },
   {
+    id: 'sort',
+    name: 'SortWiz',
+    version: 'v0.1.0',
+    task: 'Sort files into folders',
+    summary: 'Sorts a folder full of photos, music, films and documents into folders by what is in them. It shows every move first and can put everything back.',
+    blurb: 'Sort files into folders',
+    keywords: 'file organizer rename photos exif music tags films series documents duplicates downloads folder cleanup metadata undo',
+    related: ['copy', 'Copy folders with CopyWiz'],
+    checksums: 'SHA256SUMS',
+    unixInstallUrl: 'https://github.com/BatchRouter/SortWiz/releases/download/v0.1.0/install.sh',
+    downloads: buildFiles('SortWiz', { installScript: false }),
+  },
+  {
+    id: 'store',
+    name: 'StoreWiz',
+    version: 'v0.1.0',
+    task: 'Find and update apps',
+    summary: 'Find apps packed as .ewz files, install them with one click and keep them up to date. StoreWiz sets up ExeWiz by itself.',
+    blurb: 'Find, install and update apps',
+    keywords: 'app store package manager software library download update remove uninstall ewz',
+    related: ['exe', 'Pack your own app with ExeWiz'],
+    checksums: 'SHA256SUMS',
+    unixInstallUrl: 'https://github.com/BatchRouter/StoreWiz/releases/download/v0.1.0/install.sh',
+    downloads: buildFiles('StoreWiz', { installScript: false }),
+  },
+  {
+    id: 'exe',
+    name: 'ExeWiz',
+    version: 'v0.5.4',
+    task: 'Run and build .ewz apps',
+    summary: 'Runs .ewz apps and installers with a double-click, and builds portable apps for Windows, macOS and Linux.',
+    blurb: 'Run and build .ewz apps',
+    keywords: 'portable app packaging runner installer windows linux macos arm64 x64 webassembly wasm lua',
+    related: ['store', 'Find .ewz apps with StoreWiz'],
+    checksums: 'SHA256SUMS',
+    additionalAssets: [['Offline manual', 'ExeWiz-Manual.html']],
+    unixInstallUrl: 'https://github.com/BatchRouter/ExeWiz/releases/download/v0.5.4/install.sh',
+    unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
+    downloads: {
+      windows: {
+        primary: ['Setup for x64', 'ExeWiz-0.5.4-windows-x64-setup.exe'],
+        installers: [['Setup for ARM64', 'ExeWiz-0.5.4-windows-arm64-setup.exe']],
+        portable: [
+          ['ZIP for x64', 'ExeWiz-0.5.4-windows-x64.zip'],
+          ['ZIP for ARM64', 'ExeWiz-0.5.4-windows-arm64.zip'],
+        ],
+        installScript: false,
+      },
+      macos: {
+        primary: ['DMG for Apple silicon', 'ExeWiz-0.5.4-macos-arm64.dmg'],
+        installers: [['DMG for Intel', 'ExeWiz-0.5.4-macos-x64.dmg']],
+        portable: [
+          ['Tar archive for Apple silicon', 'ExeWiz-0.5.4-macos-arm64.tar.gz'],
+          ['Tar archive for Intel', 'ExeWiz-0.5.4-macos-x64.tar.gz'],
+        ],
+        requirements: 'Requires macOS 13 or later.',
+      },
+      linux: {
+        primary: ['DEB for x64', 'ExeWiz-0.5.4-linux-x64.deb'],
+        installers: [
+          ['RPM for x64', 'ExeWiz-0.5.4-linux-x64.rpm'],
+          ['DEB for ARM64', 'ExeWiz-0.5.4-linux-arm64.deb'],
+          ['RPM for ARM64', 'ExeWiz-0.5.4-linux-arm64.rpm'],
+        ],
+        portable: [
+          ['Tar archive for x64', 'ExeWiz-0.5.4-linux-x64.tar.gz'],
+          ['Tar archive for ARM64', 'ExeWiz-0.5.4-linux-arm64.tar.gz'],
+        ],
+        requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
+      },
+    },
+  },
+  {
     id: 'mcp',
     name: 'McpWiz',
-    version: 'v0.3.0',
+    version: 'v0.5.0',
     task: 'Connect an MCP client',
-    summary: 'Find guides for all 18 Wiz projects and use installed Wiz commands from an MCP client. Workspace tools start in read-only mode.',
+    summary: 'Find guides for all 20 Wiz projects and use installed Wiz commands from an MCP client. Workspace tools start in read-only mode.',
     blurb: 'Use Wiz commands from an MCP client',
     keywords: 'codex claude agent stdio mcp server workspace archive search bundle',
     icon: 'mcpwiz-mark.svg',
@@ -237,34 +333,19 @@ export const products = [
     windowsLaunch: cli('mcpwiz', 'McpWiz'),
     clientSetup: 'https://batchrouter.github.io/McpWiz/#connect',
     checksums: 'SHA256SUMS',
-    additionalAssets: [['MCP Bundle for compatible clients', 'mcpwiz-0.3.0.mcpb']],
+    additionalAssets: [['MCP Bundle for compatible clients', 'mcpwiz-0.5.0.mcpb']],
     scoop: {
       package: 'mcpwiz',
       architecture: 'Windows x64 or ARM64',
       scope: 'Installs the mcpwiz command. Use the client setup guide to connect it to your MCP client.',
     },
-    unixInstallUrl: 'https://github.com/BatchRouter/McpWiz/releases/download/v0.3.0/install.sh',
+    unixInstallUrl: 'https://github.com/BatchRouter/McpWiz/releases/download/v0.5.0/install.sh',
     unixVersionFlag: '',
     unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
-    downloads: {
-      windows: {
-        primary: ['ZIP for x64', 'mcpwiz-0.3.0-x86_64-pc-windows-msvc.zip'],
-        portable: [['ZIP for ARM64', 'mcpwiz-0.3.0-aarch64-pc-windows-msvc.zip']],
-        installScript: false,
-      },
-      macos: {
-        primary: ['Tar archive for Apple silicon', 'mcpwiz-0.3.0-aarch64-apple-darwin.tar.gz'],
-        portable: [['Tar archive for Intel', 'mcpwiz-0.3.0-x86_64-apple-darwin.tar.gz']],
-        requirements: 'Requires macOS 12 or later.',
-      },
-      linux: {
-        primary: ['Tar archive for x64', 'mcpwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz'],
-        portable: [['Tar archive for ARM64', 'mcpwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz']],
-        requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
-      },
-    },
+    downloads: buildFiles('McpWiz', { archive: (system) => `mcpwiz-0.5.0-${targets[system]}`, installScript: false }),
   },
-  archiveRelease({
+  // DiskWiz 0.2.0 has only these files. The usual ones come with 0.2.1.
+  { ...archiveRelease({
     id: 'disk',
     name: 'DiskWiz',
     version: 'v0.2.0',
@@ -279,11 +360,21 @@ export const products = [
       architecture: 'Windows x64',
       scope: 'Installs the diskwiz command and a Start menu shortcut.',
     },
-  }),
+  }), downloads: {
+    windows: { primary: ['ZIP for x64', 'diskwiz-0.2.0-x86_64-pc-windows-msvc.zip'] },
+    macos: {
+      primary: ['Tar archive for Apple silicon', 'diskwiz-0.2.0-aarch64-apple-darwin.tar.gz'],
+      portable: [['Tar archive for Intel', 'diskwiz-0.2.0-x86_64-apple-darwin.tar.gz']],
+    },
+    linux: {
+      primary: ['Tar archive for x64', 'diskwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz'],
+      requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
+    },
+  } },
   archiveRelease({
     id: 'api',
     name: 'ApiWiz',
-    version: 'v0.2.0',
+    version: 'v0.3.0',
     task: 'Build and test HTTP requests',
     summary: 'Build HTTP requests and inspect response status, headers and body in a local API client.',
     blurb: 'Send and inspect HTTP requests',
@@ -291,21 +382,21 @@ export const products = [
     windowsLaunch: cli('apiwiz'),
     scoop: {
       package: 'apiwiz',
-      architecture: 'Windows x64',
+      architecture: 'Windows x64 or ARM64',
       scope: 'Installs the apiwiz command and a Start menu shortcut.',
     },
   }),
   archiveRelease({
     id: 'grep',
     name: 'GrepWiz',
-    version: 'v0.2.0',
+    version: 'v0.3.0',
     task: 'Search inside files',
     summary: 'Search the contents of files and streams, preview replacements and export structured matches.',
     blurb: 'Search text in files and streams',
     keywords: 'grep find file contents search text regex pattern replace matching lines',
     related: ['search', 'Find files by name with SearchWiz'],
     windowsLaunch: cli('grepwiz'),
-    scoop: { package: 'grepwiz', architecture: 'Windows x64' },
+    scoop: { package: 'grepwiz', architecture: 'Windows x64 or ARM64' },
     research: [
       ['Search benchmarks', 'https://github.com/BatchRouter/GrepWiz/tree/v0.1.1/benchmarks'],
     ],
@@ -313,13 +404,13 @@ export const products = [
   archiveRelease({
     id: 'hash',
     name: 'HashWiz',
-    version: 'v0.2.0',
+    version: 'v0.3.0',
     task: 'Check hashes and duplicates',
     summary: 'Compute BLAKE3 or SHA-256 digests, verify checksum manifests and find identical files.',
     blurb: 'Compute and verify file checksums',
     keywords: 'calculate sha256 file checksum duplicate files integrity compare hashes',
     windowsLaunch: cli('hashwiz'),
-    scoop: { package: 'hashwiz', architecture: 'Windows x64' },
+    scoop: { package: 'hashwiz', architecture: 'Windows x64 or ARM64' },
     research: [
       ['Hashing benchmarks', 'https://github.com/BatchRouter/HashWiz/tree/v0.1.1/benchmarks'],
     ],
@@ -327,13 +418,13 @@ export const products = [
   archiveRelease({
     id: 'watch',
     name: 'WatchWiz',
-    version: 'v0.2.0',
+    version: 'v0.3.0',
     task: 'Watch a folder for changes',
     summary: 'Stream file and folder changes from the terminal as readable lines or JSON events.',
     blurb: 'Watch for file and folder changes',
     keywords: 'monitor directory filesystem changes detect create modify rename delete files',
     windowsLaunch: cli('watchwiz'),
-    scoop: { package: 'watchwiz', architecture: 'Windows x64' },
+    scoop: { package: 'watchwiz', architecture: 'Windows x64 or ARM64' },
     research: [
       ['Event latency benchmarks', 'https://github.com/BatchRouter/WatchWiz/tree/v0.1.1/bench'],
     ],
@@ -341,13 +432,13 @@ export const products = [
   archiveRelease({
     id: 'bench',
     name: 'BenchWiz',
-    version: 'v0.2.0',
+    version: 'v0.3.0',
     task: 'Time commands and file I/O',
     summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
     blurb: 'Measure command and disk I/O timings',
     keywords: 'benchmark command runtime performance launch elapsed time read write speed',
     windowsLaunch: cli('benchwiz'),
-    scoop: { package: 'benchwiz', architecture: 'Windows x64' },
+    scoop: { package: 'benchwiz', architecture: 'Windows x64 or ARM64' },
     research: [
       ['Timing measurements', 'https://github.com/BatchRouter/BenchWiz/tree/v0.1.1/research/startup-and-io'],
     ],
@@ -355,13 +446,13 @@ export const products = [
   archiveRelease({
     id: 'task',
     name: 'TaskWiz',
-    version: 'v0.1.0',
+    version: 'v0.3.0',
     task: 'Monitor running processes',
     summary: 'Compare CPU, memory and disk activity by process on your desktop or in a terminal.',
     blurb: 'Monitor running processes',
     keywords: 'task manager monitor process list cpu memory disk io activity',
     windowsLaunch: cli('taskwiz'),
-    scoop: { package: 'taskwiz', architecture: 'Windows x64' },
+    scoop: { package: 'taskwiz', architecture: 'Windows x64 or ARM64' },
   }),
 ];
 
@@ -391,19 +482,30 @@ export function scriptFor(product, platform) {
   };
 }
 
-const windowsPreview = (product) => ({
+const windowsPreview = ({ setup = true, ...product }) => ({
   ...product,
   windowsLaunch: gui(),
   checksums: 'SHA256SUMS',
   prerelease: true,
-  assets: [['Windows 11 x64 ZIP', `${product.name}-windows-x64.zip`]],
+  processors: setup ? ['x64', 'ARM64'] : ['x64'],
+  assets: setup ? [
+    ['Setup for x64', `${product.name.toLowerCase()}-windows-x64-setup.exe`],
+    ['Setup for ARM64', `${product.name.toLowerCase()}-windows-arm64-setup.exe`],
+    ['ZIP for x64', `${product.name}-windows-x64.zip`],
+    ['ZIP for ARM64', `${product.name}-windows-arm64.zip`],
+    ['EWZ for ExeWiz', `${product.name}-Setup.ewz`],
+  ] : [
+    ['Windows 11 x64 ZIP', `${product.name}-windows-x64.zip`],
+    ['EWZ for ExeWiz', `${product.name}-Setup.ewz`],
+  ],
 });
 
 export const windowsPreviews = [
   windowsPreview({
     id: 'shellwiz',
     name: 'ShellWiz',
-    version: 'v0.1.13',
+    setup: false,
+    version: 'v0.1.16',
     summary: 'Replace the Windows taskbar, open tray apps and search active services. Manage settings, network and audio.',
     blurb: 'Replace the Windows taskbar',
     keywords: 'desktop shell taskbar start menu launcher windows 11 x64 previews end task settings network wifi audio mixer tray icons windows services process id pid',
@@ -411,18 +513,18 @@ export const windowsPreviews = [
   windowsPreview({
     id: 'filewiz',
     name: 'FileWiz',
-    version: 'v0.1.3',
+    version: 'v0.2.0',
     summary: 'Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.',
     blurb: 'Browse and preview files in tabs',
-    keywords: 'file manager explorer folders tabs windows 11 x64',
+    keywords: 'file manager explorer folders tabs windows 11 x64 arm64',
   }),
   windowsPreview({
     id: 'keywiz',
     name: 'KeyWiz',
-    version: 'v0.1.3',
+    version: 'v0.2.0',
     summary: 'Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.',
     blurb: 'Edit ShellWiz keyboard shortcuts',
-    keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64',
+    keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64 arm64',
   }),
 ];
 
@@ -439,37 +541,16 @@ export const developerResources = [{
 }, {
   id: 'designwiz',
   name: 'DesignWiz',
-  version: 'v0.6.0',
+  version: 'v0.7.0',
   summary: 'Browse 263 Wiz Sunset icons, including 21 product and suite marks. Explore palettes, accessible web controls and Settings patterns.',
   keywords: 'developer design system css web patterns typography themes accessibility sunset icons windows ico svg',
   guide: '#wiz-sunset',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Windows icons and SVGs', 'Wiz-Sunset-0.6.0.zip'],
-    ['Offline gallery ZIP', 'DesignWiz-gallery-0.6.0.zip'],
-    ['npm package tarball', 'batchrouter-designwiz-0.6.0.tgz'],
-  ],
-}, {
-  id: 'exewiz',
-  name: 'ExeWiz',
-  version: 'v0.5.1',
-  summary: 'Runs .ewz apps and installers with a double-click, and builds portable apps. Install it with one command from its website.',
-  keywords: 'portable app packaging runner installer windows linux macos arm64 x64 webassembly wasm lua',
-  operatingSystems: ['Windows x64', 'Windows ARM64', 'macOS Intel', 'macOS Apple silicon', 'Linux x64', 'Linux ARM64'],
-  checksums: 'SHA256SUMS',
-  prerelease: false,
-  website: 'https://batchrouter.github.io/ExeWiz/#download',
-  assets: [
-    ['Windows x64 setup', 'ExeWiz-0.5.1-windows-x64-setup.exe'],
-    ['Windows ARM64 setup', 'ExeWiz-0.5.1-windows-arm64-setup.exe'],
-    ['macOS Intel (.dmg)', 'ExeWiz-0.5.1-macos-x64.dmg'],
-    ['macOS Apple silicon (.dmg)', 'ExeWiz-0.5.1-macos-arm64.dmg'],
-    ['Linux x64 (.deb)', 'ExeWiz-0.5.1-linux-x64.deb'],
-    ['Linux ARM64 (.deb)', 'ExeWiz-0.5.1-linux-arm64.deb'],
-    ['Linux x64 (.rpm)', 'ExeWiz-0.5.1-linux-x64.rpm'],
-    ['Linux ARM64 (.rpm)', 'ExeWiz-0.5.1-linux-arm64.rpm'],
-    ['Offline manual (HTML)', 'ExeWiz-Manual.html'],
+    ['Windows icons and SVGs', 'Wiz-Sunset-0.7.0.zip'],
+    ['Offline gallery ZIP', 'DesignWiz-gallery-0.7.0.zip'],
+    ['npm package tarball', 'batchrouter-designwiz-0.7.0.tgz'],
   ],
 }];
 

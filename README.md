@@ -6,11 +6,11 @@
 
 ### Universal installer
 
-[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.16/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.16/SHA256SUMS)
+[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.17/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.17/SHA256SUMS)
 
 Open the file with the [ExeWiz launcher](https://batchrouter.github.io/ExeWiz/#download). You’ll need an internet connection. StartWiz supports Windows, macOS and Linux on x64 and ARM64. Available tools vary by system. You can also use the [native downloads](https://batchrouter.github.io/StartWiz/#downloads).
 
-Choose a tool, review its version and confirm the installation. StartWiz downloads the package and verifies its SHA-256 checksum. Each tool’s own downloads are on its GitHub releases page, linked from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads). ShellWiz, FileWiz and KeyWiz require Windows 11 x64.
+Choose a tool, review its version and confirm the installation. StartWiz downloads the package or the tool's own install script and verifies its SHA-256 checksum. An install script checks its download against the checksum list of the same release, and a published release cannot be changed. ExeWiz and TaskWiz are the exceptions: their releases are not locked, so the files their install scripts download could be replaced later. Each tool’s own downloads are on its GitHub releases page, linked from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads). FileWiz and KeyWiz require Windows 11 on x64 or ARM64, and ShellWiz requires Windows 11 on x64.
 
 <p align="center"><img src="docs/media/startwiz-setup.png" width="500" alt="StartWiz Setup lists every Wiz tool with a checkbox, a short description and a GitHub link. Two tools are ticked."></p>
 
@@ -18,7 +18,7 @@ Under **I want these tools**, tick every tool you want and review them together.
 
 ### Linux AppImage
 
-Download StartWiz for [x64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.16/startwiz-linux-x64.AppImage) or [ARM64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.16/startwiz-linux-arm64.AppImage), make the file executable with `chmod +x` and open it. You don't need the ExeWiz launcher. Run `./startwiz-linux-x64.AppImage startwiz` for the terminal picker. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument. AppImage tools such as [AppManager](https://github.com/kem-a/AppManager) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it to the latest release.
+Download StartWiz for [x64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.17/startwiz-linux-x64.AppImage) or [ARM64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.17/startwiz-linux-arm64.AppImage), make the file executable with `chmod +x` and open it. You don't need the ExeWiz launcher. Run `./startwiz-linux-x64.AppImage startwiz` for the terminal picker. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument. AppImage tools such as [AppManager](https://github.com/kem-a/AppManager) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it to the latest release.
 
 ### Terminal picker
 
@@ -50,7 +50,7 @@ For example, select **Linux** on an x64 Debian or Ubuntu system, choose **DEB fo
 
 ### Terminal options
 
-The commands above download a temporary StartWiz picker, verify its SHA-256, and remove it when you exit. Only the tools you confirm are installed. The menu lists every Wiz tool and disables the ones your operating system or CPU can’t run. Windows 11 x64 previews are labeled. If one tool fails, the picker installs the rest and lists the failures at the end. Windows McpWiz and previews are portable and print the folder to open.
+The commands above download a temporary StartWiz picker, verify its SHA-256, and remove it when you exit. Only the tools you confirm are installed. The menu lists every Wiz tool and disables the ones your operating system or CPU can’t run. Windows 11 previews are labeled. If one tool fails, the picker installs the rest and lists the failures at the end. Windows McpWiz and previews are portable and print the folder to open.
 
 For repeat use, download the [standalone picker](https://github.com/BatchRouter/StartWiz/releases/latest) and compare its SHA-256 with the release manifest. Choose x64 or ARM64 for your OS. On macOS and Linux, make the file executable with `chmod +x` and run it from its folder. These examples assume the binary is on your PATH as `startwiz`.
 
@@ -119,8 +119,10 @@ After the immutable release is public, run the Pages workflow on `main`. It chec
 To reproduce the release files, put the six terminal binaries and two Linux AppImages in `release/` and the desktop binaries in `setup-binaries/`. Name each desktop binary `startwiz-setup-{windows,linux,macos}-{x64,arm64}` with an additional `.exe` on Windows. Use GNU tar and the same ExeWiz revision as the release workflow.
 
 ```sh
-EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
+EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.17 setup-binaries
 ```
+
+To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.
 
 ## The Wiz family
 
@@ -128,6 +130,9 @@ EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
 - [SearchWiz](https://batchrouter.github.io/SearchWiz/) finds files and folders by name.
 - [CopyWiz](https://batchrouter.github.io/CopyWiz/) copies files with optional verification.
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
+- [SortWiz](https://batchrouter.github.io/SortWiz/) sorts files into folders by what is in them.
+- [StoreWiz](https://batchrouter.github.io/StoreWiz/) finds, installs and updates apps from a public library.
+- [ExeWiz](https://batchrouter.github.io/ExeWiz/) runs and builds portable `.ewz` apps.
 - [McpWiz](https://batchrouter.github.io/McpWiz/) connects MCP clients to local Wiz tools and supports read-only workspace access.
 - [CoreWiz](https://batchrouter.github.io/CoreWiz/) provides shared libraries and the development workspace.
 - [DiskWiz](https://batchrouter.github.io/DiskWiz/) inspects disks and plans partition layouts.
@@ -136,6 +141,11 @@ EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
 - [HashWiz](https://batchrouter.github.io/HashWiz/) computes and verifies checksums and finds identical files.
 - [WatchWiz](https://batchrouter.github.io/WatchWiz/) reports file and folder changes as they happen.
 - [BenchWiz](https://batchrouter.github.io/BenchWiz/) measures command runtimes and temporary-file I/O.
+- [TaskWiz](https://batchrouter.github.io/TaskWiz/) shows running processes and what they use.
+- [ShellWiz](https://batchrouter.github.io/ShellWiz/) replaces the taskbar and arranges windows.
+- [FileWiz](https://batchrouter.github.io/FileWiz/) browses folders in tabs and previews files.
+- [KeyWiz](https://batchrouter.github.io/KeyWiz/) sets keyboard shortcuts for ShellWiz.
+- [DesignWiz](https://batchrouter.github.io/DesignWiz/) has the shared icons, colors and web controls.
 - [DocWiz](https://batchrouter.github.io/DocWiz/) publishes manuals for the Wiz suite.
 
 ## License

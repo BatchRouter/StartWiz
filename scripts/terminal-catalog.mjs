@@ -5,6 +5,9 @@ import { products, scriptFor, windowsPreviews } from '../src/products.mjs';
 const releaseRoot = 'https://github.com/BatchRouter';
 const pinsFile = new URL('../terminal/catalog-pins.json', import.meta.url);
 const rustFile = new URL('../terminal/src/installer_catalog.rs', import.meta.url);
+// These publish without GitHub's release lock, so that releases stay quick. The pinned digests
+// still cover the file StartWiz downloads, but not what an install script downloads after that.
+const unlockedReleases = ['ExeWiz', 'TaskWiz'];
 const [mode, ...names] = process.argv.slice(2);
 if (!['--check', '--refresh', '--generate'].includes(mode) || (mode !== '--refresh' && names.length)) {
   throw new Error('Use --check to verify, --generate to render from checked pins, or --refresh [Product ...] to read published digests.');
@@ -32,7 +35,8 @@ function stableRecipe(product, [os, arch, label, target]) {
   const lower = name.toLowerCase();
   const arm64 = arch === 'aarch64';
   const windows = os === 'windows';
-  if (arm64 && os !== 'macos' && !['CopyWiz', 'ZipWiz', 'McpWiz'].includes(name)) return null;
+  // DiskWiz has ARM64 files for Windows and Linux from 0.2.1.
+  if (name === 'DiskWiz' && arm64 && os !== 'macos') return null;
 
   let payload;
   let kind;
@@ -45,11 +49,18 @@ function stableRecipe(product, [os, arch, label, target]) {
       : os === 'macos' ? `zipwiz-macos-${label}.dmg` : `zipwiz-linux-${label}.tar.gz`;
     if (windows) kind = 'Setup';
   } else if (name === 'SpaceWiz') {
-    payload = windows ? 'spacewiz-windows-x64-setup.exe'
-      : os === 'linux' ? 'spacewiz-x86_64-unknown-linux-gnu.tar.gz' : `spacewiz-macos-${label}.dmg`;
+    payload = windows ? `spacewiz-windows-${label}-setup.exe`
+      : os === 'linux' ? `spacewiz-${target}.tar.gz` : `spacewiz-macos-${label}.dmg`;
   } else if (name === 'SearchWiz') {
-    payload = windows ? 'searchwiz-windows-x64-setup.exe'
-      : os === 'linux' ? 'searchwiz-linux-x64.tar.gz' : `searchwiz-macos-${label}.dmg`;
+    payload = windows ? `searchwiz-windows-${label}-setup.exe`
+      : os === 'linux' ? `searchwiz-linux-${label}.tar.gz` : `searchwiz-macos-${label}.dmg`;
+  } else if (['SortWiz', 'StoreWiz'].includes(name)) {
+    payload = windows ? `${lower}-windows-${label}-setup.exe` : `${lower}-${os}-${label}.tar.gz`;
+    if (windows) kind = 'Setup';
+  } else if (name === 'ExeWiz') {
+    const cpu = arm64 ? 'arm64' : 'x64';
+    payload = `ExeWiz-${version.slice(1)}-${os}-${cpu}${windows ? '-setup.exe' : '.tar.gz'}`;
+    if (windows) kind = 'Setup';
   } else {
     payload = `${lower}-${version.slice(1)}-${target}.${windows ? 'zip' : 'tar.gz'}`;
     if (windows && name === 'McpWiz') {
@@ -77,10 +88,11 @@ const catalog = [
   })),
   ...windowsPreviews.map((product) => ({
     ...product,
-    recipes: [{
-      os: 'windows', arch: 'x86_64', kind: 'Portable', detail: `${product.name}.exe`,
-      file: product.assets[0][1], payload: product.assets[0][1],
-    }],
+    recipes: targets.filter(([os]) => os === 'windows').flatMap(([os, arch, label]) => {
+      const file = `${product.name}-windows-${label}.zip`;
+      if (!product.assets.some(([, name]) => name === file)) return [];
+      return [{ os, arch, kind: 'Portable', detail: `${product.name}.exe`, file, payload: file }];
+    }),
   })),
 ];
 
@@ -103,6 +115,9 @@ async function refresh(product) {
   if (release.tag_name !== version || release.draft || release.prerelease !== Boolean(product.prerelease)) {
     throw new Error(`${name} ${version} has unexpected release metadata`);
   }
+  // An install script checks its download against the list in the same release, so that list
+  // must not change either. The tools in unlockedReleases are the exception.
+  if (!release.immutable && !unlockedReleases.includes(name)) throw new Error(`${name} ${version} is not an immutable release`);
   const assets = new Map(release.assets.map((asset) => [asset.name, asset]));
   const manifest = Buffer.from(await (await fetchChecked(`${base}/${checksums}`)).arrayBuffer());
   const manifestDigest = createHash('sha256').update(manifest).digest('hex');

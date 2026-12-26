@@ -1,17 +1,20 @@
 use std::{
     env,
-    sync::mpsc::{self, Receiver, TryRecvError},
+    sync::{
+        Arc,
+        mpsc::{self, Receiver, TryRecvError},
+    },
     thread,
 };
 
 use eframe::egui::{
     self, Align, Context, Frame, Layout, Margin, RichText, Stroke, Ui, ViewportCommand,
 };
-use wiz_ui::{Button, Icon, Product, Role, fonts, mark, palette};
+use wiz_ui::{Button, Header, Icon, Product, Role, fonts, mark, palette};
 
 use crate::{
     Entry, TITLE,
-    installer::{self, Tool},
+    installer::{self, Stop, Tool},
 };
 
 struct Outcome {
@@ -34,7 +37,7 @@ enum Screen {
     Browse,
     Review,
     Unsupported(String),
-    Installing(Vec<(usize, Status)>, Receiver<Progress>),
+    Installing(Vec<(usize, Status)>, Receiver<Progress>, Arc<Stop>),
     Finished(Vec<(usize, Outcome)>),
 }
 
@@ -77,6 +80,8 @@ impl Setup {
             .map(|&index| (index, self.tools[index]))
             .collect();
         let (sender, receiver) = mpsc::channel();
+        let stop = Arc::new(Stop::default());
+        let stopping = stop.clone();
         let ctx = ctx.clone();
         let worker = thread::Builder::new()
             .name("startwiz-install".into())
@@ -91,7 +96,7 @@ impl Setup {
                     let mut details = String::new();
                     let error = installer::install_with_output(
                         &tool,
-                        &mut installer::Output::Captured(&mut details),
+                        &mut installer::Output::Captured(&mut details, &stopping),
                     )
                     .err()
                     .map(|error| format!("{error:#}"));
@@ -106,6 +111,7 @@ impl Setup {
                     .map(|index| (index, Status::Waiting))
                     .collect(),
                 receiver,
+                stop,
             ),
             Err(error) => Screen::Finished(
                 chosen
@@ -123,7 +129,7 @@ impl Setup {
     }
 
     fn poll_installation(&mut self, ctx: &Context) {
-        let Screen::Installing(statuses, receiver) = &mut self.screen else {
+        let Screen::Installing(statuses, receiver, _) = &mut self.screen else {
             return;
         };
         loop {
@@ -144,7 +150,17 @@ impl Setup {
 
     fn actions(&mut self, ui: &mut Ui) -> Option<Screen> {
         match &self.screen {
-            Screen::Installing(..) => None,
+            Screen::Installing(_, _, stop) => {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let stopping = stop.requested();
+                    let label = if stopping { "Stopping" } else { "Stop setup" };
+                    let button = Button::new(Role::Secondary, None, label);
+                    if ui.add_enabled(!stopping, button).clicked() {
+                        stop.stop();
+                    }
+                });
+                None
+            }
             Screen::Browse => {
                 let count = self.chosen().len();
                 muted(ui, format!("{count} ticked"));
@@ -282,7 +298,7 @@ impl Setup {
                 }
                 muted(
                     ui,
-                    "Setup checks each downloaded file against the pinned release. \
+                    "Setup checks what it downloads against each tool's published release. \
                      If one tool fails, the others still install.",
                 );
                 None
@@ -301,13 +317,16 @@ impl Setup {
                 }
                 None
             }
-            Screen::Installing(statuses, _) => {
+            Screen::Installing(statuses, ..) => {
                 let done = statuses
                     .iter()
                     .filter(|(_, status)| matches!(status, Status::Done(_)))
                     .count();
                 heading(ui, format!("Setting up {} of {}", done + 1, statuses.len()));
-                muted(ui, "Keep this window open until setup finishes.");
+                muted(
+                    ui,
+                    "This window stays open until setup finishes or you stop it.",
+                );
                 ui.add_space(10.0);
                 for (index, status) in statuses {
                     progress_row(ui, &self.tools[*index], status);
@@ -377,30 +396,22 @@ impl eframe::App for Setup {
         let chrome = Frame::new()
             .fill(palette.panel)
             .inner_margin(Margin::symmetric(20, 0));
-        egui::Panel::top("setup-header")
-            .exact_size(62.0)
+        Header::new(Product::StartWiz)
+            .title(TITLE)
+            .window()
+            .show_inside(root, |bar| {
+                bar.trailing(|ui| muted(ui, env!("CARGO_PKG_VERSION")));
+            });
+        let next = egui::Panel::bottom("setup-actions")
+            .exact_size(58.0)
             .frame(chrome)
             .show_inside(root, |ui| {
-                ui.horizontal_centered(|ui| {
-                    mark::show(ui, Product::StartWiz, 36.0);
-                    ui.label(fonts::weight(ui.ctx(), TITLE, fonts::BRAND).size(20.0));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        muted(ui, env!("CARGO_PKG_VERSION"));
-                    });
-                });
-            });
-        if !matches!(self.screen, Screen::Installing(..)) {
-            let next = egui::Panel::bottom("setup-actions")
-                .exact_size(58.0)
-                .frame(chrome)
-                .show_inside(root, |ui| {
-                    ui.horizontal_centered(|ui| self.actions(ui)).inner
-                })
-                .inner;
-            if let Some(screen) = next {
-                self.screen = screen;
-                root.ctx().request_repaint();
-            }
+                ui.horizontal_centered(|ui| self.actions(ui)).inner
+            })
+            .inner;
+        if let Some(screen) = next {
+            self.screen = screen;
+            root.ctx().request_repaint();
         }
         let next = egui::CentralPanel::default()
             .frame(Frame::new().fill(palette.bg).inner_margin(20))
