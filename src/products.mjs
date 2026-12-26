@@ -487,6 +487,7 @@ const windowsPreview = ({ setup = true, ...product }) => ({
   windowsLaunch: gui(),
   checksums: 'SHA256SUMS',
   prerelease: true,
+  processors: setup ? ['x64', 'ARM64'] : ['x64'],
   assets: setup ? [
     ['Setup for x64', `${product.name.toLowerCase()}-windows-x64-setup.exe`],
     ['Setup for ARM64', `${product.name.toLowerCase()}-windows-arm64-setup.exe`],
@@ -515,7 +516,7 @@ export const windowsPreviews = [
     version: 'v0.2.0',
     summary: 'Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.',
     blurb: 'Browse and preview files in tabs',
-    keywords: 'file manager explorer folders tabs windows 11 x64',
+    keywords: 'file manager explorer folders tabs windows 11 x64 arm64',
   }),
   windowsPreview({
     id: 'keywiz',
@@ -523,7 +524,7 @@ export const windowsPreviews = [
     version: 'v0.2.0',
     summary: 'Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.',
     blurb: 'Edit ShellWiz keyboard shortcuts',
-    keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64',
+    keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64 arm64',
   }),
 ];
 

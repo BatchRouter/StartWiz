@@ -80,10 +80,10 @@ function productMark(name) {
 }
 
 function renderExeWiz(product, installerAsset) {
-  const { name, prerelease } = product;
+  const { name, prerelease, processors } = product;
   return `            <div class="exewiz-download">
               <a class="primary" href="https://github.com/BatchRouter/${name}/releases/latest" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>
-              ${prerelease ? '<p class="preview-requirements">Requires Windows 11 x64.</p>' : ''}
+              ${prerelease ? `<p class="preview-requirements">Requires Windows 11 on ${processors.join(' or ')}.</p>` : ''}
             </div>`;
 }
 
@@ -169,7 +169,7 @@ function addCatalogSchema(template) {
           description: product.summary,
           url: productUrls(product).site,
           softwareVersion: product.version.slice(1),
-          operatingSystem: windowsPreviews.includes(product) ? ['Windows 11 x64']
+          operatingSystem: windowsPreviews.includes(product) ? product.processors.map((name) => `Windows 11 ${name}`)
             : product.downloads ? platforms.map(({ name }) => name) : undefined,
         },
       })),

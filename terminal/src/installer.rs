@@ -241,6 +241,24 @@ fn configure_console(command: &mut Command, _hide_console: bool) -> &mut Command
     command
 }
 
+/// Start `command` in a session of its own, which has no terminal and is one process group.
+///
+/// A step that finds the terminal StartWiz was opened from can ask for a password there. The
+/// window reads no answer, so the step would wait forever, suspended, where TERM cannot end it.
+#[cfg(unix)]
+fn leave_terminal(command: &mut Command) {
+    unsafe extern "C" {
+        fn setsid() -> i32;
+    }
+    // SAFETY: setsid takes no arguments and is allowed between fork and exec.
+    unsafe {
+        std::os::unix::process::CommandExt::pre_exec(command, || match setsid() {
+            -1 => Err(io::Error::last_os_error()),
+            _ => Ok(()),
+        });
+    }
+}
+
 /// Lets the window stop a setup, also one that waits for the network.
 #[derive(Default)]
 pub struct Stop(Mutex<Running>);
@@ -274,7 +292,7 @@ impl Stop {
             command.args(["/T", "/F", "/PID", &process.to_string()]);
             command
         } else {
-            // Every step is the leader of its own process group.
+            // Every step is the leader of its own process group, see `leave_terminal`.
             let mut command = Command::new("kill");
             command.args(["-TERM", "--", &format!("-{process}")]);
             command
@@ -284,7 +302,7 @@ impl Stop {
 
     fn output(&self, command: &mut Command, label: &str) -> Result<std::process::Output> {
         #[cfg(unix)]
-        std::os::unix::process::CommandExt::process_group(command, 0);
+        leave_terminal(command);
         let child = {
             let mut running = self.state();
             ensure!(!running.stopped, "{label} was stopped");
@@ -932,6 +950,16 @@ mod tests {
             });
             while stop.state().process.is_none() {
                 std::thread::yield_now();
+            }
+            #[cfg(unix)]
+            {
+                unsafe extern "C" {
+                    fn getsid(process: i32) -> i32;
+                }
+                let process = stop.state().process.unwrap() as i32;
+                // SAFETY: getsid only looks up a number.
+                let session = unsafe { getsid(process) };
+                assert_eq!(session, process, "a step must not share our terminal");
             }
             stop.stop();
             step.join().unwrap().unwrap_err()
