@@ -739,8 +739,8 @@ mod tests {
 
     #[test]
     fn filters_previews_and_architectures() {
-        assert_eq!(compatible("windows", "x86_64", false).count(), 15);
-        assert_eq!(compatible("windows", "x86_64", true).count(), 18);
+        assert_eq!(compatible("windows", "x86_64", false).count(), 16);
+        assert_eq!(compatible("windows", "x86_64", true).count(), 19);
         for os in ["linux", "windows"] {
             let arm: Vec<_> = compatible(os, "aarch64", false)
                 .map(|(release, _)| release.name)
@@ -753,9 +753,11 @@ mod tests {
                     "CopyWiz",
                     "ZipWiz",
                     "SortWiz",
+                    "BootWiz",
                     "StoreWiz",
                     "ExeWiz",
                     "McpWiz",
+                    "DiskWiz",
                     "ApiWiz",
                     "GrepWiz",
                     "HashWiz",
@@ -765,9 +767,9 @@ mod tests {
                 ]
             );
         }
-        assert_eq!(compatible("linux", "x86_64", true).count(), 15);
-        assert_eq!(compatible("macos", "aarch64", true).count(), 15);
-        assert_eq!(compatible("macos", "x86_64", true).count(), 15);
+        assert_eq!(compatible("linux", "x86_64", true).count(), 16);
+        assert_eq!(compatible("macos", "aarch64", true).count(), 16);
+        assert_eq!(compatible("macos", "x86_64", true).count(), 16);
         assert!(compatible("windows", "x86", true).next().is_none());
     }
 
@@ -798,7 +800,7 @@ mod tests {
                 .all(|(_, reason)| *reason == "Needs Windows 11")
         );
         let arm = catalog_on("windows", "aarch64", true);
-        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 16);
+        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 18);
         assert!(
             arm.iter()
                 .all(|tool| tool.available() != tool.action.is_empty())
@@ -859,6 +861,7 @@ mod tests {
             "SearchWiz",
             "CopyWiz",
             "SortWiz",
+            "BootWiz",
             "StoreWiz",
             "ExeWiz",
         ] {

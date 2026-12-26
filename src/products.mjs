@@ -261,6 +261,19 @@ export const products = [
     downloads: buildFiles('SortWiz', { installScript: false }),
   },
   {
+    id: 'boot',
+    name: 'BootWiz',
+    version: 'v0.1.0',
+    task: 'Write images to USB sticks',
+    summary: 'Writes Linux, Windows and Raspberry Pi images to USB sticks and memory cards, and reads them back to check them.',
+    blurb: 'Write images to USB sticks',
+    keywords: 'bootable usb stick iso img flash sd card raspberry pi windows 11 installer linux live imager burn etcher rufus',
+    related: ['disk', 'Inspect disks with DiskWiz'],
+    checksums: 'SHA256SUMS',
+    unixInstallUrl: 'https://github.com/BatchRouter/BootWiz/releases/download/v0.1.0/install.sh',
+    downloads: buildFiles('BootWiz', { installScript: false }),
+  },
+  {
     id: 'store',
     name: 'StoreWiz',
     version: 'v0.1.0',
@@ -344,11 +357,10 @@ export const products = [
     unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
     downloads: buildFiles('McpWiz', { archive: (system) => `mcpwiz-0.5.0-${targets[system]}`, installScript: false }),
   },
-  // DiskWiz 0.2.0 has only these files. The usual ones come with 0.2.1.
-  { ...archiveRelease({
+  archiveRelease({
     id: 'disk',
     name: 'DiskWiz',
-    version: 'v0.2.0',
+    version: 'v0.2.1',
     task: 'Inspect disks and partitions',
     summary: 'Inspect disk layouts and plan partition changes in memory. Create new GPT image files for testing.',
     blurb: 'Inspect disks and plan partitions',
@@ -357,20 +369,10 @@ export const products = [
     windowsLaunch: cli('diskwiz'),
     scoop: {
       package: 'diskwiz',
-      architecture: 'Windows x64',
+      architecture: 'Windows x64 or ARM64',
       scope: 'Installs the diskwiz command and a Start menu shortcut.',
     },
-  }), downloads: {
-    windows: { primary: ['ZIP for x64', 'diskwiz-0.2.0-x86_64-pc-windows-msvc.zip'] },
-    macos: {
-      primary: ['Tar archive for Apple silicon', 'diskwiz-0.2.0-aarch64-apple-darwin.tar.gz'],
-      portable: [['Tar archive for Intel', 'diskwiz-0.2.0-x86_64-apple-darwin.tar.gz']],
-    },
-    linux: {
-      primary: ['Tar archive for x64', 'diskwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz'],
-      requirements: 'Linux builds target Ubuntu 22.04 (glibc 2.35).',
-    },
-  } },
+  }),
   archiveRelease({
     id: 'api',
     name: 'ApiWiz',

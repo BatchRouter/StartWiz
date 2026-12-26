@@ -35,8 +35,6 @@ function stableRecipe(product, [os, arch, label, target]) {
   const lower = name.toLowerCase();
   const arm64 = arch === 'aarch64';
   const windows = os === 'windows';
-  // DiskWiz has ARM64 files for Windows and Linux from 0.2.1.
-  if (name === 'DiskWiz' && arm64 && os !== 'macos') return null;
 
   let payload;
   let kind;
@@ -54,7 +52,7 @@ function stableRecipe(product, [os, arch, label, target]) {
   } else if (name === 'SearchWiz') {
     payload = windows ? `searchwiz-windows-${label}-setup.exe`
       : os === 'linux' ? `searchwiz-linux-${label}.tar.gz` : `searchwiz-macos-${label}.dmg`;
-  } else if (['SortWiz', 'StoreWiz'].includes(name)) {
+  } else if (['SortWiz', 'BootWiz', 'StoreWiz'].includes(name)) {
     payload = windows ? `${lower}-windows-${label}-setup.exe` : `${lower}-${os}-${label}.tar.gz`;
     if (windows) kind = 'Setup';
   } else if (name === 'ExeWiz') {
@@ -84,7 +82,7 @@ function stableRecipe(product, [os, arch, label, target]) {
 const catalog = [
   ...products.map((product) => ({
     ...product,
-    recipes: targets.map((target) => stableRecipe(product, target)).filter(Boolean),
+    recipes: targets.map((target) => stableRecipe(product, target)),
   })),
   ...windowsPreviews.map((product) => ({
     ...product,
