@@ -6,7 +6,7 @@
 
 ### Universal installer
 
-[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.16/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.16/SHA256SUMS)
+[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.17/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.17/SHA256SUMS)
 
 Open the file with the [ExeWiz launcher](https://batchrouter.github.io/ExeWiz/#download). You’ll need an internet connection. StartWiz supports Windows, macOS and Linux on x64 and ARM64. Available tools vary by system. You can also use the [native downloads](https://batchrouter.github.io/StartWiz/#downloads).
 
@@ -18,7 +18,7 @@ Under **I want these tools**, tick every tool you want and review them together.
 
 ### Linux AppImage
 
-Download StartWiz for [x64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.16/startwiz-linux-x64.AppImage) or [ARM64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.16/startwiz-linux-arm64.AppImage), make the file executable with `chmod +x` and open it. You don't need the ExeWiz launcher. Run `./startwiz-linux-x64.AppImage startwiz` for the terminal picker. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument. AppImage tools such as [AppManager](https://github.com/kem-a/AppManager) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it to the latest release.
+Download StartWiz for [x64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.17/startwiz-linux-x64.AppImage) or [ARM64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.17/startwiz-linux-arm64.AppImage), make the file executable with `chmod +x` and open it. You don't need the ExeWiz launcher. Run `./startwiz-linux-x64.AppImage startwiz` for the terminal picker. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument. AppImage tools such as [AppManager](https://github.com/kem-a/AppManager) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it to the latest release.
 
 ### Terminal picker
 
@@ -119,8 +119,10 @@ After the immutable release is public, run the Pages workflow on `main`. It chec
 To reproduce the release files, put the six terminal binaries and two Linux AppImages in `release/` and the desktop binaries in `setup-binaries/`. Name each desktop binary `startwiz-setup-{windows,linux,macos}-{x64,arm64}` with an additional `.exe` on Windows. Use GNU tar and the same ExeWiz revision as the release workflow.
 
 ```sh
-EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
+EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.17 setup-binaries
 ```
+
+To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.
 
 ## The Wiz family
 
@@ -128,6 +130,9 @@ EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
 - [SearchWiz](https://batchrouter.github.io/SearchWiz/) finds files and folders by name.
 - [CopyWiz](https://batchrouter.github.io/CopyWiz/) copies files with optional verification.
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
+- [SortWiz](https://batchrouter.github.io/SortWiz/) sorts files into folders by what is in them.
+- [StoreWiz](https://batchrouter.github.io/StoreWiz/) finds, installs and updates apps from a public library.
+- [ExeWiz](https://batchrouter.github.io/ExeWiz/) runs and builds portable `.ewz` apps.
 - [McpWiz](https://batchrouter.github.io/McpWiz/) connects MCP clients to local Wiz tools and supports read-only workspace access.
 - [CoreWiz](https://batchrouter.github.io/CoreWiz/) provides shared libraries and the development workspace.
 - [DiskWiz](https://batchrouter.github.io/DiskWiz/) inspects disks and plans partition layouts.
@@ -136,6 +141,11 @@ EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.16 setup-binaries
 - [HashWiz](https://batchrouter.github.io/HashWiz/) computes and verifies checksums and finds identical files.
 - [WatchWiz](https://batchrouter.github.io/WatchWiz/) reports file and folder changes as they happen.
 - [BenchWiz](https://batchrouter.github.io/BenchWiz/) measures command runtimes and temporary-file I/O.
+- [TaskWiz](https://batchrouter.github.io/TaskWiz/) shows running processes and what they use.
+- [ShellWiz](https://batchrouter.github.io/ShellWiz/) replaces the taskbar and arranges windows.
+- [FileWiz](https://batchrouter.github.io/FileWiz/) browses folders in tabs and previews files.
+- [KeyWiz](https://batchrouter.github.io/KeyWiz/) sets keyboard shortcuts for ShellWiz.
+- [DesignWiz](https://batchrouter.github.io/DesignWiz/) has the shared icons, colors and web controls.
 - [DocWiz](https://batchrouter.github.io/DocWiz/) publishes manuals for the Wiz suite.
 
 ## License

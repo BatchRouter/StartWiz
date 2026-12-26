@@ -41,8 +41,7 @@ test('leads with the versioned universal installer and keeps both terminal comma
 });
 
 test('offers one universal installer and sends each tool to its own releases page', () => {
-  const allInstallers = [...page.matchAll(/href="([^"]+\/[^/"]+-Setup\.ewz)"/g)].map(([, url]) => url);
-  assert.deepEqual(allInstallers, [startWiz.asset('StartWiz-Setup.ewz')]);
+  assert.equal(page.split(startWiz.asset('StartWiz-Setup.ewz')).length, 2);
   for (const product of [...products, ...windowsPreviews]) {
     const card = page.match(new RegExp(`<article class="product ${product.id}"[\\s\\S]+?</article>`))?.[0];
     assert.ok(card);
@@ -52,7 +51,9 @@ test('offers one universal installer and sends each tool to its own releases pag
     assert.ok(native > button && button >= 0, product.name);
     assert.ok(card.includes(`aria-label="Download ${product.name} from its GitHub releases"`));
     assert.ok(card.includes(`>Download ${product.name}</a>`));
-    assert.ok(!card.includes('-Setup.ewz'), product.name);
+    // ExeWiz opens .ewz files, so it cannot come as one. DiskWiz has one from 0.2.1.
+    const ewz = productUrls(product).asset(`${product.name}-Setup.ewz`);
+    assert.equal(card.includes(`href="${ewz}"`), !['ExeWiz', 'DiskWiz'].includes(product.name), product.name);
     if (product.prerelease) assert.match(card, /Requires Windows 11 x64/);
   }
   const rerendered = renderPage(template, '9.8.7');
@@ -93,13 +94,8 @@ test('describes the complete crawlable catalog in the page schema', () => {
     assert.deepEqual(item.operatingSystem, ['Windows 11 x64']);
   }
   for (const { item } of schema.mainEntity.itemListElement.slice(-developerResources.length)) {
-    if (item.name === 'ExeWiz') {
-      assert.equal(item['@type'], 'SoftwareApplication');
-      assert.deepEqual(item.operatingSystem, ['Windows x64', 'Windows ARM64', 'macOS Intel', 'macOS Apple silicon', 'Linux x64', 'Linux ARM64']);
-    } else {
-      assert.equal(item['@type'], 'WebApplication');
-      assert.equal(item.operatingSystem, undefined);
-    }
+    assert.equal(item['@type'], 'WebApplication');
+    assert.equal(item.operatingSystem, undefined);
   }
 });
 
@@ -109,7 +105,7 @@ test('links the independent Windows preview releases and developer downloads in 
   assert.ok(previews && resources);
   assert.match(resources, /263 Wiz Sunset icons, including 21 product and suite marks/);
   assert.match(previews, /Windows 11 x64 previews/);
-  const expectedVersions = { ShellWiz: 'v0.1.13', FileWiz: 'v0.1.3', KeyWiz: 'v0.1.3' };
+  const expectedVersions = { ShellWiz: 'v0.1.16', FileWiz: 'v0.2.0', KeyWiz: 'v0.2.0' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
   for (const [name, version] of Object.entries(expectedVersions)) {
     const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
@@ -127,11 +123,11 @@ test('links the independent Windows preview releases and developer downloads in 
   const designWiz = 'https://github.com/BatchRouter/DesignWiz/releases';
   for (const url of [
     'https://batchrouter.github.io/DesignWiz/#wiz-sunset',
-    `${designWiz}/tag/v0.6.0`,
-    `${designWiz}/download/v0.6.0/Wiz-Sunset-0.6.0.zip`,
-    `${designWiz}/download/v0.6.0/DesignWiz-gallery-0.6.0.zip`,
-    `${designWiz}/download/v0.6.0/batchrouter-designwiz-0.6.0.tgz`,
-    `${designWiz}/download/v0.6.0/SHA256SUMS`,
+    `${designWiz}/tag/v0.7.0`,
+    `${designWiz}/download/v0.7.0/Wiz-Sunset-0.7.0.zip`,
+    `${designWiz}/download/v0.7.0/DesignWiz-gallery-0.7.0.zip`,
+    `${designWiz}/download/v0.7.0/batchrouter-designwiz-0.7.0.tgz`,
+    `${designWiz}/download/v0.7.0/SHA256SUMS`,
   ]) assert.ok(resources.includes(`href="${url}"`), url);
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   const docUrls = productUrls(docWiz);
@@ -140,39 +136,6 @@ test('links the independent Windows preview releases and developer downloads in 
   for (const url of [docUrls.site, docUrls.release, docUrls.asset(docWiz.checksums),
     docUrls.asset(`docwiz-${docWiz.version}.zip`)]) assert.ok(card.includes(`href="${url}"`), url);
   assert.doesNotMatch(card, /scoop install|platform-download/);
-});
-
-test('links the ExeWiz 0.5.1 installers and sends its main button to the ExeWiz website', async () => {
-  const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
-  const card = resources?.match(/<article class="product exewiz"[\s\S]+?<\/article>/)?.[0];
-  assert.ok(card);
-  assert.ok(card.includes('<p class="version">Release v0.5.1</p>'));
-  assert.ok(card.includes('src="./assets/exewiz-mark.svg" alt=""'));
-  const mark = await readFile(new URL('../src/assets/exewiz-mark.svg', import.meta.url), 'utf8');
-  assert.match(mark, /<svg\b/);
-  assert.ok(card.includes('href="https://batchrouter.github.io/ExeWiz/#download" aria-label="Install ExeWiz from its website">Install ExeWiz</a>'));
-  assert.doesNotMatch(card, /releases\/latest" aria-label="Download ExeWiz/);
-  const repo = 'https://github.com/BatchRouter/ExeWiz';
-  const download = `${repo}/releases/download/v0.5.1`;
-  for (const [file, label] of [
-    ['ExeWiz-0.5.1-windows-x64-setup.exe', 'Windows x64 setup'],
-    ['ExeWiz-0.5.1-windows-arm64-setup.exe', 'Windows ARM64 setup'],
-    ['ExeWiz-0.5.1-macos-x64.dmg', 'macOS Intel (.dmg)'],
-    ['ExeWiz-0.5.1-macos-arm64.dmg', 'macOS Apple silicon (.dmg)'],
-    ['ExeWiz-0.5.1-linux-x64.deb', 'Linux x64 (.deb)'],
-    ['ExeWiz-0.5.1-linux-arm64.deb', 'Linux ARM64 (.deb)'],
-    ['ExeWiz-0.5.1-linux-x64.rpm', 'Linux x64 (.rpm)'],
-    ['ExeWiz-0.5.1-linux-arm64.rpm', 'Linux ARM64 (.rpm)'],
-    ['ExeWiz-Manual.html', 'Offline manual (HTML)'],
-  ]) {
-    assert.ok(card.includes(`href="${download}/${file}" aria-label="Download ExeWiz ${label}">${label}</a>`), file);
-  }
-  for (const url of [
-    'https://batchrouter.github.io/ExeWiz/',
-    `${repo}/releases/tag/v0.5.1`,
-    `${download}/SHA256SUMS`,
-  ]) assert.ok(card.includes(`href="${url}"`), url);
-  assert.doesNotMatch(card, /Windows 11|scoop install|platform-download/);
 });
 
 test('catalog filtering keeps the live count and hides groups without matches', async () => {
@@ -226,7 +189,7 @@ test('verifies preview and developer downloads against their release checksums',
     };
   };
   for (const preview of windowsPreviews) {
-    assert.equal(await verify(preview, fixture(preview)), 1);
+    assert.equal(await verify(preview, fixture(preview)), preview.assets.length);
   }
   const [preview] = windowsPreviews;
   await assert.rejects(verify(preview, fixture(preview, { prerelease: false })), /Expected a pre-release/);
@@ -234,11 +197,9 @@ test('verifies preview and developer downloads against their release checksums',
   assert.equal(await verify(designWiz, fixture(designWiz)), 3);
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   assert.equal(await verify(docWiz, fixture(docWiz)), 1);
-  const exeWiz = developerResources.find(({ name }) => name === 'ExeWiz');
-  assert.equal(await verify(exeWiz, fixture(exeWiz)), 9);
-  await assert.rejects(verify(exeWiz, fixture(exeWiz, { prerelease: true })), /Expected a stable release/);
-  const omitHash = 'batchrouter-designwiz-0.6.0.tgz';
-  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.6\.0\.tgz/);
+  await assert.rejects(verify(docWiz, fixture(docWiz, { prerelease: true })), /Expected a stable release/);
+  const omitHash = 'batchrouter-designwiz-0.7.0.tgz';
+  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.7\.0\.tgz/);
 });
 
 test('renders copy controls with fixed product, platform and command method values', () => {
@@ -303,6 +264,8 @@ test('links the seven versioned archives and their positional installer commands
       'aarch64-apple-darwin.tar.gz',
       'x86_64-apple-darwin.tar.gz',
       'x86_64-unknown-linux-gnu.tar.gz',
+      // DiskWiz has ARM64 files from 0.2.1.
+      ...(name === 'DiskWiz' ? [] : ['aarch64-pc-windows-msvc.zip', 'aarch64-unknown-linux-gnu.tar.gz']),
     ]) {
       assert.ok(card.includes(`href="${prefix}${filename}"`), filename);
     }
@@ -353,10 +316,9 @@ test('links the exact McpWiz archives, install commands, and client setup in its
   assert.ok(card.includes('href="https://batchrouter.github.io/McpWiz/#connect"'));
   assert.ok(card.includes(`href="${release}SHA256SUMS"`));
   assert.ok(card.includes(`href="${release}mcpwiz-${version}.mcpb"`));
-  for (const [platform, [primary, alternate]] of Object.entries(archives)) {
+  for (const [platform, files] of Object.entries(archives)) {
     const pane = card.split(`class="platform-download ${platform}">`)[1].split('\n            </div>')[0];
-    assert.ok(pane.includes(`class="primary" href="${release}${primary}"`));
-    assert.ok(pane.includes(`href="${release}${alternate}"`));
+    for (const file of files) assert.ok(pane.includes(`href="${release}${file}"`), file);
     if (platform === 'windows') {
       assert.ok(pane.includes('<code>scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/mcpwiz.json</code>'));
       assert.ok(pane.includes('Windows x64 or ARM64'));
@@ -373,7 +335,7 @@ test('links the exact McpWiz archives, install commands, and client setup in its
 test('pins McpWiz Scoop to both catalog ZIPs with both CLI names and a desktop shortcut', async () => {
   const manifest = JSON.parse(await readFile(new URL('../bucket/mcpwiz.json', import.meta.url), 'utf8'));
   const product = products.find(({ name }) => name === 'McpWiz');
-  const { primary, portable } = product.downloads.windows;
+  const { portable } = product.downloads.windows;
   const { asset, site } = productUrls(product);
 
   assert.deepEqual(Object.keys(manifest).sort(), ['architecture', 'bin', 'description', 'homepage', 'license', 'shortcuts', 'version']);
@@ -381,9 +343,9 @@ test('pins McpWiz Scoop to both catalog ZIPs with both CLI names and a desktop s
   assert.equal(manifest.homepage, site);
   assert.equal(manifest.license, 'Apache-2.0');
   assert.deepEqual(manifest.bin, ['mwz.exe', 'mcpwiz.exe']);
-  assert.deepEqual(manifest.shortcuts, [['mwz.exe', 'McpWiz', 'desktop']]);
+  assert.deepEqual(manifest.shortcuts, [['mcpwiz-desktop.exe', 'McpWiz']]);
   assert.deepEqual(Object.keys(manifest.architecture).sort(), ['64bit', 'arm64']);
-  for (const [architecture, [, filename]] of [['64bit', primary], ['arm64', portable[0]]]) {
+  for (const [architecture, [, filename]] of [['64bit', portable[0]], ['arm64', portable[1]]]) {
     const pin = manifest.architecture[architecture];
     assert.deepEqual(Object.keys(pin).sort(), ['hash', 'url']);
     assert.equal(pin.url, asset(filename));

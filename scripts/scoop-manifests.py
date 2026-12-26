@@ -27,7 +27,10 @@ PRODUCTS = {
         "description": "Find files and folders by name from a local index.",
         "license": "Apache-2.0",
         "checksums": "SHA256SUMS",
-        "archives": {"64bit": "searchwiz-windows-x64-portable.zip"},
+        "archives": {
+            "64bit": "searchwiz-windows-x64-portable.zip",
+            "arm64": "searchwiz-windows-arm64-portable.zip",
+        },
         "bin": ["searchwiz-cli.exe", "srw.exe"],
         "shortcuts": [["searchwiz.exe", "SearchWiz"]],
     },
@@ -48,7 +51,10 @@ PRODUCTS = {
         "description": "See what's taking up disk space with a live map of your files and folders.",
         "license": "Apache-2.0",
         "checksums": "SHA256SUMS.txt",
-        "archives": {"64bit": "spacewiz-x86_64-pc-windows-msvc.zip"},
+        "archives": {
+            "64bit": "spacewiz-x86_64-pc-windows-msvc.zip",
+            "arm64": "spacewiz-aarch64-pc-windows-msvc.zip",
+        },
         "bin": ["spacewiz-scan.exe", "swz.exe"],
         "shortcuts": [["spacewiz.exe", "SpaceWiz"]],
     },
@@ -75,47 +81,33 @@ PRODUCTS = {
             "64bit": "mcpwiz-{version}-x86_64-pc-windows-msvc.zip",
             "arm64": "mcpwiz-{version}-aarch64-pc-windows-msvc.zip",
         },
-        "bin": ["mcpwiz.exe"],
-        "upgrade": ("0.3.0", {
-            "bin": ["mwz.exe", "mcpwiz.exe"],
-            "shortcuts": [["mwz.exe", "McpWiz", "desktop"]],
-        }),
-    },
-    "taskwiz": {
-        "repo": "TaskWiz",
-        "description": "Inspect running processes, CPU use, memory and disk activity.",
-        "license": "Apache-2.0",
-        "checksums": "SHA256SUMS",
-        "archives": {"64bit": "taskwiz-{version}-x86_64-pc-windows-msvc.zip"},
-        "bin": ["twz.exe", "taskwiz.exe"],
-        "shortcuts": [["twz.exe", "TaskWiz", "desktop"]],
+        "bin": ["mwz.exe", "mcpwiz.exe"],
+        "shortcuts": [["mcpwiz-desktop.exe", "McpWiz"]],
     },
 }
 
-for repo, description, short_name, legacy_shortcut in (
-    ("DiskWiz", "Inspect disk layouts and plan partition changes.", "dwz", True),
-    ("ApiWiz", "Build HTTP requests and inspect their responses.", "awz", True),
-    ("GrepWiz", "Search files and streams and preview text replacements.", "gwz", False),
-    ("HashWiz", "Compute and verify checksums and find identical files.", "hwz", False),
-    ("WatchWiz", "Watch files and folders for filesystem changes.", "wwz", False),
-    ("BenchWiz", "Compare command timings and measure temporary-file I/O.", "bwiz", False),
+for repo, description, short_name in (
+    ("DiskWiz", "Inspect disk layouts and plan partition changes.", "dwz"),
+    ("ApiWiz", "Build HTTP requests and inspect their responses.", "awz"),
+    ("GrepWiz", "Search files and streams and preview text replacements.", "gwz"),
+    ("HashWiz", "Compute and verify checksums and find identical files.", "hwz"),
+    ("WatchWiz", "Watch files and folders for filesystem changes.", "wwz"),
+    ("BenchWiz", "Compare command timings and measure temporary-file I/O.", "bwiz"),
+    ("TaskWiz", "Inspect running processes, CPU use, memory and disk activity.", "twz"),
 ):
     command = repo.lower()
-    executable = f"{command}.exe"
     PRODUCTS[command] = {
         "repo": repo,
         "description": description,
         "license": "Apache-2.0",
         "checksums": "SHA256SUMS",
-        "archives": {"64bit": f"{command}-{{version}}-x86_64-pc-windows-msvc.zip"},
-        "bin": [executable],
-        "upgrade": ("0.2.0", {
-            "bin": [f"{short_name}.exe", executable],
-            "shortcuts": [[f"{short_name}.exe", repo, "desktop"]],
-        }),
+        "archives": {
+            "64bit": f"{command}-{{version}}-x86_64-pc-windows-msvc.zip",
+            "arm64": f"{command}-{{version}}-aarch64-pc-windows-msvc.zip",
+        },
+        "bin": [f"{short_name}.exe", f"{command}.exe"],
+        "shortcuts": [[f"{command}-desktop.exe", repo]],
     }
-    if legacy_shortcut:
-        PRODUCTS[command]["shortcuts"] = [[executable, repo]]
 
 
 def open_url(url):

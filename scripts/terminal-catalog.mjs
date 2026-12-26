@@ -35,7 +35,8 @@ function stableRecipe(product, [os, arch, label, target]) {
   const lower = name.toLowerCase();
   const arm64 = arch === 'aarch64';
   const windows = os === 'windows';
-  if (arm64 && os !== 'macos' && !['CopyWiz', 'ZipWiz', 'McpWiz'].includes(name)) return null;
+  // DiskWiz has ARM64 files for Windows and Linux from 0.2.1.
+  if (name === 'DiskWiz' && arm64 && os !== 'macos') return null;
 
   let payload;
   let kind;
@@ -48,11 +49,18 @@ function stableRecipe(product, [os, arch, label, target]) {
       : os === 'macos' ? `zipwiz-macos-${label}.dmg` : `zipwiz-linux-${label}.tar.gz`;
     if (windows) kind = 'Setup';
   } else if (name === 'SpaceWiz') {
-    payload = windows ? 'spacewiz-windows-x64-setup.exe'
-      : os === 'linux' ? 'spacewiz-x86_64-unknown-linux-gnu.tar.gz' : `spacewiz-macos-${label}.dmg`;
+    payload = windows ? `spacewiz-windows-${label}-setup.exe`
+      : os === 'linux' ? `spacewiz-${target}.tar.gz` : `spacewiz-macos-${label}.dmg`;
   } else if (name === 'SearchWiz') {
-    payload = windows ? 'searchwiz-windows-x64-setup.exe'
-      : os === 'linux' ? 'searchwiz-linux-x64.tar.gz' : `searchwiz-macos-${label}.dmg`;
+    payload = windows ? `searchwiz-windows-${label}-setup.exe`
+      : os === 'linux' ? `searchwiz-linux-${label}.tar.gz` : `searchwiz-macos-${label}.dmg`;
+  } else if (['SortWiz', 'StoreWiz'].includes(name)) {
+    payload = windows ? `${lower}-windows-${label}-setup.exe` : `${lower}-${os}-${label}.tar.gz`;
+    if (windows) kind = 'Setup';
+  } else if (name === 'ExeWiz') {
+    const cpu = arm64 ? 'arm64' : 'x64';
+    payload = `ExeWiz-${version.slice(1)}-${os}-${cpu}${windows ? '-setup.exe' : '.tar.gz'}`;
+    if (windows) kind = 'Setup';
   } else {
     payload = `${lower}-${version.slice(1)}-${target}.${windows ? 'zip' : 'tar.gz'}`;
     if (windows && name === 'McpWiz') {
@@ -80,10 +88,11 @@ const catalog = [
   })),
   ...windowsPreviews.map((product) => ({
     ...product,
-    recipes: [{
-      os: 'windows', arch: 'x86_64', kind: 'Portable', detail: `${product.name}.exe`,
-      file: product.assets[0][1], payload: product.assets[0][1],
-    }],
+    recipes: targets.filter(([os]) => os === 'windows').flatMap(([os, arch, label]) => {
+      const file = `${product.name}-windows-${label}.zip`;
+      if (!product.assets.some(([, name]) => name === file)) return [];
+      return [{ os, arch, kind: 'Portable', detail: `${product.name}.exe`, file, payload: file }];
+    }),
   })),
 ];
 
