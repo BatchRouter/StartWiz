@@ -108,7 +108,7 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
-    eframe::run_native(
+    wiz_ui::start::run(
         TITLE,
         eframe::NativeOptions {
             viewport: wiz_ui::frameless(egui::ViewportBuilder::default())
@@ -119,7 +119,7 @@ fn main() -> Result<()> {
         },
         Box::new(move |creation| Ok(Box::new(ui::Setup::new(&creation.egui_ctx, tools, entry)))),
     )
-    .map_err(|error| anyhow::anyhow!("{TITLE} could not open: {error}"))
+    .map_err(anyhow::Error::msg)
 }
 
 #[cfg(test)]
