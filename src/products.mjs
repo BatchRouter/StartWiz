@@ -253,6 +253,8 @@ export const products = [
     version: 'v0.1.0',
     task: 'Sort files into folders',
     summary: 'Sorts a folder full of photos, music, films and documents into folders by what is in them. It shows every move first and can put everything back.',
+    // DocWiz has no guide for SortWiz yet.
+    manual: 'https://github.com/BatchRouter/SortWiz#readme',
     blurb: 'Sort files into folders',
     keywords: 'file organizer rename photos exif music tags films series documents duplicates downloads folder cleanup metadata undo',
     related: ['copy', 'Copy folders with CopyWiz'],
@@ -306,6 +308,8 @@ export const products = [
     version: 'v0.1.0',
     task: 'Find and update apps',
     summary: 'Find apps packed as .ewz files, install them with one click and keep them up to date. StoreWiz sets up ExeWiz by itself.',
+    // DocWiz has no guide for StoreWiz yet.
+    manual: 'https://github.com/BatchRouter/StoreWiz#readme',
     blurb: 'Find, install and update apps',
     keywords: 'app store package manager software library download update remove uninstall ewz',
     related: ['exe', 'Pack your own app with ExeWiz'],
@@ -499,6 +503,8 @@ export const products = [
     version: 'v0.3.0',
     task: 'Monitor running processes',
     summary: 'Compare CPU, memory and disk activity by process on your desktop or in a terminal.',
+    // DocWiz has no guide for TaskWiz yet.
+    manual: 'https://github.com/BatchRouter/TaskWiz#readme',
     blurb: 'Monitor running processes',
     keywords: 'task manager monitor process list cpu memory disk io activity',
     windowsLaunch: cli('taskwiz'),
