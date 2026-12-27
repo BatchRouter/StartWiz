@@ -486,11 +486,11 @@ export const products = [
   archiveRelease({
     id: 'bench',
     name: 'BenchWiz',
-    version: 'v0.3.0',
-    task: 'Time commands and file I/O',
-    summary: 'Compare repeated command timings, measure temporary-file I/O and export raw samples as JSON.',
-    blurb: 'Measure command and disk I/O timings',
-    keywords: 'benchmark command runtime performance launch elapsed time read write speed',
+    version: 'v0.4.0',
+    task: 'Benchmark hardware and time commands',
+    summary: 'Run ten CPU, GPU, memory and storage tests in the desktop app. Time commands and file I/O, and export the samples as JSON.',
+    blurb: 'Test your hardware and time commands',
+    keywords: 'benchmark command runtime performance launch elapsed time read write speed cpu gpu graphics memory ram storage disk hardware score',
     windowsLaunch: cli('benchwiz'),
     scoop: { package: 'benchwiz', architecture: 'Windows x64 or ARM64' },
     research: [
