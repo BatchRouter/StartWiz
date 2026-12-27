@@ -290,8 +290,15 @@ mod system {
         }
     }
 
-    /// Create or refresh `shortcut`, pointing at `target` and starting in its folder.
-    pub fn create_shortcut(shortcut: &Path, target: &Path, hide_console: bool) -> Result<()> {
+    /// Create or refresh `shortcut`, pointing at `target` and starting in its folder. A
+    /// shortcut that already has the name is replaced only when it points into `own` or into
+    /// the target's folder, so one that StartWiz did not make stays as it is.
+    pub fn create_shortcut(
+        shortcut: &Path,
+        target: &Path,
+        own: &Path,
+        hide_console: bool,
+    ) -> Result<()> {
         let folder = target.parent().context("The app has no folder")?;
         if let Some(parent) = shortcut.parent() {
             std::fs::create_dir_all(parent)?;
@@ -302,16 +309,27 @@ mod system {
             .arg(concat!(
                 "$ErrorActionPreference = 'Stop'; ",
                 "$link = (New-Object -ComObject WScript.Shell).CreateShortcut($env:STARTWIZ_LINK); ",
+                "$old = $link.TargetPath; ",
+                "if ((Test-Path -LiteralPath $env:STARTWIZ_LINK) -and -not (",
+                "$old.StartsWith($env:STARTWIZ_OWN, 'OrdinalIgnoreCase') -or ",
+                "$old.StartsWith($env:STARTWIZ_FOLDER + '\\', 'OrdinalIgnoreCase'))) { exit 3 }; ",
                 "$link.TargetPath = $env:STARTWIZ_TARGET; ",
                 "$link.WorkingDirectory = $env:STARTWIZ_FOLDER; ",
                 "$link.Save()"
             ))
             .env("STARTWIZ_LINK", shortcut)
             .env("STARTWIZ_TARGET", target)
-            .env("STARTWIZ_FOLDER", folder);
+            .env("STARTWIZ_FOLDER", folder)
+            // With the trailing separator, `McpWiz` does not take `McpWiz2` for its own.
+            .env("STARTWIZ_OWN", own.join(""));
         let output = configure(&mut command, hide_console)
             .output()
             .context("Could not start PowerShell")?;
+        ensure!(
+            output.status.code() != Some(3),
+            "A shortcut StartWiz did not make is already at {}, so it was left as it is",
+            shortcut.display()
+        );
         ensure!(
             output.status.success(),
             "PowerShell could not create the shortcut: {}",
@@ -490,10 +508,21 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let target = std::env::current_exe().unwrap();
         let link = directory.path().join("Sub").join("Sample.lnk");
-        create_shortcut(&link, &target, true).expect("create the shortcut");
+        let elsewhere = directory.path().join("Portable");
+        create_shortcut(&link, &target, &elsewhere, true).expect("create the shortcut");
         let first = std::fs::metadata(&link).unwrap().len();
         assert!(first > 0);
-        create_shortcut(&link, &target, true).expect("refresh the shortcut");
+        // An app with its own installer is not in StartWiz's folder, but its shortcut is ours.
+        create_shortcut(&link, &target, &elsewhere, true).expect("refresh the shortcut");
+        let own = target.parent().unwrap();
+        create_shortcut(&link, &target, own, true).expect("refresh by StartWiz's folder");
         assert!(link.is_file());
+
+        // The same name, made for something in neither folder: left alone.
+        let before = std::fs::read(&link).unwrap();
+        let new_target = elsewhere.join("app.exe");
+        let refused = create_shortcut(&link, &new_target, &elsewhere, true);
+        assert!(refused.unwrap_err().to_string().contains("left as it is"));
+        assert_eq!(std::fs::read(&link).unwrap(), before);
     }
 }

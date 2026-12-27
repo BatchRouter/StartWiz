@@ -606,7 +606,12 @@ fn add_start_menu_shortcut(
         .context("Windows APPDATA should be an absolute path")?
         .join(r"Microsoft\Windows\Start Menu\Programs")
         .join(format!("{}.lnk", release.name));
-    pathenv::create_shortcut(&link, executable, hide_console)?;
+    // Every version StartWiz installs of this app is below this folder.
+    let versions = portable_directory(release)?;
+    let own = versions
+        .parent()
+        .context("The portable app has no folder")?;
+    pathenv::create_shortcut(&link, executable, own, hide_console)?;
     output.line(format_args!(
         "Added {} to the Start menu ({})",
         release.name,
