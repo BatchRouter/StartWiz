@@ -291,8 +291,8 @@ mod system {
     }
 
     /// Create or refresh `shortcut`, pointing at `target` and starting in its folder. A
-    /// shortcut that already has the name is replaced only when it points into `own`, so one
-    /// that StartWiz did not make stays as it is.
+    /// shortcut that already has the name is replaced only when it points into `own` or into
+    /// the target's folder, so one that StartWiz did not make stays as it is.
     pub fn create_shortcut(
         shortcut: &Path,
         target: &Path,
@@ -309,8 +309,10 @@ mod system {
             .arg(concat!(
                 "$ErrorActionPreference = 'Stop'; ",
                 "$link = (New-Object -ComObject WScript.Shell).CreateShortcut($env:STARTWIZ_LINK); ",
-                "if ((Test-Path -LiteralPath $env:STARTWIZ_LINK) -and -not ",
-                "$link.TargetPath.StartsWith($env:STARTWIZ_OWN, 'OrdinalIgnoreCase')) { exit 3 }; ",
+                "$old = $link.TargetPath; ",
+                "if ((Test-Path -LiteralPath $env:STARTWIZ_LINK) -and -not (",
+                "$old.StartsWith($env:STARTWIZ_OWN, 'OrdinalIgnoreCase') -or ",
+                "$old.StartsWith($env:STARTWIZ_FOLDER + '\\', 'OrdinalIgnoreCase'))) { exit 3 }; ",
                 "$link.TargetPath = $env:STARTWIZ_TARGET; ",
                 "$link.WorkingDirectory = $env:STARTWIZ_FOLDER; ",
                 "$link.Save()"
@@ -506,16 +508,18 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let target = std::env::current_exe().unwrap();
         let link = directory.path().join("Sub").join("Sample.lnk");
-        let own = target.parent().unwrap();
-        create_shortcut(&link, &target, own, true).expect("create the shortcut");
+        let elsewhere = directory.path().join("Portable");
+        create_shortcut(&link, &target, &elsewhere, true).expect("create the shortcut");
         let first = std::fs::metadata(&link).unwrap().len();
         assert!(first > 0);
-        create_shortcut(&link, &target, own, true).expect("refresh the shortcut");
+        // An app with its own installer is not in StartWiz's folder, but its shortcut is ours.
+        create_shortcut(&link, &target, &elsewhere, true).expect("refresh the shortcut");
+        let own = target.parent().unwrap();
+        create_shortcut(&link, &target, own, true).expect("refresh by StartWiz's folder");
         assert!(link.is_file());
 
-        // The same name, made for something outside StartWiz's folder: left alone.
+        // The same name, made for something in neither folder: left alone.
         let before = std::fs::read(&link).unwrap();
-        let elsewhere = directory.path().join("Portable");
         let new_target = elsewhere.join("app.exe");
         let refused = create_shortcut(&link, &new_target, &elsewhere, true);
         assert!(refused.unwrap_err().to_string().contains("left as it is"));
