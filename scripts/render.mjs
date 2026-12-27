@@ -4,12 +4,12 @@ const escape = (value) => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
 
-export function productUrls({ name, version }) {
+export function productUrls({ name, version, manual }) {
   const source = `https://github.com/BatchRouter/${name}`;
   return {
     source,
     site: `https://batchrouter.github.io/${name}/`,
-    manual: `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`,
+    manual: manual ?? `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`,
     release: `${source}/releases/tag/${version}`,
     asset: (filename) => `${source}/releases/download/${version}/${filename}`,
   };

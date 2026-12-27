@@ -261,6 +261,41 @@ export const products = [
     downloads: buildFiles('SortWiz', { installScript: false }),
   },
   {
+    id: 'term',
+    name: 'TermWiz',
+    version: 'v0.1.0',
+    task: 'Run shells side by side',
+    summary: 'Open PowerShell, WSL, Bash and custom shell profiles in tabs and split panes. Search the scrollback, customize shortcuts and save workspace layouts.',
+    blurb: 'Run shells in tabs and split panes',
+    keywords: 'terminal emulator command prompt cmd zsh fish console rust ssh',
+    related: ['exe', 'Open .ewz packages with ExeWiz'],
+    manual: 'https://github.com/BatchRouter/TermWiz/blob/v0.1.0/docs/features.md',
+    checksums: 'SHA256SUMS',
+    windowsLaunch: gui(),
+    unixInstallRequirements: 'Use a POSIX shell with curl, tar and sha256sum or shasum. Move any existing installation first.',
+    downloads: {
+      windows: {
+        primary: ['EWZ for ExeWiz', 'TermWiz-Setup.ewz'],
+        portable: [['ZIP for x64', 'termwiz-windows-x64.zip']],
+        installScript: false,
+        requirements: 'Windows 10 or 11 x64 with ConPTY.',
+      },
+      macos: {
+        primary: ['EWZ for ExeWiz', 'TermWiz-Setup.ewz'],
+        portable: [
+          ['Tar archive for Apple silicon', 'termwiz-macos-apple-silicon.tar.gz'],
+          ['Tar archive for Intel', 'termwiz-macos-intel.tar.gz'],
+        ],
+        requirements: 'Ad hoc signed. Gatekeeper may block the app.',
+      },
+      linux: {
+        primary: ['EWZ for ExeWiz', 'TermWiz-Setup.ewz'],
+        portable: [['Tar archive for x64', 'termwiz-linux-x64.tar.gz']],
+        requirements: 'Linux x64 with glibc 2.39 or later, a graphical session and OpenGL.',
+      },
+    },
+  },
+  {
     id: 'store',
     name: 'StoreWiz',
     version: 'v0.1.0',
