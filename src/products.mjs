@@ -257,6 +257,11 @@ export const products = [
     keywords: 'file organizer rename photos exif music tags films series documents duplicates downloads folder cleanup metadata undo',
     related: ['copy', 'Copy folders with CopyWiz'],
     checksums: 'SHA256SUMS',
+    scoop: {
+      package: 'sortwiz',
+      architecture: 'Windows x64 or ARM64',
+      scope: 'Installs the sortwiz command and a Start menu shortcut.',
+    },
     unixInstallUrl: 'https://github.com/BatchRouter/SortWiz/releases/download/v0.1.0/install.sh',
     downloads: buildFiles('SortWiz', { installScript: false }),
   },
@@ -305,6 +310,11 @@ export const products = [
     keywords: 'app store package manager software library download update remove uninstall ewz',
     related: ['exe', 'Pack your own app with ExeWiz'],
     checksums: 'SHA256SUMS',
+    scoop: {
+      package: 'storewiz',
+      architecture: 'Windows x64 or ARM64',
+      scope: 'Installs a Start menu shortcut. StoreWiz downloads ExeWiz itself if it is missing.',
+    },
     unixInstallUrl: 'https://github.com/BatchRouter/StoreWiz/releases/download/v0.1.0/install.sh',
     downloads: buildFiles('StoreWiz', { installScript: false }),
   },
@@ -319,6 +329,11 @@ export const products = [
     related: ['store', 'Find .ewz apps with StoreWiz'],
     checksums: 'SHA256SUMS',
     additionalAssets: [['Offline manual', 'ExeWiz-Manual.html']],
+    scoop: {
+      package: 'exewiz',
+      architecture: 'Windows x64 or ARM64',
+      scope: 'Installs the ewiz command and a Start menu shortcut. To open .ewz files with a double-click, open ExeWiz and choose Enable double-click.',
+    },
     unixInstallUrl: 'https://github.com/BatchRouter/ExeWiz/releases/download/v0.5.4/install.sh',
     unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
     downloads: {
@@ -543,6 +558,11 @@ export const windowsPreviews = [
     version: 'v0.1.16',
     summary: 'Replace the Windows taskbar, open tray apps and search active services. Manage settings, network and audio.',
     blurb: 'Replace the Windows taskbar',
+    scoop: {
+      package: 'shellwiz',
+      architecture: 'Windows 11 x64',
+      scope: 'Installs a Start menu shortcut and starts nothing. When you open ShellWiz, it replaces the taskbar. Choose Exit taskbar to get the Windows taskbar back.',
+    },
     keywords: 'desktop shell taskbar start menu launcher windows 11 x64 previews end task settings network wifi audio mixer tray icons windows services process id pid',
   }),
   windowsPreview({
@@ -551,6 +571,11 @@ export const windowsPreviews = [
     version: 'v0.2.0',
     summary: 'Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.',
     blurb: 'Browse and preview files in tabs',
+    scoop: {
+      package: 'filewiz',
+      architecture: 'Windows 11 x64 or ARM64',
+      scope: 'Installs the filewiz command and a Start menu shortcut.',
+    },
     keywords: 'file manager explorer folders tabs windows 11 x64 arm64',
   }),
   windowsPreview({
@@ -559,11 +584,30 @@ export const windowsPreviews = [
     version: 'v0.2.0',
     summary: 'Edit the keyboard shortcuts ShellWiz uses to launch tools and open desktop actions.',
     blurb: 'Edit ShellWiz keyboard shortcuts',
+    scoop: {
+      package: 'keywiz',
+      architecture: 'Windows 11 x64 or ARM64',
+      scope: 'Installs a Start menu shortcut. Install ShellWiz as well to run your shortcuts.',
+    },
     keywords: 'hotkeys shortcuts keyboard shellwiz settings windows 11 x64 arm64',
   }),
 ];
 
 export const developerResources = [{
+  id: 'corewiz',
+  name: 'CoreWiz',
+  version: 'v0.3.0',
+  summary: 'The shared Rust crates for building Wiz tools: interface controls and mount handling.',
+  note: 'For developers. These are source packages for Rust projects, not an app to install.',
+  keywords: 'developer rust crates source library wiz-ui wiz-mounts workspace sdk',
+  guide: '',
+  checksums: 'SHA256SUMS',
+  prerelease: false,
+  assets: [
+    ['wiz-ui crate', 'wiz-ui-0.3.0.crate'],
+    ['wiz-mounts crate', 'wiz-mounts-0.3.0.crate'],
+  ],
+}, {
   id: 'docwiz',
   name: 'DocWiz',
   version: 'v0.2.1',

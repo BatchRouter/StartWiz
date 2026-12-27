@@ -4,6 +4,32 @@ const escape = (value) => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
 
+// The one-line description that every Wiz website uses for an app. `summary` in
+// the catalog also feeds the setup programs, so it keeps its own wording.
+export const sentences = {
+  SpaceWiz: 'See what filled your disk and follow the biggest blocks down to the files.',
+  SearchWiz: 'Find a file or folder by name, with an index that stays on your computer.',
+  CopyWiz: 'Copy a folder, verify every byte and see which file details made it across.',
+  ZipWiz: 'Pack, browse, test and restore archives from the desktop or the command line.',
+  SortWiz: 'Sort a folder full of files into folders by what is in them.',
+  HashWiz: 'Check that files are complete and find files with the same content.',
+  GrepWiz: 'Search inside files and look at replacements before you make them.',
+  WatchWiz: 'See files change live, or send the changes to a script.',
+  BenchWiz: 'Measure how long commands take and how fast a disk is.',
+  ApiWiz: 'Send HTTP requests, read the responses and keep the calls you want to run again.',
+  TaskWiz: 'See which programs use your processor, memory and disk.',
+  McpWiz: 'Let an AI assistant use the Wiz tools, with your permission.',
+  DiskWiz: 'See your disks and partitions, plan changes and make new disk images.',
+  ShellWiz: 'Replace the Windows taskbar with one you can arrange yourself.',
+  FileWiz: 'Open folders in tabs, preview files and stay on the keyboard.',
+  KeyWiz: 'Give the ShellWiz actions you use most a shortcut of their own.',
+  ExeWiz: 'Run, install and build apps packed in one .ewz file.',
+  TermWiz: 'Run PowerShell, WSL, Bash and other shells in tabs and split panes.',
+  StoreWiz: 'Find an app, install it with one click and keep it up to date.',
+};
+
+const describe = ({ name, summary }) => sentences[name] ?? summary;
+
 export function productUrls({ name, version, manual }) {
   const source = `https://github.com/BatchRouter/${name}`;
   return {
@@ -24,6 +50,17 @@ function renderCommand(product, platform, method, label, command) {
                     </div>`;
 }
 
+function renderScoop(product, platform) {
+  const { scoop } = product;
+  return `
+                  <dt>Scoop</dt>
+                  <dd>
+                    <p>Requires ${escape(scoop.architecture)} and <a href="https://scoop.sh/">Scoop</a>.</p>
+                    ${scoop.scope ? `<p>${escape(scoop.scope)}</p>` : ''}
+                    ${renderCommand(product, platform, 'scoop', 'Scoop', `scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/${scoop.package}.json`)}
+                  </dd>`;
+}
+
 function renderPlatform(product, platform, asset) {
   const { primary, installers, portable, requirements } = product.downloads[platform.id];
   const script = scriptFor(product, platform.id);
@@ -37,13 +74,7 @@ function renderPlatform(product, platform, asset) {
     ? `<dt>${title}</dt><dd><ul>${items.map((item) => `<li>${link(item)}</li>`).join('')}</ul></dd>`
     : '';
   const scoop = platform.id === 'windows' && product.scoop;
-  const scoopOption = scoop ? `
-                  <dt>Scoop</dt>
-                  <dd>
-                    <p>Requires ${escape(scoop.architecture)} and <a href="https://scoop.sh/">Scoop</a>.</p>
-                    ${scoop.scope ? `<p>${escape(scoop.scope)}</p>` : ''}
-                    ${renderCommand(product, platform, 'scoop', 'Scoop', `scoop install https://raw.githubusercontent.com/BatchRouter/StartWiz/main/bucket/${scoop.package}.json`)}
-                  </dd>` : '';
+  const scoopOption = scoop ? renderScoop(product, platform) : '';
   const quickOption = script?.quickCommand ? `
                   <dt>Terminal install</dt>
                   <dd>
@@ -109,7 +140,7 @@ function renderProduct(product, installerAsset) {
                 <p class="version">Release ${version}</p>
               </div>
             </div>
-            <p class="summary">${escape(summary)}</p>
+            <p class="summary">${escape(describe(product))}</p>
 ${renderExeWiz(product, installerAsset)}
 ${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n')}
             <div class="product-links">
@@ -128,6 +159,13 @@ function renderArtifact(product, installerAsset) {
   const links = assets.map(([label, filename], index) =>
     `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
   const manualLink = `\n              <a href="${manual}">${name} manual</a>`;
+  const note = product.note ? `\n            <p class="preview-requirements">${escape(product.note)}</p>` : '';
+  const scoop = product.scoop ? `
+            <details class="options">
+              <summary>Other commands<span class="visually-hidden"> for ${name} on Windows</span></summary>
+              <dl class="alt-downloads">${renderScoop(product, platforms[0])}
+              </dl>
+            </details>` : '';
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, summary, keywords].join(' '))}">
             <div class="product-top">
@@ -137,11 +175,11 @@ function renderArtifact(product, installerAsset) {
               <p class="version">${prerelease ? 'Pre-release' : 'Release'} ${version}</p>
               </div>
             </div>
-            <p class="summary">${escape(summary)}</p>
+            <p class="summary">${escape(describe(product))}</p>${note}
 ${installerAsset ? renderExeWiz(product, installerAsset) : ''}
             <div class="artifact-downloads">
 ${links.join('\n')}
-            </div>
+            </div>${scoop}
             <div class="product-links">
               <a href="${site}${guide}">${name} ${guide ? 'gallery' : 'website'}</a>${manualLink}
               <a href="${source}" aria-label="Source for ${name}">Source</a>
@@ -164,9 +202,10 @@ function addCatalogSchema(template) {
         '@type': 'ListItem',
         position: index + 1,
         item: {
-          '@type': developerResources.includes(product) ? 'WebApplication' : 'SoftwareApplication',
+          '@type': product.id === 'corewiz' ? 'SoftwareSourceCode'
+            : developerResources.includes(product) ? 'WebApplication' : 'SoftwareApplication',
           name: product.name,
-          description: product.summary,
+          description: describe(product),
           url: productUrls(product).site,
           softwareVersion: product.version.slice(1),
           operatingSystem: windowsPreviews.includes(product) ? product.processors.map((name) => `Windows 11 ${name}`)
@@ -177,6 +216,43 @@ function addCatalogSchema(template) {
     const data = JSON.stringify(schema, null, 2).replaceAll('<', '\\u003c');
     return `${open}\n${data}\n    ${close}`;
   });
+}
+
+// GitHub Pages shows 404.html at whatever address was asked for, so every link
+// in it starts at the site. The header and footer are the front page's own.
+export function renderMissing(template) {
+  const block = (name) => {
+    const found = template.match(new RegExp(`<!-- wiz:${name} -->([\\s\\S]*?)<!-- /wiz:${name} -->`));
+    if (!found) throw new Error(`Missing ${name} block`);
+    return found[1].trim()
+      .replaceAll(' aria-current="page"', '')
+      .replace(/(href|src)="#(?!main")/g, '$1="/StartWiz/#')
+      .replace(/(href|src)="\.\//g, '$1="/StartWiz/');
+  };
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#171916">
+  <meta name="robots" content="noindex">
+  <title>Page not found | StartWiz</title>
+  <link rel="icon" type="image/svg+xml" href="/StartWiz/assets/startwiz.svg">
+  ${block('assets')}
+  <style>.wiz-missing { background: #171916; } .wiz-missing main a { color: #f7d56f; }</style>
+</head>
+<body class="wiz-missing">
+    ${block('header')}
+<main id="main" tabindex="-1">
+  <h1>Page not found</h1>
+  <p>There is no page at this address. It may have moved.</p>
+  <p><a href="/StartWiz/">Go to StartWiz</a></p>
+</main>
+    ${block('footer')}
+</body>
+</html>
+`;
 }
 
 export function renderPage(template, version) {

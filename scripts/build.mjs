@@ -1,6 +1,6 @@
 import { launchers } from './launchers.mjs';
 import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { renderPage } from './render.mjs';
+import { renderMissing, renderPage } from './render.mjs';
 
 const source = new URL('../src/', import.meta.url);
 const target = new URL('../dist/', import.meta.url);
@@ -10,6 +10,7 @@ const { version } = JSON.parse(await readFile(new URL('../package.json', import.
 await mkdir(target, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', target), renderPage(template, version)),
+  writeFile(new URL('404.html', target), renderMissing(template)),
   copyFile(new URL('styles.css', source), new URL('styles.css', target)),
   copyFile(new URL('platform.js', source), new URL('platform.js', target)),
   copyFile(new URL('catalog.js', source), new URL('catalog.js', target)),
