@@ -1,4 +1,4 @@
-/* Shared Wiz navigation. Source: BatchRouter/CoreWiz/presentation/wiz-shell.css. */
+/* Shared Wiz navigation, and the sizes that every Wiz website uses. */
 @font-face {
   font-family: "Wiz Inter";
   src: url("./wiz-inter.woff2") format("woff2");
@@ -12,9 +12,16 @@
   --wiz-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
   --wiz-width: 76rem;
   --wiz-gutter: clamp(1.125rem, 3.8vw, 3.5rem);
+  --wiz-h1: clamp(2.4rem, 5.3vw, 4.5rem);
+  --wiz-h1-spacing: -.055em;
+  --wiz-h2: clamp(1.75rem, 3.25vw, 2.65rem);
+  --wiz-h2-spacing: -.045em;
+  --wiz-button-height: 2.75rem;
+  --wiz-button-radius: .45rem;
 }
 
-.wiz-chrome[data-wiz-product="shellwiz"] {
+.wiz-chrome[data-wiz-product="shellwiz"],
+.wiz-missing[data-wiz-product="shellwiz"] {
   --wiz-chrome-bg: #111821;
   --wiz-chrome-raised: #192532;
   --wiz-chrome-line: #344658;
@@ -22,7 +29,8 @@
   --wiz-chrome-accent: #82c9ff;
 }
 
-.wiz-chrome[data-wiz-product="corewiz"] {
+.wiz-chrome[data-wiz-product="corewiz"],
+.wiz-missing[data-wiz-product="corewiz"] {
   --wiz-chrome-bg: #111821;
   --wiz-chrome-raised: #192532;
   --wiz-chrome-line: #344658;
@@ -30,7 +38,8 @@
   --wiz-chrome-accent: #82c9ff;
 }
 
-.wiz-chrome[data-wiz-product="keywiz"] {
+.wiz-chrome[data-wiz-product="keywiz"],
+.wiz-missing[data-wiz-product="keywiz"] {
   --wiz-chrome-bg: #171916;
   --wiz-chrome-raised: #242720;
   --wiz-chrome-line: #494637;
@@ -38,7 +47,8 @@
   --wiz-chrome-accent: #f7d56f;
 }
 
-.wiz-chrome[data-wiz-product="startwiz"] {
+.wiz-chrome[data-wiz-product="startwiz"],
+.wiz-missing[data-wiz-product="startwiz"] {
   --wiz-chrome-bg: #171916;
   --wiz-chrome-raised: #242720;
   --wiz-chrome-line: #494637;
@@ -46,7 +56,8 @@
   --wiz-chrome-accent: #f7d56f;
 }
 
-.wiz-chrome[data-wiz-product="filewiz"] {
+.wiz-chrome[data-wiz-product="filewiz"],
+.wiz-missing[data-wiz-product="filewiz"] {
   --wiz-chrome-bg: #101818;
   --wiz-chrome-raised: #172121;
   --wiz-chrome-line: #2a3b35;
@@ -54,7 +65,8 @@
   --wiz-chrome-accent: #78e7bb;
 }
 
-.wiz-chrome[data-wiz-product="spacewiz"] {
+.wiz-chrome[data-wiz-product="spacewiz"],
+.wiz-missing[data-wiz-product="spacewiz"] {
   --wiz-chrome-bg: #101818;
   --wiz-chrome-raised: #172121;
   --wiz-chrome-line: #2a3b35;
@@ -62,7 +74,8 @@
   --wiz-chrome-accent: #78e7bb;
 }
 
-.wiz-chrome[data-wiz-product="searchwiz"] {
+.wiz-chrome[data-wiz-product="searchwiz"],
+.wiz-missing[data-wiz-product="searchwiz"] {
   --wiz-chrome-bg: #11151c;
   --wiz-chrome-raised: #171c25;
   --wiz-chrome-line: #2d3643;
@@ -70,7 +83,8 @@
   --wiz-chrome-accent: #6fe2bd;
 }
 
-.wiz-chrome[data-wiz-product="copywiz"] {
+.wiz-chrome[data-wiz-product="copywiz"],
+.wiz-missing[data-wiz-product="copywiz"] {
   --wiz-chrome-bg: #17130e;
   --wiz-chrome-raised: #201a12;
   --wiz-chrome-line: #3d3224;
@@ -78,7 +92,8 @@
   --wiz-chrome-accent: #ffc46b;
 }
 
-.wiz-chrome[data-wiz-product="zipwiz"] {
+.wiz-chrome[data-wiz-product="zipwiz"],
+.wiz-missing[data-wiz-product="zipwiz"] {
   --wiz-chrome-bg: #0e1a20;
   --wiz-chrome-raised: #13252a;
   --wiz-chrome-line: #2e5056;
@@ -86,7 +101,8 @@
   --wiz-chrome-accent: #57dcca;
 }
 
-.wiz-chrome[data-wiz-product="mcpwiz"] {
+.wiz-chrome[data-wiz-product="mcpwiz"],
+.wiz-missing[data-wiz-product="mcpwiz"] {
   --wiz-chrome-bg: #0c1421;
   --wiz-chrome-raised: #111c2c;
   --wiz-chrome-line: #334968;
@@ -94,7 +110,8 @@
   --wiz-chrome-accent: #8ab8ff;
 }
 
-.wiz-chrome[data-wiz-product="diskwiz"] {
+.wiz-chrome[data-wiz-product="diskwiz"],
+.wiz-missing[data-wiz-product="diskwiz"] {
   --wiz-chrome-bg: #101b23;
   --wiz-chrome-raised: #182833;
   --wiz-chrome-line: #315062;
@@ -102,7 +119,8 @@
   --wiz-chrome-accent: #6ed3f0;
 }
 
-.wiz-chrome[data-wiz-product="apiwiz"] {
+.wiz-chrome[data-wiz-product="apiwiz"],
+.wiz-missing[data-wiz-product="apiwiz"] {
   --wiz-chrome-bg: #101c20;
   --wiz-chrome-raised: #17292c;
   --wiz-chrome-line: #335256;
@@ -110,7 +128,8 @@
   --wiz-chrome-accent: #73e3ec;
 }
 
-.wiz-chrome[data-wiz-product="grepwiz"] {
+.wiz-chrome[data-wiz-product="grepwiz"],
+.wiz-missing[data-wiz-product="grepwiz"] {
   --wiz-chrome-bg: #1d1613;
   --wiz-chrome-raised: #2a211c;
   --wiz-chrome-line: #553b2f;
@@ -118,7 +137,8 @@
   --wiz-chrome-accent: #ffa97e;
 }
 
-.wiz-chrome[data-wiz-product="hashwiz"] {
+.wiz-chrome[data-wiz-product="hashwiz"],
+.wiz-missing[data-wiz-product="hashwiz"] {
   --wiz-chrome-bg: #1d1a11;
   --wiz-chrome-raised: #2a2517;
   --wiz-chrome-line: #544730;
@@ -126,7 +146,8 @@
   --wiz-chrome-accent: #f7d56f;
 }
 
-.wiz-chrome[data-wiz-product="watchwiz"] {
+.wiz-chrome[data-wiz-product="watchwiz"],
+.wiz-missing[data-wiz-product="watchwiz"] {
   --wiz-chrome-bg: #1e1518;
   --wiz-chrome-raised: #2b1d23;
   --wiz-chrome-line: #52363d;
@@ -134,7 +155,8 @@
   --wiz-chrome-accent: #f79a9a;
 }
 
-.wiz-chrome[data-wiz-product="benchwiz"] {
+.wiz-chrome[data-wiz-product="benchwiz"],
+.wiz-missing[data-wiz-product="benchwiz"] {
   --wiz-chrome-bg: #131b14;
   --wiz-chrome-raised: #1e2a20;
   --wiz-chrome-line: #39543d;
@@ -142,11 +164,66 @@
   --wiz-chrome-accent: #9bdc91;
 }
 
-.wiz-chrome[data-wiz-product="docwiz"] {
+.wiz-chrome[data-wiz-product="docwiz"],
+.wiz-missing[data-wiz-product="docwiz"] {
   --wiz-chrome-bg: #101820;
   --wiz-chrome-raised: #192630;
   --wiz-chrome-line: #30404e;
   --wiz-chrome-muted: #afc2cf;
+  --wiz-chrome-accent: #82c9ff;
+}
+
+.wiz-chrome[data-wiz-product="exewiz"],
+.wiz-missing[data-wiz-product="exewiz"] {
+  --wiz-chrome-bg: #0e1a20;
+  --wiz-chrome-raised: #13252a;
+  --wiz-chrome-line: #2e5056;
+  --wiz-chrome-muted: #b3cfd0;
+  --wiz-chrome-accent: #57dcca;
+}
+
+.wiz-chrome[data-wiz-product="storewiz"],
+.wiz-missing[data-wiz-product="storewiz"] {
+  --wiz-chrome-bg: #111821;
+  --wiz-chrome-raised: #192532;
+  --wiz-chrome-line: #344658;
+  --wiz-chrome-muted: #b6c8d9;
+  --wiz-chrome-accent: #82c9ff;
+}
+
+.wiz-chrome[data-wiz-product="taskwiz"],
+.wiz-missing[data-wiz-product="taskwiz"] {
+  --wiz-chrome-bg: #111821;
+  --wiz-chrome-raised: #192532;
+  --wiz-chrome-line: #344658;
+  --wiz-chrome-muted: #b6c8d9;
+  --wiz-chrome-accent: #82c9ff;
+}
+
+.wiz-chrome[data-wiz-product="bootwiz"],
+.wiz-missing[data-wiz-product="bootwiz"] {
+  --wiz-chrome-bg: #1d1613;
+  --wiz-chrome-raised: #2a211c;
+  --wiz-chrome-line: #553b2f;
+  --wiz-chrome-muted: #d4bab0;
+  --wiz-chrome-accent: #ffa97e;
+}
+
+.wiz-chrome[data-wiz-product="sortwiz"],
+.wiz-missing[data-wiz-product="sortwiz"] {
+  --wiz-chrome-bg: #0e1a20;
+  --wiz-chrome-raised: #13252a;
+  --wiz-chrome-line: #2e5056;
+  --wiz-chrome-muted: #b3cfd0;
+  --wiz-chrome-accent: #57dcca;
+}
+
+.wiz-chrome[data-wiz-product="loginwiz"],
+.wiz-missing[data-wiz-product="loginwiz"] {
+  --wiz-chrome-bg: #111821;
+  --wiz-chrome-raised: #192532;
+  --wiz-chrome-line: #344658;
+  --wiz-chrome-muted: #b6c8d9;
   --wiz-chrome-accent: #82c9ff;
 }
 
@@ -356,7 +433,60 @@
   color: var(--wiz-chrome-muted);
 }
 
+.wiz-copy {
+  display: flex;
+  align-items: start;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.wiz-copy > pre {
+  flex: 1;
+  min-width: 0;
+}
+
+.wiz-copy > button {
+  flex: none;
+  min-height: 2.5rem;
+  margin-block-start: .8rem;
+  padding-inline: .75rem;
+  border: 1px solid currentColor;
+  border-radius: var(--wiz-button-radius);
+  background: transparent;
+  color: inherit;
+  font: 640 .875rem/1.4 var(--wiz-font);
+  cursor: pointer;
+}
+
+.wiz-copy-status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.wiz-copy > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 @media (max-width: 40rem) {
+  .wiz-copy {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wiz-copy > pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .wiz-copy > button {
+    align-self: start;
+    margin-block-start: 0;
+  }
+
   .wiz-chrome .wiz-nav {
     display: grid;
     justify-content: stretch;
@@ -399,4 +529,31 @@
   .wiz-chrome a:focus-visible {
     outline-color: Highlight;
   }
+}
+
+.wiz-missing {
+  margin: 0;
+  background: var(--wiz-chrome-bg, #111821);
+  color: #f1f5f7;
+  font: 1rem/1.6 var(--wiz-font);
+}
+
+.wiz-missing main {
+  box-sizing: border-box;
+  max-width: var(--wiz-width);
+  margin-inline: auto;
+  padding-inline: var(--wiz-gutter);
+  padding-block: clamp(3rem, 9vw, 7rem);
+}
+
+.wiz-missing h1 {
+  margin: 0 0 1rem;
+  font-size: var(--wiz-h1);
+  font-weight: 680;
+  letter-spacing: var(--wiz-h1-spacing);
+  line-height: 1.05;
+}
+
+.wiz-missing main a {
+  color: var(--wiz-chrome-accent, #82c9ff);
 }
