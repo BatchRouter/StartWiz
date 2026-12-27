@@ -44,4 +44,4 @@ startwiz_main() (
   chmod 700 "$dir/startwiz"
   "$dir/startwiz" "$@" <&3
 )
-startwiz_main "$@"
+{ startwiz_main "$@"; }
