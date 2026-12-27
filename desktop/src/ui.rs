@@ -10,7 +10,9 @@ use std::{
 use eframe::egui::{
     self, Align, Context, Frame, Layout, Margin, RichText, Stroke, Ui, ViewportCommand,
 };
-use wiz_ui::{Button, Header, Icon, Product, Role, fonts, mark, palette};
+use wiz_ui::{
+    Button, Empty, Header, Icon, Product, Role, card, checkbox, fonts, mark, metrics, palette,
+};
 
 use crate::{
     Entry, TITLE,
@@ -253,7 +255,6 @@ impl Setup {
                     },
                 );
                 ui.add_space(8.0);
-                ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
                 egui::ScrollArea::vertical()
                     .id_salt("catalog")
                     .show(ui, |ui| {
@@ -270,7 +271,7 @@ impl Setup {
                 ui.add_space(8.0);
                 for index in self.chosen() {
                     let tool = &self.tools[index];
-                    card(ui, |ui| {
+                    card(ui, None, |ui| {
                         ui.horizontal(|ui| {
                             mark::show(ui, product(tool), 36.0);
                             ui.vertical(|ui| {
@@ -304,17 +305,15 @@ impl Setup {
                 None
             }
             Screen::Unsupported(name) => {
-                heading(ui, format!("{name} is unavailable on this device"));
-                muted(
-                    ui,
-                    format!(
-                        "This release has no compatible installer for {}.",
-                        platform()
-                    ),
+                let title = format!("{name} is unavailable on this device");
+                let mut sentence = format!(
+                    "This release has no compatible installer for {}.",
+                    platform()
                 );
                 if self.tools.iter().any(Tool::available) {
-                    ui.label("You can still use StartWiz to set up other tools.");
+                    sentence.push_str(" You can still use StartWiz to set up other tools.");
                 }
+                Empty::new(Icon::Info, &title, &sentence).show(ui);
                 None
             }
             Screen::Installing(statuses, ..) => {
@@ -416,7 +415,10 @@ impl eframe::App for Setup {
         let next = egui::CentralPanel::default()
             .frame(Frame::new().fill(palette.bg).inner_margin(20))
             .show_inside(root, |ui| {
-                if matches!(self.screen, Screen::Browse) {
+                // A scroll bar with room of its own stays off the boxes.
+                ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
+                // Browse scrolls its own list; an empty page stands in the middle.
+                if matches!(self.screen, Screen::Browse | Screen::Unsupported(_)) {
                     self.body(ui)
                 } else {
                     egui::ScrollArea::vertical()
@@ -469,19 +471,6 @@ fn muted(ui: &mut Ui, text: impl Into<String>) {
     ui.label(RichText::new(text).color(palette(ui.ctx()).muted));
 }
 
-fn card(ui: &mut Ui, contents: impl FnOnce(&mut Ui)) {
-    let palette = palette(ui.ctx());
-    Frame::new()
-        .fill(palette.panel)
-        .stroke(Stroke::new(1.0_f32, palette.line))
-        .corner_radius(8)
-        .inner_margin(14)
-        .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            contents(ui);
-        });
-}
-
 fn tool_row(ui: &mut Ui, tool: &Tool, checked: &mut bool) {
     let palette = palette(ui.ctx());
     let stroke = if *checked && tool.available() {
@@ -500,8 +489,11 @@ fn tool_row(ui: &mut Ui, tool: &Tool, checked: &mut bool) {
                 mark::show(ui, product(tool), 30.0);
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 0.0;
-                    let name = fonts::weight(ui.ctx(), tool.name, fonts::BRAND).size(15.0);
-                    ui.add_enabled(tool.available(), egui::Checkbox::new(checked, name))
+                    // Leave room for the link, or a long description pushes it and the
+                    // scroll bar out of a small window.
+                    ui.set_max_width(ui.available_width() - 56.0);
+                    ui.add_enabled_ui(tool.available(), |ui| checkbox(ui, checked, tool.name))
+                        .inner
                         .on_hover_text(tool.summary)
                         .on_disabled_hover_text(tool.unavailable.unwrap_or_default());
                     let detail = match tool.unavailable {
@@ -511,11 +503,13 @@ fn tool_row(ui: &mut Ui, tool: &Tool, checked: &mut bool) {
                         }
                         None => format!("{} · {}", tool.blurb, tool.version),
                     };
-                    // Line the detail up under the name, past the checkbox.
-                    let indent = ui.spacing().icon_width + ui.spacing().icon_spacing;
+                    // Line the detail up under the name, past the checkbox: its padding,
+                    // its mark and the gap after it.
+                    let indent = 4.0 + 18.0 + metrics::GAP;
                     ui.horizontal(|ui| {
                         ui.add_space(indent);
-                        ui.label(RichText::new(detail).size(12.0).color(palette.muted));
+                        let detail = RichText::new(detail).size(12.0).color(palette.muted);
+                        ui.add(egui::Label::new(detail).wrap());
                     });
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -548,7 +542,7 @@ fn progress_row(ui: &mut Ui, tool: &Tool, status: &Status) {
 }
 
 fn result_card(ui: &mut Ui, tool: &Tool, outcome: &Outcome) {
-    card(ui, |ui| {
+    card(ui, None, |ui| {
         ui.horizontal(|ui| {
             mark::show(ui, product(tool), 24.0);
             ui.label(fonts::weight(ui.ctx(), tool.name, fonts::BRAND).size(15.0));

@@ -1,6 +1,10 @@
 Wiz UI
 See DesignWiz-LICENSE.txt and Wiz-UI-NOTICE.txt.
-Sources are from https://github.com/BatchRouter/DesignWiz/tree/ae26ad803e9abc98a6f7986a2c3ecfc7e645e44d
+Sources are from https://github.com/BatchRouter/DesignWiz/tree/f4e63d32a12c68b26871fa84de8b034380ca87de
+
+CoreWiz shared helpers (wiz-base), used by Wiz UI
+The license is the same text as DesignWiz-LICENSE.txt.
+Sources are from https://github.com/BatchRouter/CoreWiz/tree/bf703bc76b1582bc51911875769af5852b671fde
 
 Wiz Inter
 See Inter-LICENSE.txt. DesignWiz ships an Inter 4.1 subset for desktop apps.
