@@ -739,8 +739,8 @@ mod tests {
 
     #[test]
     fn filters_previews_and_architectures() {
-        assert_eq!(compatible("windows", "x86_64", false).count(), 15);
-        assert_eq!(compatible("windows", "x86_64", true).count(), 18);
+        assert_eq!(compatible("windows", "x86_64", false).count(), 16);
+        assert_eq!(compatible("windows", "x86_64", true).count(), 19);
         for os in ["linux", "windows"] {
             let arm: Vec<_> = compatible(os, "aarch64", false)
                 .map(|(release, _)| release.name)
@@ -765,9 +765,9 @@ mod tests {
                 ]
             );
         }
-        assert_eq!(compatible("linux", "x86_64", true).count(), 15);
-        assert_eq!(compatible("macos", "aarch64", true).count(), 15);
-        assert_eq!(compatible("macos", "x86_64", true).count(), 15);
+        assert_eq!(compatible("linux", "x86_64", true).count(), 16);
+        assert_eq!(compatible("macos", "aarch64", true).count(), 16);
+        assert_eq!(compatible("macos", "x86_64", true).count(), 16);
         assert!(compatible("windows", "x86", true).next().is_none());
     }
 
@@ -851,7 +851,7 @@ mod tests {
                 ("TaskWiz", None),
             ]
         );
-        assert_eq!(apps, ["ShellWiz", "FileWiz", "KeyWiz"]);
+        assert_eq!(apps, ["TermWiz", "ShellWiz", "FileWiz", "KeyWiz"]);
         // An installer that already handles PATH and the Start menu is left alone.
         for name in [
             "ZipWiz",
