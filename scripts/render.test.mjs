@@ -280,7 +280,7 @@ test('links the seven versioned archives and their positional installer commands
     }
     assert.ok(card.includes(`<code>powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 v${version}</code>`));
     assert.ok(card.includes(`<code>sh ./install.sh v${version}</code>`));
-    assert.ok(card.includes(`href="https://batchrouter.github.io/DocWiz/${lower}/"`));
+    assert.ok(card.includes(`href="${product.manual ?? `https://batchrouter.github.io/DocWiz/${lower}/`}"`));
     const mark = await readFile(new URL(`../src/assets/${product.icon}`, import.meta.url), 'utf8');
     assert.match(mark, /<svg\b/);
   }
@@ -383,7 +383,8 @@ test('links each checked-in Scoop pin from the matching product release', async 
 test('the installer links the published manuals plus the picker and workspace guides', () => {
   for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
     const url = name === 'TermWiz' ? 'https://github.com/BatchRouter/TermWiz/blob/v0.1.1/docs/features.md'
-      : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
+      : ['SortWiz', 'StoreWiz', 'TaskWiz'].includes(name) ? `https://github.com/BatchRouter/${name}#readme`
+        : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
     assert.equal(page.includes(`href="${url}"`), true, url);
   }
 });
