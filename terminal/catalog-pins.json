@@ -172,6 +172,31 @@
       }
     }
   },
+  "TermWiz": {
+    "version": "v0.1.0",
+    "files": {
+      "install.sh": {
+        "sha256": "7cb8d1ace39e168954a93fb1692bbf2e346f758bab759d72b03971ca35a8934d",
+        "size": 2232
+      },
+      "termwiz-linux-x64.tar.gz": {
+        "sha256": "18c8924f7cf2866e7ae9b1428c21634503d6b71bc4af55f574ee28a51ba88250",
+        "size": 7868104
+      },
+      "termwiz-macos-apple-silicon.tar.gz": {
+        "sha256": "0bf27e56f5f0efd06939c0162a9d02e0f5879b19268e9d91e4183a87fd60b58b",
+        "size": 5532401
+      },
+      "termwiz-macos-intel.tar.gz": {
+        "sha256": "d56faf5105a40a95c1459d0931d9c295e59f6a098cc530c6d9bd426e01c3a8d9",
+        "size": 5811627
+      },
+      "termwiz-windows-x64.zip": {
+        "sha256": "e3f52bb61c677d8a775870c13aef361e61047059eb0f45776bd64d36c5567425",
+        "size": 10531088
+      }
+    }
+  },
   "StoreWiz": {
     "version": "v0.1.0",
     "files": {

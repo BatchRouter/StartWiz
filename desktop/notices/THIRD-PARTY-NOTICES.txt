@@ -1,9 +1,9 @@
 Wiz UI
-See CoreWiz-LICENSE.txt and Wiz-UI-NOTICE.txt.
-Sources are from https://github.com/BatchRouter/CoreWiz/tree/9498a7c296a7e24be325511460eaaaef43cf908c
+See DesignWiz-LICENSE.txt and Wiz-UI-NOTICE.txt.
+Sources are from https://github.com/BatchRouter/DesignWiz/tree/ae26ad803e9abc98a6f7986a2c3ecfc7e645e44d
 
 Wiz Inter
-See Inter-LICENSE.txt. CoreWiz ships an Inter 4.1 subset for desktop apps.
+See Inter-LICENSE.txt. DesignWiz ships an Inter 4.1 subset for desktop apps.
 
 The following font license files accompany epaint_default_fonts 0.34.3.
 See https://crates.io/crates/epaint_default_fonts/0.34.3

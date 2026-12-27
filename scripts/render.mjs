@@ -24,17 +24,18 @@ export const sentences = {
   FileWiz: 'Open folders in tabs, preview files and stay on the keyboard.',
   KeyWiz: 'Give the ShellWiz actions you use most a shortcut of their own.',
   ExeWiz: 'Run, install and build apps packed in one .ewz file.',
+  TermWiz: 'Run PowerShell, WSL, Bash and other shells in tabs and split panes.',
   StoreWiz: 'Find an app, install it with one click and keep it up to date.',
 };
 
 const describe = ({ name, summary }) => sentences[name] ?? summary;
 
-export function productUrls({ name, version }) {
+export function productUrls({ name, version, manual }) {
   const source = `https://github.com/BatchRouter/${name}`;
   return {
     source,
     site: `https://batchrouter.github.io/${name}/`,
-    manual: `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`,
+    manual: manual ?? `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`,
     release: `${source}/releases/tag/${version}`,
     asset: (filename) => `${source}/releases/download/${version}/${filename}`,
   };
