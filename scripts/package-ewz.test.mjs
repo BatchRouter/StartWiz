@@ -41,7 +41,7 @@ test('stages six case-preserved setup entries and gives each product its own pac
     assert.equal(await readFile(executable, 'utf8'), target);
     assert.match(await readFile(join(stagingDir, root, 'LICENSE'), 'utf8'), /Apache License/);
     assert.deepEqual((await readdir(notices)).sort(), [
-      'CoreWiz-LICENSE.txt',
+      'DesignWiz-LICENSE.txt',
       'Emoji-Icon-Font-LICENSE.txt',
       'Hack-Regular-LICENSE.txt',
       'Inter-LICENSE.txt',

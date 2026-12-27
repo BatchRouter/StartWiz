@@ -104,7 +104,7 @@ Open the generated site in a browser. Local launcher templates refuse to run wit
 
 The product catalog in `src/products.mjs` pins the version and published filenames for each product. Add a release after its product site and assets are publicly reachable. Choose the supported native installer as the primary link for each operating system, or a portable archive for an archive-only release. List additional downloads under their platform and architecture, and use the exact tag in script commands. Run `npm run verify:downloads` to confirm that GitHub lists every linked asset and that its SHA-256 manifest covers the downloads.
 
-Generate a Scoop pin from the public Windows archive with `python scripts/scoop-manifests.py --write PRODUCT --version vX.Y.Z`. The generator checks the downloaded archive against its release digest and SHA-256 manifest before writing a pin.
+Generate a Scoop pin from the public Windows archive with `python scripts/scoop-manifests.py --write PRODUCT --version vX.Y.Z`. The generator checks the downloaded archive against its release digest and SHA-256 manifest before writing a pin. FileWiz, KeyWiz and ShellWiz are previews, so always name their tag with `--version`.
 
 ### Deploy and release
 
