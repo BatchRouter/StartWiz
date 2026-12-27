@@ -10,7 +10,7 @@ use std::{
 use eframe::egui::{
     self, Align, Context, Frame, Layout, Margin, RichText, Stroke, Ui, ViewportCommand,
 };
-use wiz_ui::{Button, Header, Icon, Product, Role, fonts, mark, palette};
+use wiz_ui::{Button, Empty, Header, Icon, Product, Role, card, fonts, mark, palette};
 
 use crate::{
     Entry, TITLE,
@@ -270,7 +270,7 @@ impl Setup {
                 ui.add_space(8.0);
                 for index in self.chosen() {
                     let tool = &self.tools[index];
-                    card(ui, |ui| {
+                    card(ui, None, |ui| {
                         ui.horizontal(|ui| {
                             mark::show(ui, product(tool), 36.0);
                             ui.vertical(|ui| {
@@ -304,17 +304,15 @@ impl Setup {
                 None
             }
             Screen::Unsupported(name) => {
-                heading(ui, format!("{name} is unavailable on this device"));
-                muted(
-                    ui,
-                    format!(
-                        "This release has no compatible installer for {}.",
-                        platform()
-                    ),
+                let title = format!("{name} is unavailable on this device");
+                let mut sentence = format!(
+                    "This release has no compatible installer for {}.",
+                    platform()
                 );
                 if self.tools.iter().any(Tool::available) {
-                    ui.label("You can still use StartWiz to set up other tools.");
+                    sentence.push_str(" You can still use StartWiz to set up other tools.");
                 }
+                Empty::new(Icon::Info, &title, &sentence).show(ui);
                 None
             }
             Screen::Installing(statuses, ..) => {
@@ -416,7 +414,8 @@ impl eframe::App for Setup {
         let next = egui::CentralPanel::default()
             .frame(Frame::new().fill(palette.bg).inner_margin(20))
             .show_inside(root, |ui| {
-                if matches!(self.screen, Screen::Browse) {
+                // Browse scrolls its own list; an empty page stands in the middle.
+                if matches!(self.screen, Screen::Browse | Screen::Unsupported(_)) {
                     self.body(ui)
                 } else {
                     egui::ScrollArea::vertical()
@@ -467,19 +466,6 @@ fn heading(ui: &mut Ui, text: impl Into<String>) {
 
 fn muted(ui: &mut Ui, text: impl Into<String>) {
     ui.label(RichText::new(text).color(palette(ui.ctx()).muted));
-}
-
-fn card(ui: &mut Ui, contents: impl FnOnce(&mut Ui)) {
-    let palette = palette(ui.ctx());
-    Frame::new()
-        .fill(palette.panel)
-        .stroke(Stroke::new(1.0_f32, palette.line))
-        .corner_radius(8)
-        .inner_margin(14)
-        .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            contents(ui);
-        });
 }
 
 fn tool_row(ui: &mut Ui, tool: &Tool, checked: &mut bool) {
@@ -548,7 +534,7 @@ fn progress_row(ui: &mut Ui, tool: &Tool, status: &Status) {
 }
 
 fn result_card(ui: &mut Ui, tool: &Tool, outcome: &Outcome) {
-    card(ui, |ui| {
+    card(ui, None, |ui| {
         ui.horizontal(|ui| {
             mark::show(ui, product(tool), 24.0);
             ui.label(fonts::weight(ui.ctx(), tool.name, fonts::BRAND).size(15.0));
