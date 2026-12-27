@@ -474,39 +474,39 @@
     }
   },
   "BenchWiz": {
-    "version": "v0.3.0",
+    "version": "v0.4.0",
     "files": {
-      "benchwiz-0.3.0-aarch64-apple-darwin.tar.gz": {
-        "sha256": "d9c86ce4fe220c65f3862753f7d9ac73e3e43c547cb7c33d5416aa7a07713147",
-        "size": 12552288
+      "benchwiz-0.4.0-aarch64-apple-darwin.tar.gz": {
+        "sha256": "313b942a2caf8a288e86293bd97772cb008c1964e5b0c9e0e9501ab982ec8c93",
+        "size": 19649103
       },
-      "benchwiz-0.3.0-aarch64-pc-windows-msvc.zip": {
-        "sha256": "6b35bc01f4ee1e690337240d4b99b961e4e0e7d1e08918dedba2756d10f3dc17",
-        "size": 12139251
+      "benchwiz-0.4.0-aarch64-pc-windows-msvc.zip": {
+        "sha256": "4d71d762cb4b90f6c52ce1c75ae76a9b8906278fc8f2fc4ec99af70034b86edb",
+        "size": 24528059
       },
-      "benchwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "4590228e5c00325bbc463305840d41c10d8b60f9bd3e6b1825b050f8e7af094f",
-        "size": 21174609
+      "benchwiz-0.4.0-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "5084868de9e6c7c880e35bd5f0ec29c591f60f186a92f5ac33bff0ec5cd53bd7",
+        "size": 28459722
       },
-      "benchwiz-0.3.0-x86_64-apple-darwin.tar.gz": {
-        "sha256": "e2119536b5435ca3054fa0e8d9d3d6653c8b05e2acccb1c569da2e9261db42ba",
-        "size": 13177646
+      "benchwiz-0.4.0-x86_64-apple-darwin.tar.gz": {
+        "sha256": "a6690e8eec81635d2ee9bc20db811666f6e21ba455c24c75916b13365fb4bf61",
+        "size": 20351350
       },
-      "benchwiz-0.3.0-x86_64-pc-windows-msvc.zip": {
-        "sha256": "91a10a70e230fb22e15b9e07b38f6e5249d583819e61e9e100e842ce528ea364",
-        "size": 12716441
+      "benchwiz-0.4.0-x86_64-pc-windows-msvc.zip": {
+        "sha256": "5e595e8ae10c7497ee6f85e7cac0e4ec5b4dcd5b4659ea3b9d34d69fb503508d",
+        "size": 25479860
       },
-      "benchwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "8582b5532952737e37dbaac7037530d4a33f659b07cca43e65eb22286b267d08",
-        "size": 21339248
+      "benchwiz-0.4.0-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "6356962dc8f3cb9043e4782fe798a182f14757c7183e26f004a54bed7f071060",
+        "size": 28628383
       },
       "install.ps1": {
-        "sha256": "7e643dbe136052991ebdcf671e13338e5d46fdb4248d0cdcf8b735e4a01203d3",
-        "size": 5919
+        "sha256": "c9237175a44aecceff38119f061bdfbd70c8dd9221f9d488fbf75e0ef8556069",
+        "size": 10145
       },
       "install.sh": {
-        "sha256": "dee734336f23ed447ed50185ddee43131f5a97aa7bf76dc7abe4aa2f128779b1",
-        "size": 2817
+        "sha256": "b717c8a057bf9174c9487f6572ec635c1e5ddbc329bd39a6234c28dc5c9e513f",
+        "size": 6623
       }
     }
   },

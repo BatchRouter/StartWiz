@@ -141,7 +141,7 @@ To see changes in the window while you write them, use [live mode](https://githu
 - [GrepWiz](https://batchrouter.github.io/GrepWiz/) searches file contents and previews replacements.
 - [HashWiz](https://batchrouter.github.io/HashWiz/) computes and verifies checksums and finds identical files.
 - [WatchWiz](https://batchrouter.github.io/WatchWiz/) reports file and folder changes as they happen.
-- [BenchWiz](https://batchrouter.github.io/BenchWiz/) measures command runtimes and temporary-file I/O.
+- [BenchWiz](https://batchrouter.github.io/BenchWiz/) tests CPU, GPU, memory and storage, and times commands and file I/O.
 - [TaskWiz](https://batchrouter.github.io/TaskWiz/) shows running processes and what they use.
 - [ShellWiz](https://batchrouter.github.io/ShellWiz/) replaces the taskbar and arranges windows.
 - [FileWiz](https://batchrouter.github.io/FileWiz/) browses folders in tabs and previews files.
