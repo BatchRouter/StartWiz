@@ -7,7 +7,7 @@ const pinsFile = new URL('../terminal/catalog-pins.json', import.meta.url);
 const rustFile = new URL('../terminal/src/installer_catalog.rs', import.meta.url);
 // These publish without GitHub's release lock, so that releases stay quick. The pinned digests
 // still cover the file StartWiz downloads, but not what an install script downloads after that.
-const unlockedReleases = ['ExeWiz', 'TaskWiz'];
+const unlockedReleases = ['ExeWiz', 'TaskWiz', 'TermWiz'];
 const [mode, ...names] = process.argv.slice(2);
 if (!['--check', '--refresh', '--generate'].includes(mode) || (mode !== '--refresh' && names.length)) {
   throw new Error('Use --check to verify, --generate to render from checked pins, or --refresh [Product ...] to read published digests.');
@@ -36,7 +36,7 @@ function stableRecipe(product, [os, arch, label, target]) {
   const arm64 = arch === 'aarch64';
   const windows = os === 'windows';
   // DiskWiz has ARM64 files for Windows and Linux from 0.2.1.
-  if (name === 'DiskWiz' && arm64 && os !== 'macos') return null;
+  if (['DiskWiz', 'TermWiz'].includes(name) && arm64 && os !== 'macos') return null;
 
   let payload;
   let kind;
@@ -54,6 +54,12 @@ function stableRecipe(product, [os, arch, label, target]) {
   } else if (name === 'SearchWiz') {
     payload = windows ? `searchwiz-windows-${label}-setup.exe`
       : os === 'linux' ? `searchwiz-linux-${label}.tar.gz` : `searchwiz-macos-${label}.dmg`;
+  } else if (name === 'TermWiz') {
+    payload = windows ? 'termwiz-windows-x64.zip' : `termwiz-${os}-${label}.tar.gz`;
+    if (windows) {
+      kind = 'Portable';
+      detail = 'termwiz.exe';
+    }
   } else if (['SortWiz', 'StoreWiz'].includes(name)) {
     payload = windows ? `${lower}-windows-${label}-setup.exe` : `${lower}-${os}-${label}.tar.gz`;
     if (windows) kind = 'Setup';
