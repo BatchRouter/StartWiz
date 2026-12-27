@@ -376,9 +376,18 @@ test('links each checked-in Scoop pin from the matching product release', async 
   }
 });
 
-test('the installer links each DocWiz catalog manual plus the picker and workspace guides', () => {
+test('the installer links the published manuals plus the picker and workspace guides', () => {
   for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
-    const url = `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
+    const url = name === 'TermWiz' ? 'https://github.com/BatchRouter/TermWiz/blob/v0.1.0/docs/features.md'
+      : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
     assert.equal(page.includes(`href="${url}"`), true, url);
   }
+});
+
+test('TermWiz only offers published platforms and installers', () => {
+  const card = page.match(/<article class="product term"[\s\S]+?<\/article>/)[0];
+  assert.doesNotMatch(card, /arm64|install\.ps1|-setup\.exe|\.dmg|\.deb|\.rpm/i);
+  assert.match(card, /TermWiz-Setup\.ewz/);
+  assert.match(card, /termwiz-macos-apple-silicon\.tar\.gz/);
+  assert.match(card, /glibc 2\.39/);
 });

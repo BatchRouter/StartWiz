@@ -92,6 +92,22 @@ static RELEASES: &[Release] = &[
         ],
     },
     Release {
+        id: "termwiz",
+        name: "TermWiz",
+        blurb: "Run shells in tabs and split panes",
+        summary: "Open PowerShell, WSL, Bash and custom shell profiles in tabs and split panes. Search the scrollback, customize shortcuts and save workspace layouts.",
+        repository: "https://github.com/BatchRouter/TermWiz",
+        version: "v0.1.0",
+        preview: false,
+        launch: Launch::Gui,
+        recipes: &[
+            Recipe::new("windows", "x86_64", Method::Portable("termwiz.exe"), "termwiz-windows-x64.zip", 10531088, "e3f52bb61c677d8a775870c13aef361e61047059eb0f45776bd64d36c5567425"),
+            Recipe::new("macos", "x86_64", Method::Shell("--version"), "install.sh", 2232, "7cb8d1ace39e168954a93fb1692bbf2e346f758bab759d72b03971ca35a8934d"),
+            Recipe::new("macos", "aarch64", Method::Shell("--version"), "install.sh", 2232, "7cb8d1ace39e168954a93fb1692bbf2e346f758bab759d72b03971ca35a8934d"),
+            Recipe::new("linux", "x86_64", Method::Shell("--version"), "install.sh", 2232, "7cb8d1ace39e168954a93fb1692bbf2e346f758bab759d72b03971ca35a8934d"),
+        ],
+    },
+    Release {
         id: "storewiz",
         name: "StoreWiz",
         blurb: "Find, install and update apps",
