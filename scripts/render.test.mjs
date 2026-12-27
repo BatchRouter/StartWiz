@@ -382,7 +382,7 @@ test('links each checked-in Scoop pin from the matching product release', async 
 
 test('the installer links the published manuals plus the picker and workspace guides', () => {
   for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
-    const url = name === 'TermWiz' ? 'https://github.com/BatchRouter/TermWiz/blob/v0.1.0/docs/features.md'
+    const url = name === 'TermWiz' ? 'https://github.com/BatchRouter/TermWiz/blob/v0.1.1/docs/features.md'
       : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
     assert.equal(page.includes(`href="${url}"`), true, url);
   }
