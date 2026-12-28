@@ -66,11 +66,12 @@ test('offers one universal installer and sends each tool to its own releases pag
 });
 
 test('exposes the native platform controls and all product/platform combinations', () => {
+  assert.equal(css.split('{').length, css.split('}').length, 'Unbalanced stylesheet blocks');
   assert.equal((page.match(/type="radio" name="platform"/g) ?? []).length, platforms.length);
   assert.equal((page.match(/value="[^"]+" checked>/g) ?? []).length, 1);
   for (const { id } of platforms) {
     assert.ok(page.includes(`id="platform-${id}"`));
-    assert.ok(css.includes(`#platform-${id}:checked`));
+    assert.ok(css.includes(`#platform-${id}:checked) .platform-label.${id}`));
     assert.equal(page.split(`class="platform-download ${id}"`).length - 1, products.length);
   }
   assert.doesNotMatch(page, /<!-- (UNIVERSAL_INSTALLER|INSTALLER_SHA256|TOOL_PICKER|PLATFORM_PICKER|PRODUCTS|WINDOWS_PREVIEWS|DEVELOPER_RESOURCES|HASH_COMMANDS) -->/);
