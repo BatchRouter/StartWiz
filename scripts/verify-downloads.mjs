@@ -32,6 +32,10 @@ export async function verify(product, request = fetch) {
   const files = payloadFiles(product);
   const missingAssets = [...files, checksums].filter((file) => !releaseAssets.has(file));
   if (missingAssets.length) throw new Error(`Missing release assets: ${missingAssets.join(', ')}`);
+  // AppImage update metadata is fetched by the updater.
+  const unlisted = [...releaseAssets.keys()].filter((file) =>
+    file !== checksums && !files.has(file) && !file.endsWith('.AppImage.zsync'));
+  if (unlisted.length) throw new Error(`Unlisted release assets: ${unlisted.join(', ')}`);
 
   const manifest = await request(productUrls(product).asset(checksums), {
     signal: AbortSignal.timeout(15_000),

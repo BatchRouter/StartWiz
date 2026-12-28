@@ -46,11 +46,7 @@ fn mode(args: &[String]) -> Result<Mode> {
 }
 
 fn describe(tool: &installer::Tool, show_action: bool) {
-    let preview = if tool.preview {
-        " (Windows preview)"
-    } else {
-        ""
-    };
+    let preview = if tool.preview { " (preview)" } else { "" };
     let unavailable = tool
         .unavailable
         .map(|reason| format!(" — unavailable: {reason}"))
