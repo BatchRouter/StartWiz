@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes go into the latest StartWiz release. Please update to the [latest release](https://github.com/BatchRouter/StartWiz/releases/latest) before reporting, if you can.
+We support the [published StartWiz directory](https://batchrouter.github.io/StartWiz/) and its public launch scripts. For an issue with the archived picker, include the version and download URL in your report. For issues with the current installer, use [StoreWiz security reporting](https://github.com/BatchRouter/StoreWiz/security/advisories/new).
 
 ## Reporting a vulnerability
 

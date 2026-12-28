@@ -12,16 +12,42 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
+    outputs:
+      native: ${{ steps.changes.outputs.native }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Identify changes to the archived picker, setup and launchers
+        id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A pull request checkout is the test merge. Compare it to the target branch.
+          if [[ "$BASE" =~ ^0+$ ]]; then
+            echo "native=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$BASE" HEAD -- terminal desktop .cargo packaging src/assets/startwiz-mark.png \
+              src/install.sh src/install.ps1 scripts/smoke-linux-picker.sh scripts/launchers.mjs scripts/terminal-catalog.mjs; then
+            echo "native=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "native=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: '24'
       - run: npm test
       - run: npm run build
       - run: sh -n src/install.sh
+
+  native:
+    needs: check
+    if: needs.check.outputs.native == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: cargo fmt --manifest-path terminal/Cargo.toml --all -- --check
       - run: cargo clippy --locked --manifest-path terminal/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --locked --manifest-path terminal/Cargo.toml --all-targets
@@ -39,6 +65,8 @@ jobs:
           cargo test --locked --manifest-path desktop/Cargo.toml --all-targets
 
   appimage:
+    needs: check
+    if: needs.check.outputs.native == 'true'
     # The release runner, so the bundled libraries and glibc match the published file.
     runs-on: ubuntu-22.04
     env:
@@ -58,6 +86,7 @@ jobs:
           bash packaging/build.sh build/release/startwiz build/release/startwiz-setup "$version" x64 build/startwiz-linux-x64.AppImage
 
   windows:
+    needs: check
     runs-on: windows-2022
     permissions:
       contents: read
@@ -65,14 +94,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: cargo test --locked --manifest-path terminal/Cargo.toml --all-targets
-      - run: cargo test --locked --manifest-path desktop/Cargo.toml --all-targets
-      - name: Check that the programs bring the Visual C++ runtime along
+      - name: Check the PowerShell launcher syntax
         run: |
+          $null = [scriptblock]::Create((Get-Content -Raw src/install.ps1))
+      - name: Test the picker, setup and Visual C++ runtime
+        if: needs.check.outputs.native == 'true'
+        run: |
+          cargo test --locked --manifest-path terminal/Cargo.toml --all-targets
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --locked --manifest-path desktop/Cargo.toml --all-targets
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo build --locked --manifest-path terminal/Cargo.toml
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo build --locked --manifest-path desktop/Cargo.toml --bin startwiz-setup
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $found = Get-Item terminal/target/debug/startwiz.exe, desktop/target/debug/startwiz-setup.exe |
             Select-String -SimpleMatch 'vcruntime140', 'msvcp140' -List
           if ($found) { throw "A fresh Windows cannot start $($found.Path -join ', ')." }
-      - run: |
-          $null = [scriptblock]::Create((Get-Content -Raw src/install.ps1))

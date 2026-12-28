@@ -9,7 +9,7 @@ const { version } = JSON.parse(await readFile(new URL('../package.json', import.
 
 await mkdir(new URL('report/', target), { recursive: true });
 await Promise.all([
-  writeFile(new URL('index.html', target), renderPage(template, version)),
+  writeFile(new URL('index.html', target), renderPage(template)),
   writeFile(new URL('404.html', target), renderMissing(template)),
   copyFile(new URL('styles.css', source), new URL('styles.css', target)),
   copyFile(new URL('platform.js', source), new URL('platform.js', target)),
