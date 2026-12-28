@@ -62,12 +62,33 @@
     }
   }
 
+  const picker = document.getElementById('category-picker');
+  if (picker) {
+    picker.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && picker.open) {
+        picker.open = false;
+        picker.querySelector('summary').focus();
+      }
+    });
+    const closeOutside = (event) => {
+      if (picker.open && !picker.contains(event.target)) picker.open = false;
+    };
+    document.addEventListener('click', closeOutside);
+    // On small screens the list pushes controls down. Let the click finish
+    // before collapsing it so the control stays under the pointer.
+    document.addEventListener('focusin', (event) => {
+      if (picker.open && getComputedStyle(picker.querySelector('nav')).position === 'absolute') closeOutside(event);
+    });
+  }
+
   document.getElementById('main').addEventListener('click', (event) => {
     const anchor = event.target.closest('a[href^="#"]');
     if (!anchor) return;
     // A task shortcut always opens the full group, even if one of its tools already matched.
-    if (query.value && anchor.closest?.('.tool-picker')) reset();
-    else reveal(anchor.hash);
+    if (anchor.closest?.('.tool-picker')) {
+      if (query.value) reset();
+      if (picker) picker.open = false;
+    } else reveal(anchor.hash);
   });
   const view = document.defaultView;
   view?.addEventListener('hashchange', () => {

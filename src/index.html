@@ -160,7 +160,17 @@
       <!-- POPULAR -->
       <section class="shell downloads" aria-labelledby="downloads">
         <div class="download-header">
-          <h2 id="downloads" tabindex="-1">Downloads</h2>
+          <div class="downloads-title">
+            <h2 id="downloads" tabindex="-1">Downloads</h2>
+            <details id="category-picker">
+              <summary>Categories</summary>
+              <nav class="tool-picker" aria-label="Browse by task">
+                <ul>
+<!-- TOOL_PICKER -->
+                </ul>
+              </nav>
+            </details>
+          </div>
           <div class="catalog-search" role="search" aria-label="Tool catalog" hidden>
             <label for="tool-query">Find a tool by name or task</label>
             <div class="query-field">
@@ -176,12 +186,6 @@
             </div>
           </fieldset>
         </div>
-        <nav class="tool-picker" aria-label="Browse by task">
-          <ul>
-<!-- TOOL_PICKER -->
-          </ul>
-        </nav>
-        <p class="package-help">Expand packages for installers, portable archives and scripts. Check the version and processor before downloading.</p>
         <div id="catalog-products">
 <!-- PRODUCTS -->
         </div>
