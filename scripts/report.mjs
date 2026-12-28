@@ -90,15 +90,29 @@ async function openDetails(api, name, pr) {
   return { checks: state, mergeState: current.mergeable === false ? 'CONFLICTING' : current.mergeable_state?.toUpperCase() };
 }
 
-async function pullRequests(api, name, path) {
+async function pullRequests(api, name, path, refs) {
   const pulls = await pages(api, path + '/pulls?state=all&sort=created&direction=asc');
   const prs = [];
+  const tips = new Map(refs.map(ref => [ref.name, ref.commit.sha]));
+  const matches = new Map();
+  const priority = { closed: 1, merged: 2, open: 3 };
   for (const pr of pulls) {
     if (pr.base.repo.full_name !== owner + '/' + name || pr.base.repo.private !== false) {
       throw new Error('Unexpected pull request source');
     }
     const state = pr.merged_at ? 'merged' : pr.state;
     const details = state === 'open' ? await openDetails(api, name, pr) : {};
+    // A fork can use the same name, and a local name can be reused after a PR.
+    const head = pr.head;
+    const intoTrunk = ['main', 'dev'].includes(pr.base.ref);
+    if ((state !== 'merged' || intoTrunk)
+        && head.repo?.full_name === owner + '/' + name && head.repo.private === false
+        && tips.get(head.ref) === head.sha) {
+      const previous = matches.get(head.ref);
+      if (!previous || priority[state] >= priority[previous.state]) {
+        matches.set(head.ref, { number: pr.number, state });
+      }
+    }
     prs.push({
       number: pr.number, title: pr.title, state, author: pr.user?.login ?? null,
       base: pr.base.ref, head: pr.head.ref, updatedAt: pr.updated_at, createdAt: pr.created_at,
@@ -107,7 +121,44 @@ async function pullRequests(api, name, path) {
     });
   }
   if (new Set(prs.map(pr => pr.number)).size !== prs.length) throw new Error('Inconsistent pull request pages');
-  return prs;
+  return { prs, matches };
+}
+
+async function otherBranches(api, path, refs, matches, { main, dev, ahead, behind }, budget) {
+  // If one branch already contains the other, only its history needs checking.
+  const targets = [main, dev].filter(Boolean).map(branch => branch.sha);
+  if (ahead === 0) targets.pop();
+  else if (behind === 0) targets.shift();
+
+  async function ancestry(sha) {
+    let unknown = !targets.length;
+    for (const target of targets) {
+      if (!budget.remaining) return 'unknown';
+      budget.remaining--;
+      // A...B reports commits unique to A in behind_by. Zero means B includes A.
+      const diff = await api(path + '/compare/' + sha + '...' + target + '?per_page=1', { optional: [403, 404, 422] });
+      if (diff?.behind_by === 0) return 'merged';
+      if (!(diff?.behind_by > 0)) unknown = true;
+    }
+    return unknown ? 'unknown' : 'unmerged';
+  }
+
+  const checked = new Map();
+  const branches = [];
+  for (const { name, commit: { sha } } of refs) {
+    if (name === 'main' || name === 'dev') continue;
+    const pr = matches.get(name);
+    // A branch integrated into main can still have an open PR into dev.
+    let status = pr?.state;
+    if (!status || status === 'closed') {
+      if (sha === main?.sha || sha === dev?.sha) checked.set(sha, 'merged');
+      if (!checked.has(sha)) checked.set(sha, await ancestry(sha));
+      const result = checked.get(sha);
+      if (result === 'merged' || !status) status = result;
+    }
+    branches.push({ name, sha, status, ...(pr && { prNumber: pr.number }) });
+  }
+  return branches;
 }
 
 async function releaseInfo(api, path, releasesByName, name) {
@@ -124,7 +175,7 @@ async function releaseInfo(api, path, releasesByName, name) {
   };
 }
 
-async function repository(api, name, releasesByName) {
+async function repository(api, name, releasesByName, budget) {
   const path = 'repos/' + owner + '/' + name;
   const refs = await pages(api, path + '/branches');
   async function snapshot(branch) {
@@ -143,8 +194,6 @@ async function repository(api, name, releasesByName) {
     ahead = diff?.ahead_by ?? null;
     behind = diff?.behind_by ?? null;
   }
-  const branches = refs.filter(ref => !['main', 'dev'].includes(ref.name))
-    .map(ref => ({ name: ref.name, sha: ref.commit.sha }));
   const release = await releaseInfo(api, path, releasesByName, name);
   // The GitHub comparison starts at the merge base. List paths only if that base
   // is the release itself and the file list is below GitHub's 300-file cap.
@@ -154,7 +203,8 @@ async function repository(api, name, releasesByName) {
       release.paths = diff.files.map(file => file.filename);
     }
   }
-  const prs = await pullRequests(api, name, path);
+  const { prs, matches } = await pullRequests(api, name, path, refs);
+  const branches = await otherBranches(api, path, refs, matches, { main, dev, ahead, behind }, budget);
   // Confirm the same repository is still public immediately before including it.
   const current = await api(path);
   if (!publicRepo(current) || current.name !== name) throw new Error('Repository visibility or name changed');
@@ -168,7 +218,10 @@ export async function collect({ token = process.env.GH_TOKEN, request = fetch, r
   const inventory = (await pages(api, 'orgs/' + owner + '/repos?type=public&sort=full_name')).filter(publicRepo);
   if (!inventory.some(r => r.name === 'StartWiz')) throw new Error('Missing StartWiz in public GitHub inventory');
   const repos = [];
-  for (const repo of inventory) repos.push(await repository(api, repo.name, releasesByName));
+  // Leave room for release checks and two scheduled snapshots per hour.
+  // Most branches match a merged PR and cost no additional requests.
+  const budget = { remaining: 64 };
+  for (const repo of inventory) repos.push(await repository(api, repo.name, releasesByName, budget));
   return { version: 1, generatedAt: new Date().toISOString(), repos };
 }
 

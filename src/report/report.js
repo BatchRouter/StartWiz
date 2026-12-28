@@ -101,6 +101,41 @@ function checks(pr) {
   return notes.join(' · ');
 }
 
+const branchStates = {
+  open: { label: 'Open PR', tone: 'sky' },
+  unmerged: { label: 'Unmerged', tone: 'gold' },
+  merged: { label: 'Merged', tone: 'good' },
+  closed: { label: 'Closed PR', tone: 'mauve' },
+  unknown: { label: 'Unknown', tone: '' },
+};
+
+function branchStatus(r) {
+  const item = element('div');
+  const pill = badge(r.statusLabel, branchStates[r.status].tone);
+  if (r.status === 'unmerged') pill.title = 'This commit is outside main and dev. The changes may have been copied under another commit.';
+  if (r.status === 'unknown') pill.title = 'This snapshot could not verify the merge status.';
+  item.append(pill);
+  if (r.prNumber) item.append(link('#' + r.prNumber, r.project + '/pull/' + r.prNumber, 'request'));
+  return item;
+}
+
+function comparisonUrl(row, name) {
+  const base = row.bases.find(b => b.name === name);
+  return base ? row.project + '/compare/' + encodeURIComponent(base.sha) + '...' + encodeURIComponent(row.sha) : '';
+}
+
+// Compare the exact commits in this snapshot, even after a branch moves.
+function branchComparisons(row) {
+  const links = element('span');
+  for (const base of row.bases) {
+    if (links.childElementCount) links.append(' · ');
+    const compare = link(base.name, comparisonUrl(row, base.name));
+    compare.title = 'Compare ' + row.branch + ' with ' + base.name + ' on GitHub';
+    links.append(compare);
+  }
+  return row.bases.length ? links : '—';
+}
+
 function collect(repos) {
   const branches = [], all = [], other = [];
   for (const repo of repos) {
@@ -121,11 +156,14 @@ function collect(repos) {
       promotions: open.filter(pr => pr.head === 'dev' && pr.base === 'main').map(pr => '#' + pr.number).join(' '),
       updated: requests[0]?.updatedAt, tag: release?.tag,
     });
+    const bases = ['main', 'dev'].filter(key => repo[key]?.sha).map(key => ({ name: key, sha: repo[key].sha }));
     for (const branch of repo.branches) {
       if (['main', 'dev'].includes(branch.name)) continue;
       const tip = !main ? 'No main branch' : branch.sha === main.sha ? 'Same tip as main' :
         branch.sha === dev?.sha ? 'Same tip as dev' : 'Other tip';
-      other.push({ name, project, branch: branch.name, sha: branch.sha, tip,
+      const status = Object.hasOwn(branchStates, branch.status) ? branch.status : 'unknown';
+      other.push({ name, project, branch: branch.name, sha: branch.sha, tip, bases,
+        status, statusLabel: branchStates[status].label, prNumber: branch.prNumber,
         url: project + '/tree/' + encodeURIComponent(branch.name) });
     }
   }
@@ -330,21 +368,24 @@ const views = {
     columns: requestColumns,
   },
   other: {
-    placeholder: 'Search repo, branch or commit…',
-    note: 'Other public branches may already have their changes on main, even when commit IDs differ.',
-    filters: {},
+    placeholder: 'Search repo, branch, PR or commit…',
+    note: 'Active includes open PRs and unmerged branches without a PR.',
+    filters: {
+      active: r => r.status === 'open' || r.status === 'unmerged',
+      ...Object.fromEntries(Object.keys(branchStates).map(key => [key, r => r.status === key])),
+    },
     columns: [
       scope,
       { key: 'branch', label: 'Branch', render: r => link(r.branch, r.url) },
-      { key: 'tip', label: 'Commit comparison' },
+      { key: 'statusLabel', label: 'Status', render: branchStatus },
+      { key: 'tip', label: 'Compare with', render: branchComparisons, sortable: false },
       { key: 'sha', label: 'Commit', render: r => link(r.sha.slice(0, 9), r.project + '/commit/' + encodeURIComponent(r.sha), 'tag') },
     ],
   },
 };
 
-function matches(row, search, repo, filter) {
+function matches(row, search, repo) {
   if (repo && row.name !== repo) return false;
-  if (filter && !filter(row)) return false;
   if (!search) return true;
   return Object.values(exportRow(row)).join(' ').toLowerCase().includes(search);
 }
@@ -355,9 +396,24 @@ function draw() {
   const repo = $('#repo').value;
   const state = $('#state').value;
   const filter = Object.hasOwn(filters, state) ? filters[state] : null;
-  $('#clear').hidden = !(repo || state || search);
+  const other = view === 'other';
+  $('#clear').hidden = !(repo || search || (other ? state !== 'active' : state));
   $('#note').textContent = note;
-  filtered = rows[view].filter(r => matches(r, search, repo, filter));
+  const matching = rows[view].filter(r => matches(r, search, repo));
+  filtered = filter ? matching.filter(filter) : matching;
+  if (other) {
+    const counts = { all: matching.length, active: 0 };
+    for (const row of matching) {
+      counts[row.status] = (counts[row.status] ?? 0) + 1;
+      if (filters.active(row)) counts.active++;
+    }
+    for (const option of $('#state').options) {
+      const key = option.value;
+      const label = key === 'all' ? 'All branches' : key === 'active' ? 'Active' : branchStates[key].label;
+      option.textContent = label + ' (' + number.format(counts[key] ?? 0) + ')';
+    }
+    if (counts.unknown) $('#note').textContent += ' Unknown status for ' + number.format(counts.unknown) + '.';
+  }
   filtered.sort((a, b) => {
     if (view === 'branches' && order === 'name' && a.shared !== b.shared) return a.shared ? 1 : -1;
     if (a[order] == null || b[order] == null) return Number(a[order] == null) - Number(b[order] == null);
@@ -366,7 +422,8 @@ function draw() {
 
   const last = Math.max(1, Math.ceil(filtered.length / pageSize));
   page = Math.min(page, last);
-  $('#count').textContent = number.format(filtered.length) + ' of ' + number.format(rows[view].length) + ' rows';
+  const total = other ? matching.length : rows[view].length;
+  $('#count').textContent = number.format(filtered.length) + ' of ' + number.format(total) + (other ? ' branches' : ' rows');
   $('#csv').disabled = !filtered.length;
   $('.pagination').hidden = last < 2;
   $('#page').textContent = 'Page ' + page + ' of ' + last;
@@ -375,13 +432,21 @@ function draw() {
   $('#empty').hidden = Boolean(filtered.length);
   $('table').hidden = !filtered.length;
   const quiet = view === 'open' && !rows.open.length;
-  $('#empty h2').textContent = quiet ? 'No open pull requests' : 'No matches';
-  $('#empty p').textContent = quiet ? 'All requests were merged or closed at the last update.' : 'Clear the filters or try another search.';
+  const inactive = other && state === 'active' && !filtered.length && matching.length > 0;
+  $('#empty h2').textContent = quiet ? 'No open pull requests' : inactive ? 'No active branches' : 'No matches';
+  $('#empty p').textContent = quiet ? 'All requests were merged or closed at the last update.' :
+    inactive ? 'Show all to include merged branches, closed PRs and unverified results.' : 'Clear the filters or try another search.';
+  $('#show-all').hidden = !inactive;
 
   const header = element('tr');
-  for (const {key, label} of columns) {
+  for (const {key, label, sortable = true} of columns) {
     const th = element('th');
     th.scope = 'col';
+    if (!sortable) {
+      th.textContent = label;
+      header.append(th);
+      continue;
+    }
     if (order === key) th.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
     const button = element('button', label);
     button.onclick = () => {
@@ -427,16 +492,18 @@ function selectView(tab, options = {}) {
     button.setAttribute('aria-pressed', String(button.dataset.tab === view));
     if (button.dataset.tab === view) $('table').setAttribute('aria-label', button.textContent);
   }
-  $('#state').replaceChildren(new Option('All statuses', ''));
+  const other = view === 'other';
+  $('#state').replaceChildren(other ? new Option('All branches', 'all') : new Option('All statuses', ''));
   $('#state').hidden = !Object.keys(config.filters).length;
   for (const key of Object.keys(config.filters)) {
     $('#state').add(new Option(key === 'Same' || key === 'Different' ? key + ' files' : key, key));
   }
-  $('#state').value = options.state || '';
+  const valid = Object.hasOwn(config.filters, options.state) || (other && options.state === 'all');
+  $('#state').value = valid ? options.state : other ? 'active' : '';
   $('#search').value = options.q || '';
   $('#search').placeholder = config.placeholder;
   $('#repo').value = options.repo || '';
-  const column = config.columns.find(c => c.key === options.sort);
+  const column = config.columns.find(c => c.key === options.sort && c.sortable !== false);
   order = column?.key || (view === 'open' || view === 'all' ? 'updatedAt' : 'name');
   ascending = column ? options.desc !== '1' : order === 'name';
   page = Number.isSafeInteger(+options.page) && +options.page > 0 ? +options.page : 1;
@@ -453,7 +520,11 @@ function exportRow(r) {
     Preview: r.release?.preview, 'Published UTC': r.release?.publishedAt, Assets: r.release?.assets,
     'Tag commit': r.release?.sha, 'Changed paths': r.release?.paths?.join(' | '), URL: r.project,
   };
-  if (view === 'other') return { ...base, Branch: r.branch, SHA: r.sha, Comparison: r.tip, URL: r.url };
+  if (view === 'other') return {
+    ...base, Branch: r.branch, Status: r.statusLabel, PR: r.prNumber ? '#' + r.prNumber : '',
+    SHA: r.sha, Comparison: r.tip, URL: r.url,
+    'Compare with main': comparisonUrl(r, 'main'), 'Compare with dev': comparisonUrl(r, 'dev'),
+  };
   return {
     ...base, PR: '#' + r.number, Title: r.title, State: r.stateLabel, Author: r.author,
     Head: r.head, Base: r.base, Draft: r.draft, Checks: r.checks, Review: r.review,
@@ -560,6 +631,11 @@ $('#data').href = endpoint;
 $('#csv').onclick = download;
 $('#refresh').onclick = refresh;
 $('#clear').onclick = () => selectView(view);
+$('#show-all').onclick = () => {
+  $('#state').value = 'all';
+  draw();
+  $('#state').focus();
+};
 for (const el of document.querySelectorAll('[data-tab]')) {
   el.onclick = () => selectView(el.dataset.tab, { repo: $('#repo').value });
 }

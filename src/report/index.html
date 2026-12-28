@@ -33,9 +33,9 @@
       <div class="snapshot">
         <div class="freshness">
           <div id="updated" role="status">Loading GitHub data…</div>
-          <div>Scheduled every 30 minutes</div>
+          <div>Built every 30 min · Checks every 5 min</div>
         </div>
-        <button id="refresh" type="button" disabled title="Check for a newer snapshot">
+        <button id="refresh" type="button" disabled title="Load the latest published snapshot">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 3v5h-5M3 17v-5h5M3 8a7 7 0 0 1 11.8-3.1L17 8M3 12l2.2 3.1A7 7 0 0 0 17 12"/></svg>
           Refresh
         </button>
@@ -61,7 +61,7 @@
         <select id="repo" aria-label="Repository"></select>
         <select id="state" aria-label="Status"></select>
         <button type="button" id="clear" hidden>Clear</button>
-        <button type="button" id="csv" title="Export all matching rows">
+        <button type="button" id="csv" title="Export all matching rows as CSV">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
           Export CSV
         </button>
@@ -78,6 +78,7 @@
         <div id="empty" hidden>
           <h2></h2>
           <p></p>
+          <button type="button" id="show-all" hidden>Show all branches</button>
         </div>
       </div>
       <div class="pagination" hidden>
@@ -87,8 +88,8 @@
       </div>
       <footer>
         <span id="scope"></span>
-        <a href="./Wiz-report.html" id="offline" download>Save offline</a>
-        <a href="./data.json" id="data">Snapshot JSON</a>
+        <a href="./Wiz-report.html" id="offline" download>Save full report offline</a>
+        <a href="./data.json" id="data">Full snapshot JSON</a>
       </footer>
     </div>
   </main>
