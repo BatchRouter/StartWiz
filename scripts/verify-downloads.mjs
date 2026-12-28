@@ -5,7 +5,7 @@ import { productUrls } from './render.mjs';
 
 // These repositories publish mutable releases. Their asset metadata and
 // checksum manifests must still agree at each refresh.
-const mutableReleases = new Set(['BuildWiz', 'ExeWiz', 'TaskWiz', 'TermWiz']);
+const mutableReleases = new Set(['BuildWiz', 'ContextWiz', 'ExeWiz', 'TaskWiz', 'TermWiz']);
 
 function payloadFiles(product) {
   if (product.assets) return new Set(product.assets.map(([, filename]) => filename));
