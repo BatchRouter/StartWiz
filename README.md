@@ -2,6 +2,8 @@
 <h1 align="center">StartWiz</h1>
 <p align="center">Choose and install Wiz tools from your desktop or terminal.</p>
 
+[Wiz report](https://batchrouter.github.io/StartWiz/report/) · Check open pull requests, compare `dev` and `main`, and see which public releases match the files on `main`.
+
 ## Install
 
 ### Universal installer
@@ -123,6 +125,22 @@ EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.22 setup-binaries
 ```
 
 To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.
+
+## Wiz report
+
+[Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Compare the files on each branch separately from the commit counts. A merge can add a commit without changing any files. Export the filtered rows as CSV, or choose **Save offline** to download a single HTML file. The file includes a copy of the snapshot for offline use and caches newer snapshots in your browser when storage is available. While the report is visible it checks every five minutes for a new build. Refresh checks the latest published snapshot immediately.
+
+The [refresh workflow](https://github.com/BatchRouter/StartWiz/actions/workflows/report.yml) requests a new snapshot every 30 minutes. GitHub schedules can run late. Check the timestamp in the report. Maintainers can run that workflow manually on `dev` to request an update. It asks the [Pages workflow](https://github.com/BatchRouter/StartWiz/actions/workflows/pages.yml) on `main` to rebuild. Only a successful build with a published StartWiz version replaces the public site.
+
+For local development, sign in with the GitHub CLI and run these commands from the repository root. The read-only collector uses the token only during the build. The browser reads the generated JSON.
+
+```sh
+npm run build
+GH_TOKEN="$(gh auth token)" npm run report
+python3 -m http.server 8080 --directory dist
+```
+
+Open [the local report](http://localhost:8080/report/). The generated snapshot stays in the ignored `dist/` directory. Only public GitHub data belongs in the report.
 
 ## The Wiz family
 

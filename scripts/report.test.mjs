@@ -1,0 +1,111 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { collect } from './report.mjs';
+
+const project = {
+  name: 'StartWiz', full_name: 'BatchRouter/StartWiz', visibility: 'public',
+  private: false, archived: false, default_branch: 'dev',
+};
+const route = '/repos/BatchRouter/StartWiz';
+const pull = {
+  number: 1, title: 'Only this public title', state: 'closed',
+  body: 'Contents are not included', user: { login: 'author' },
+  base: { ref: 'dev', repo: project }, head: { ref: 'topic', sha: 'abc' },
+  created_at: '2026-01-01T10:00:00Z', updated_at: '2026-01-01T11:00:00Z',
+  merged_at: '2026-01-01T11:00:00Z', closed_at: '2026-01-01T11:00:00Z',
+};
+
+function snapshot(routes) {
+  return collect({ token: 'test-token', async request(url, options) {
+    const { origin, pathname, searchParams } = new URL(url);
+    assert.equal(origin, 'https://api.github.com');
+    if (pathname === '/graphql') assert.equal(JSON.parse(options.body).variables.name, 'StartWiz');
+    const page = Number(searchParams.get('page') ?? 1);
+    const value = routes[pathname];
+    if (value === undefined) return new Response(null, { status: 400 });
+    const data = typeof value === 'function' ? value(page) : value;
+    return data instanceof Response ? data : Response.json(data);
+  } });
+}
+
+const fixture = {
+  '/orgs/BatchRouter/repos': [project], [route]: project,
+  [route + '/branches']: [], [route + '/pulls']: [], [route + '/releases']: [],
+};
+
+test('paginates public repos, branches, PRs and releases and compares dev to main', async () => {
+  const snapshotData = await snapshot({
+    ...fixture,
+    '/orgs/BatchRouter/repos': page => page === 1 ? [
+      { ...project, private: true }, { ...project, archived: true }, { ...project, visibility: 'internal' },
+      ...Array(97).fill({ ...project, name: 'Other', full_name: 'BatchRouter/Other' }),
+    ] : [project],
+    [route + '/branches']: page => page === 1
+      ? Array.from({ length: 100 }, (_, i) => ({ name: 'topic/' + i, commit: { sha: 't' + i } }))
+      : [{ name: 'main', commit: { sha: 'a' } }, { name: 'dev', commit: { sha: 'b' } }],
+    [route + '/commits/a']: { sha: 'a', commit: { tree: { sha: 'same' } } },
+    [route + '/commits/b']: { sha: 'b', commit: { tree: { sha: 'same' } } },
+    [route + '/compare/a...b']: { ahead_by: 0, behind_by: 2 },
+    [route + '/pulls']: page => page === 1
+      ? Array.from({ length: 100 }, (_, i) => ({ ...pull, number: 1 + i }))
+      : [{ ...pull, number: 101, state: 'open', merged_at: null, closed_at: null, draft: true }],
+    '/graphql': { data: { repository: { visibility: 'PUBLIC', pullRequest: {
+      reviewDecision: 'REVIEW_REQUIRED', mergeStateStatus: 'BLOCKED', updatedAt: pull.updated_at,
+      commits: { nodes: [{ commit: { statusCheckRollup: { state: 'PENDING' } } }] },
+    } } } },
+    [route + '/releases']: page => page === 1
+      ? Array(100).fill({ draft: true, tag_name: 'draft' })
+      : [
+        { published_at: '2026-01-01', tag_name: 'old', assets: [] },
+        { published_at: '2026-01-03', tag_name: 'new', prerelease: true, assets: [{}, {}] },
+      ],
+    [route + '/commits/refs%2Ftags%2Fnew']: { sha: 'a', commit: { tree: { sha: 'same' } } },
+  });
+  assert.equal(snapshotData.version, 1);
+  assert.equal(snapshotData.repos.length, 1);
+  const [repo] = snapshotData.repos;
+  assert.equal(repo.main.tree, repo.dev.tree);
+  assert.deepEqual([repo.ahead, repo.behind], [0, 2]);
+  assert.equal(repo.branches.length, 100);
+  assert.equal(repo.prs.length, 101);
+  assert.equal(repo.prs[0].state, 'merged');
+  const pending = repo.prs.at(-1);
+  assert.deepEqual([pending.state, pending.checks, pending.review, pending.mergeState, pending.draft],
+    ['open', 'PENDING', 'REVIEW_REQUIRED', 'BLOCKED', true]);
+  assert.deepEqual(repo.release, {
+    tag: 'new', preview: true, publishedAt: '2026-01-03', assets: 2, sha: 'a', tree: 'same',
+  });
+  assert.doesNotMatch(JSON.stringify(snapshotData), /test-token|Contents are not included/);
+});
+
+test('missing branches and releases stay unknown, REST provides check status when GraphQL is inaccessible', async () => {
+  const open = { ...pull, state: 'open', merged_at: null, closed_at: null };
+  const { repos: [repo] } = await snapshot({
+    ...fixture, [route + '/pulls']: [open], '/graphql': new Response(null, { status: 403 }),
+    [route + '/pulls/1']: { ...open, mergeable: false, mergeable_state: 'dirty' },
+    [route + '/commits/abc/status']: { total_count: 0, state: 'pending' },
+    [route + '/commits/abc/check-runs']: { total_count: 1, check_runs: [{ status: 'completed', conclusion: 'failure' }] },
+  });
+  assert.deepEqual([repo.main, repo.dev, repo.ahead, repo.behind, repo.release], Array(5).fill(null));
+  assert.deepEqual([repo.prs[0].checks, repo.prs[0].mergeState, repo.prs[0].review], ['FAILURE', 'CONFLICTING', null]);
+});
+
+test('a failed inventory, a changed visibility or a failing page prevents publication', async () => {
+  await assert.rejects(snapshot({ ...fixture, '/orgs/BatchRouter/repos': [] }), /Missing StartWiz/);
+  await assert.rejects(snapshot({ ...fixture, [route]: { ...project, private: true } }), /visibility/);
+  await assert.rejects(snapshot({ ...fixture, [route + '/pulls']: new Response(null, { status: 403 }) }), /HTTP 403/);
+});
+test('only includes changed paths for complete comparisons rooted at the tag', async () => {
+  for (const [behind, count, expected] of [[0, 1, ['README.md']], [1, 1, undefined], [0, 300, undefined]]) {
+    const { repos: [repo] } = await snapshot({
+      ...fixture,
+      [route + '/branches']: [{ name: 'main', commit: { sha: 'b' } }],
+      [route + '/commits/b']: { sha: 'b', commit: { tree: { sha: 'tip' } } },
+      [route + '/releases']: [{ published_at: '2026-01-03', tag_name: 'v1', assets: [] }],
+      [route + '/commits/refs%2Ftags%2Fv1']: { sha: 'a', commit: { tree: { sha: 'base' } } },
+      [route + '/compare/a...b']: { behind_by: behind, files: Array(count).fill({ filename: 'README.md', patch: 'omit this' }) },
+    });
+    assert.deepEqual(repo.release.paths, expected);
+    assert.ok(!JSON.stringify(repo).includes('omit this'));
+  }
+});

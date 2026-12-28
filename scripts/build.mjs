@@ -7,7 +7,7 @@ const target = new URL('../dist/', import.meta.url);
 const template = await readFile(new URL('index.html', source), 'utf8');
 const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
-await mkdir(target, { recursive: true });
+await mkdir(new URL('report/', target), { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', target), renderPage(template, version)),
   writeFile(new URL('404.html', target), renderMissing(template)),
@@ -15,6 +15,8 @@ await Promise.all([
   copyFile(new URL('platform.js', source), new URL('platform.js', target)),
   copyFile(new URL('catalog.js', source), new URL('catalog.js', target)),
   copyFile(new URL('sitemap.xml', source), new URL('sitemap.xml', target)),
+  ...['index.html', 'report.css', 'report.js'].map(file =>
+    copyFile(new URL('report/' + file, source), new URL('report/' + file, target))),
   cp(new URL('assets/', source), new URL('assets/', target), { recursive: true }),
   copyFile(new URL('../LICENSE', import.meta.url), new URL('LICENSE', target)),
 ]);
