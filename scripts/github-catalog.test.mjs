@@ -88,9 +88,38 @@ test('numeric tag ordering and the existing GitHub channel determine the newest 
   }
 });
 
+test('publication history includes older public previews on other channels and ignores drafts', async () => {
+  const product = byName('BuildWiz');
+  const selected = fixture(product, 'v2.0.0', { published_at: '2026-12-27T14:00:00Z' });
+  const preview = { draft: false, prerelease: true, tag_name: 'alpha', published_at: '2025-03-19T13:00:00Z' };
+  const draft = { draft: true, published_at: '2024-01-19T09:00:00Z' };
+  const options = {
+    asOf: Date.parse('2026-12-28T00:00:00Z'),
+    previousVersions: { BuildWiz: 'v2.0.0' },
+    request: () => new Response(selected.manifest),
+  };
+  const resolve = async rows => (await resolveCatalog([product], {
+    ...options, releasesByName: { BuildWiz: rows },
+  }))[0];
+  const first = await resolve([draft, selected.row]);
+  assert.equal(first.publishedAt, '2026-12-27T14:00:00.000Z');
+  assert.equal(first.firstPublishedAt, first.publishedAt);
+  const later = await resolve([selected.row, draft, preview]);
+  assert.equal(later.publishedAt, first.publishedAt);
+  assert.equal(later.firstPublishedAt, '2025-03-19T13:00:00.000Z');
+  for (const published_at of ['2026-02-30T00:00:00Z', 'bad', '2026-12-29T00:00:00Z']) {
+    const dated = await resolve([{ ...selected.row, published_at }]);
+    assert.equal(dated.publishedAt, undefined);
+    assert.equal(dated.firstPublishedAt, undefined);
+  }
+  const unknown = await resolve([selected.row, { ...preview, published_at: 'unknown' }]);
+  assert.equal(unknown.firstPublishedAt, undefined);
+  assert.equal(unknown.publishedAt, first.publishedAt);
+});
+
 test('partial uploads, bad checksums and inconsistent metadata fall back to a verified release', async () => {
   const product = byName('BuildWiz');
-  const trusted = fixture(product, 'v2.0.0');
+  const trusted = fixture(product, 'v2.0.0', { published_at: '2026-10-12T10:30:45Z' });
   for (const damage of [
     ({ row }) => row.assets.shift(),
     ({ row }) => { row.assets[0].digest = null; },
@@ -108,10 +137,13 @@ test('partial uploads, bad checksums and inconsistent metadata fall back to a ve
     const warnings = [];
     const [result] = await resolveCatalog([product], {
       releasesByName: { BuildWiz: [next.row, trusted.row] },
+      asOf: Date.parse('2026-12-28T12:00:00Z'),
       request: url => new Response(url.includes('/v2.0.1/') ? next.manifest : trusted.manifest),
       warn: message => warnings.push(message),
     });
     assert.equal(result.version, 'v2.0.0');
+    assert.equal(result.publishedAt, '2026-10-12T10:30:45.000Z');
+    assert.equal(result.firstPublishedAt, result.publishedAt);
     assert.equal(warnings.length, 1);
     assert.match(warnings[0], /BuildWiz v2\.0\.1 skipped/);
   }

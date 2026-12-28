@@ -14,7 +14,7 @@ test('offers StoreWiz as the installer and keeps only an archive link to old pic
   const intro = page.slice(page.indexOf('<h1 id="intro-title">'), page.indexOf('<section class="shell downloads"'));
   const { asset } = productUrls(products.find(p => p.id === 'store'));
   assert.ok(intro.includes('Download StoreWiz'));
-  assert.ok(intro.includes('StoreWiz sets up'));
+  assert.match(intro, /<summary>More options<\/summary>[\s\S]*StoreWiz sets up[\s\S]*Installer SHA-256[\s\S]*Install from the terminal/);
   assert.ok(intro.includes('Windows, macOS and Linux, on x64 and ARM64'));
   for (const file of ['StoreWiz-Setup.ewz', 'SHA256SUMS', 'install.ps1', 'install.sh',
     'storewiz-windows-x64-setup.exe', 'storewiz-windows-arm64-setup.exe',
@@ -23,7 +23,7 @@ test('offers StoreWiz as the installer and keeps only an archive link to old pic
   }
   assert.ok(intro.includes(`irm ${asset('install.ps1')} | iex`));
   assert.ok(intro.includes(`curl -fsSL ${asset('install.sh')} | sh`));
-  assert.match(intro, /href="#downloads">Browse individual downloads/);
+  assert.match(intro, /href="#downloads">Browse apps/);
   assert.doesNotMatch(page, /StartWiz-Setup|StartWiz\/install\.|<!-- STORE_/);
   assert.match(page, /StartWiz\/releases">Archived downloads/);
 });
@@ -194,7 +194,7 @@ test('catalog filtering keeps the live count and hides groups without matches', 
   const status = {};
   const document = {
     querySelector: () => ({}),
-    querySelectorAll: (selector) => selector === '.catalog-group' ? groups : cards,
+    querySelectorAll: (selector) => selector === '.catalog-group' ? groups : selector.includes('data-search') ? cards : [],
     getElementById: (id) => ({
       'tool-query': field,
       'catalog-status': status,
@@ -542,4 +542,24 @@ test('keeps LoginWiz in developer resources with recovery guidance before the do
   assert.equal((card.match(/releases\/download\/v0\.1\.0\//g) ?? []).length, 4);
   assert.ok(!products.some(({ name }) => name === 'LoginWiz'));
   assert.ok(!windowsPreviews.some(({ name }) => name === 'LoginWiz'));
+});
+
+test('StoreWiz and product cards show one badge through day four only', () => {
+  const now = Date.parse('2026-03-01T10:00:00Z');
+  const ago = days => new Date(now - days * 86400000).toISOString();
+  const render = (publishedAt, firstPublishedAt) => renderPage(template, {
+    entries: releaseCatalog.map(p => p.id === 'store' ? { ...p, publishedAt, firstPublishedAt } : p),
+    generatedAt: ago(0),
+  });
+  const debut = render(ago(1), ago(4.999));
+  assert.equal(debut.match(/>New app</g).length, 2);
+  assert.doesNotMatch(debut, />New release</);
+  for (const first of [ago(5), undefined, 'unknown', ago(-1)]) {
+    const update = render(ago(4.999), first);
+    assert.equal(update.match(/>New release</g).length, 2);
+    assert.doesNotMatch(update, /data-app-until/);
+  }
+  for (const date of [ago(5), ago(-1), undefined, 'invalid']) {
+    assert.doesNotMatch(render(date, date), /data-release-until/);
+  }
 });
