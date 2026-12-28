@@ -95,7 +95,7 @@ function checks(pr) {
   const notes = [];
   if (['DIRTY', 'CONFLICTING'].includes(pr.mergeState)) notes.push('Conflicts');
   else if (pr.mergeState === 'BEHIND') notes.push('Behind base');
-  else if (pr.mergeState) notes.push(pr.mergeState.toLowerCase().replaceAll('_', ' '));
+  else if (pr.mergeState) notes.push(pr.mergeState[0] + pr.mergeState.slice(1).toLowerCase().replaceAll('_', ' '));
   notes.push(pr.checks ? 'Checks ' + pr.checks.toLowerCase().replaceAll('_', ' ') : 'No checks reported');
   if (pr.review) notes.push(pr.review.toLowerCase().replaceAll('_', ' '));
   return notes.join(' · ');
@@ -401,6 +401,8 @@ function draw() {
     for (const { key, label, render } of columns) {
       const td = element('td', null, key);
       td.dataset.label = label;
+      if (key === 'status' && (['FAILURE', 'ERROR'].includes(row.checks) ||
+          ['DIRTY', 'CONFLICTING'].includes(row.mergeState))) td.classList.add('alert');
       td.append(render ? render(row) : row[key] ?? '—');
       tr.append(td);
     }
