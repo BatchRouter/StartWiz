@@ -131,7 +131,7 @@ test('links the independent Windows preview releases and developer downloads in 
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   assert.ok(previews && resources);
   assert.match(resources, /Wiz Sunset icons, including 26 product and suite marks/);
-  assert.match(previews, /Windows 11 and Linux previews/);
+  assert.match(previews, /Windows 11 and Linux desktop apps/);
   const expectedVersions = { ShellWiz: 'v0.1.18', FileWiz: 'v0.2.2', KeyWiz: 'v0.2.2' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
   for (const [name, version] of Object.entries(expectedVersions)) {

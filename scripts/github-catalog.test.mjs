@@ -40,7 +40,7 @@ test('all catalog layouts advance together without changing native pins, options
   const releasesByName = new Map();
   const manifests = new Map();
   for (const product of releaseCatalog) {
-    const { row, manifest } = fixture(product, 'v10.11.12');
+    const { row, manifest } = fixture(product, 'v10.11.12', product.firstStable ? { prerelease: false } : {});
     releasesByName.set(product.name, [row]);
     manifests.set(row.assets.at(-1).browser_download_url, manifest);
   }
@@ -64,6 +64,28 @@ test('all catalog layouts advance together without changing native pins, options
       if (script) assert.match(script.command, / v10\.11\.12$/);
       if (script?.quickCommand) assert.ok(!script.quickCommand.includes(original.version));
     }
+  }
+});
+
+test('FileWiz and ShellWiz switch channels without promoting later previews or rolling back', async () => {
+  for (const [name, tag] of [['FileWiz', 'v0.3.0'], ['ShellWiz', 'v0.1.19']]) {
+    const product = byName(name);
+    const pinned = fixture(product, product.version);
+    const stable = fixture(product, tag, { prerelease: false });
+    const newerPreview = fixture(product, 'v1.0.0', { prerelease: true });
+    const resolve = (rows, previous = product.version) => resolveCatalog([product], {
+      releasesByName: { [name]: rows },
+      previousVersions: { [name]: previous },
+      request: url => new Response(url.includes('/' + tag + '/') ? stable.manifest : pinned.manifest),
+    });
+    const [before] = await resolve([newerPreview.row, pinned.row]);
+    assert.equal(before.version, product.version);
+    assert.equal(before.prerelease, true);
+    const [after] = await resolve([newerPreview.row, stable.row, pinned.row]);
+    assert.equal(after.version, tag);
+    assert.equal(after.prerelease, false);
+    assert.equal(after.scoop.version, product.version);
+    await assert.rejects(resolve([pinned.row, newerPreview.row], tag), /No verified/);
   }
 });
 
