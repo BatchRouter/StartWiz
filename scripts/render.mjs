@@ -15,7 +15,8 @@ export const sentences = {
   HashWiz: 'Check that files are complete and find files with the same content.',
   GrepWiz: 'Search inside files and look at replacements before you make them.',
   WatchWiz: 'See files change live, or send the changes to a script.',
-  BenchWiz: 'Measure how long commands take and how fast a disk is.',
+  BenchWiz: 'Compare scores from 27 CPU, graphics, memory and storage benchmarks, including 3D scenes.',
+  BootWiz: 'Write an image to a USB drive or memory card and verify it. This erases the selected drive.',
   ApiWiz: 'Send HTTP requests, read the responses and keep the calls you want to run again.',
   TaskWiz: 'See which programs use your processor, memory and disk.',
   McpWiz: 'Let an AI assistant use the Wiz tools, with your permission.',
@@ -30,11 +31,11 @@ export const sentences = {
 
 const describe = ({ name, summary }) => sentences[name] ?? summary;
 
-export function productUrls({ name, version, manual }) {
+export function productUrls({ name, version, manual, site }) {
   const source = `https://github.com/BatchRouter/${name}`;
   return {
     source,
-    site: `https://batchrouter.github.io/${name}/`,
+    site: site ?? `https://batchrouter.github.io/${name}/`,
     manual: manual ?? `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`,
     release: `${source}/releases/tag/${version}`,
     asset: (filename) => `${source}/releases/download/${version}/${filename}`,
@@ -114,7 +115,7 @@ function renderExeWiz(product, installerAsset) {
   const { name, prerelease, processors } = product;
   return `            <div class="exewiz-download">
               <a class="primary" href="https://github.com/BatchRouter/${name}/releases/latest" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>
-              ${prerelease ? `<p class="preview-requirements">Requires Windows 11 on ${processors.join(' or ')}.</p>` : ''}
+              ${prerelease ? `<p class="preview-requirements">Windows 11 on ${processors.join(' or ')}, or Linux x64.</p>` : ''}
             </div>`;
 }
 
@@ -181,8 +182,8 @@ ${installerAsset ? renderExeWiz(product, installerAsset) : ''}
 ${links.join('\n')}
             </div>${scoop}
             <div class="product-links">
-              <a href="${site}${guide}">${name} ${guide ? 'gallery' : 'website'}</a>${manualLink}
-              <a href="${source}" aria-label="Source for ${name}">Source</a>
+              <a href="${site}${guide}">${name} ${guide ? 'gallery' : site === source ? 'repository' : 'website'}</a>${manualLink}
+              ${site === source ? '' : `<a href="${source}" aria-label="Source for ${name}">Source</a>`}
               <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
               <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256 manifest</a>
             </div>
@@ -202,13 +203,13 @@ function addCatalogSchema(template) {
         '@type': 'ListItem',
         position: index + 1,
         item: {
-          '@type': product.id === 'corewiz' ? 'SoftwareSourceCode'
+          '@type': ['buildwiz', 'corewiz'].includes(product.id) ? 'SoftwareSourceCode'
             : developerResources.includes(product) ? 'WebApplication' : 'SoftwareApplication',
           name: product.name,
           description: describe(product),
           url: productUrls(product).site,
           softwareVersion: product.version.slice(1),
-          operatingSystem: windowsPreviews.includes(product) ? product.processors.map((name) => `Windows 11 ${name}`)
+          operatingSystem: windowsPreviews.includes(product) ? [...product.processors.map((name) => `Windows 11 ${name}`), 'Linux x64']
             : product.downloads ? platforms.map(({ name }) => name) : undefined,
         },
       })),
