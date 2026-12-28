@@ -357,7 +357,7 @@ export function renderPage(template, { entries = releaseCatalog, stars = new Map
   }
   const toolPicker = [
     ...taskGroups,
-    { id: 'windows-previews', label: 'Desktop previews' },
+    { id: 'windows-previews', label: 'Desktop apps' },
     { id: 'developer-resources', label: 'Resources' },
   ].map(({ id, label }) => `              <li><a href="#${id}">${escape(label)}</a></li>`).join('\n');
 
