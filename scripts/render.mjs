@@ -25,6 +25,7 @@ export const sentences = {
   FileWiz: 'Open folders in tabs, preview files and stay on the keyboard.',
   KeyWiz: 'Give the ShellWiz actions you use most a shortcut of their own.',
   ExeWiz: 'Run, install and build apps packed in one .ewz file.',
+  NoteWiz: 'Write Markdown notes offline and see links in a graph. Sync encrypted copies manually or automatically.',
   TermWiz: 'Run PowerShell, WSL, Bash and other shells in tabs and split panes.',
   StoreWiz: 'Find an app, install it with one click and keep it up to date.',
 };
@@ -35,7 +36,7 @@ const taskGroups = [
   { id: 'find', label: 'Find files', title: 'Find files and track changes', ids: ['search', 'grep', 'watch'] },
   { id: 'protect', label: 'Organize files', title: 'Copy, archive, verify and sort files', ids: ['copy', 'zip', 'hash', 'sort'] },
   { id: 'storage', label: 'Drives & performance', title: 'Manage drives and check performance', ids: ['space', 'disk', 'boot', 'task', 'bench'] },
-  { id: 'integrate', label: 'Developer tools', title: 'Work with terminals, APIs and assistants', ids: ['term', 'api', 'mcp'] },
+  { id: 'integrate', label: 'Notes & developer tools', title: 'Write notes and work with terminals, APIs and assistants', ids: ['term', 'api', 'mcp', 'note'] },
   { id: 'install-tools', label: 'Install apps', title: 'Install and run apps', ids: ['store', 'exe'] },
 ];
 
@@ -71,14 +72,14 @@ function directory(entries, stars, now) {
   return { groups, previews, resources, catalog, popular, store: byId.get('store') };
 }
 
-export function productUrls({ name, version, manual, site, downloads }) {
+export function productUrls({ name, version, manual, walkthrough, site, downloads }) {
   const source = `https://github.com/BatchRouter/${name}`;
   const docs = `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
   return {
     source,
     site: site ?? `https://batchrouter.github.io/${name}/`,
     manual: manual ?? docs,
-    guide: downloads ? docs : manual ?? docs,
+    guide: walkthrough ?? (downloads ? docs : manual ?? docs),
     release: `${source}/releases/tag/${version}`,
     asset: (filename) => `${source}/releases/download/${version}/${filename}`,
   };
