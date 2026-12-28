@@ -744,8 +744,8 @@ mod tests {
 
     #[test]
     fn filters_previews_and_architectures() {
-        assert_eq!(compatible("windows", "x86_64", false).count(), 16);
-        assert_eq!(compatible("windows", "x86_64", true).count(), 19);
+        assert_eq!(compatible("windows", "x86_64", false).count(), 17);
+        assert_eq!(compatible("windows", "x86_64", true).count(), 20);
         for os in ["linux", "windows"] {
             let arm: Vec<_> = compatible(os, "aarch64", false)
                 .map(|(release, _)| release.name)
@@ -761,6 +761,8 @@ mod tests {
                     "StoreWiz",
                     "ExeWiz",
                     "McpWiz",
+                    "DiskWiz",
+                    "BootWiz",
                     "ApiWiz",
                     "GrepWiz",
                     "HashWiz",
@@ -770,9 +772,9 @@ mod tests {
                 ]
             );
         }
-        assert_eq!(compatible("linux", "x86_64", true).count(), 16);
-        assert_eq!(compatible("macos", "aarch64", true).count(), 16);
-        assert_eq!(compatible("macos", "x86_64", true).count(), 16);
+        assert_eq!(compatible("linux", "x86_64", true).count(), 17);
+        assert_eq!(compatible("macos", "aarch64", true).count(), 17);
+        assert_eq!(compatible("macos", "x86_64", true).count(), 17);
         assert!(compatible("windows", "x86", true).next().is_none());
     }
 
@@ -803,7 +805,7 @@ mod tests {
                 .all(|(_, reason)| *reason == "Needs Windows 11")
         );
         let arm = catalog_on("windows", "aarch64", true);
-        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 16);
+        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 18);
         assert!(
             arm.iter()
                 .all(|tool| tool.available() != tool.action.is_empty())
@@ -865,6 +867,7 @@ mod tests {
             "CopyWiz",
             "SortWiz",
             "StoreWiz",
+            "BootWiz",
             "ExeWiz",
         ] {
             let release = RELEASES.iter().find(|r| r.name == name).unwrap();

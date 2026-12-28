@@ -35,8 +35,7 @@ function stableRecipe(product, [os, arch, label, target]) {
   const lower = name.toLowerCase();
   const arm64 = arch === 'aarch64';
   const windows = os === 'windows';
-  // DiskWiz has ARM64 files for Windows and Linux from 0.2.1.
-  if (['DiskWiz', 'TermWiz'].includes(name) && arm64 && os !== 'macos') return null;
+  if (name === 'TermWiz' && arm64 && os !== 'macos') return null;
 
   let payload;
   let kind;
@@ -60,7 +59,7 @@ function stableRecipe(product, [os, arch, label, target]) {
       kind = 'Portable';
       detail = 'termwiz.exe';
     }
-  } else if (['SortWiz', 'StoreWiz'].includes(name)) {
+  } else if (['SortWiz', 'StoreWiz', 'BootWiz'].includes(name)) {
     payload = windows ? `${lower}-windows-${label}-setup.exe` : `${lower}-${os}-${label}.tar.gz`;
     if (windows) kind = 'Setup';
   } else if (name === 'ExeWiz') {
