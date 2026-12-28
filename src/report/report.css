@@ -189,7 +189,8 @@ td.name { width: 18%; }
 .good.pill::before { content: '✓'; margin-right: .32rem; font-weight: 740; }
 a.tag { font-family: var(--wiz-mono); font-size: .85rem; }
 .tag + .pill { font-size: .68rem; margin-left: .4rem; }
-.drill, .title, td.branch a { color: var(--sky); font-weight: 580; }
+.request, .drill, .title, td.branch a { color: var(--sky); font-weight: 580; }
+.request { margin-left: .5rem; }
 .drill { text-decoration: underline; text-underline-offset: .22em; padding: .25rem; }
 .zero { color: var(--subtle); padding: .25rem; }
 td.title { width: 36%; }
@@ -201,6 +202,7 @@ time { white-space: nowrap; color: var(--muted); }
 #empty { padding: 3.5rem 1rem; text-align: center; }
 #empty h2 { font-size: 1.15rem; margin-bottom: .35rem; letter-spacing: -.025em; }
 #empty p { color: var(--muted); }
+#show-all { color: var(--gold); padding: .7rem; margin-top: .5rem; text-decoration: underline; text-underline-offset: .2em; }
 .pagination { justify-content: center; gap: 1rem; margin-top: 1rem; }
 footer { margin: 1.35rem 0 3rem; flex-wrap: wrap; gap: .5rem 1.5rem; }
 footer span { flex: 1; }

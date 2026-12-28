@@ -67,7 +67,13 @@ The archived picker sources live in `terminal/` and `desktop/`. Their catalog, l
 
 ## Wiz report
 
-[Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Compare the files on each branch separately from the commit counts. A merge can add a commit without changing any files. Export the filtered rows as CSV, or choose **Save offline** to download a single HTML file. The file includes a copy of the snapshot for offline use and caches newer snapshots in your browser when storage is available. While the report is visible it checks every five minutes for a new build. Refresh checks the latest published snapshot immediately.
+[Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Compare file contents separately from commit counts. A merge can add a commit without changing any files.
+
+[Other branches](https://batchrouter.github.io/StartWiz/report/?view=other) opens on **Active**. It shows branches with an open PR and branches with unmerged commits and no matching PR. Select **Open PR** to see only the former. **All branches** also includes merged branches, closed PRs and unknown results. Compare a branch with the exact `main` or `dev` commit from that snapshot using the links in its row.
+
+The report matches PRs by repository, branch name and current commit. A matching PR merged into `main` or `dev` counts as merged, including squash merges. For branches without a matching open or merged PR, the report checks whether either branch contains the commit. Changes copied under a different commit can still appear as unmerged. When GitHub cannot confirm ancestry or the comparison budget runs out, branches without matching PRs appear under **Unknown**.
+
+**Export CSV** saves the filtered rows. **Save full report offline** and **Full snapshot JSON** include every public row, including PR authors, titles, branch names and changed file paths when available. The offline file can cache newer snapshots in your browser. GitHub schedules builds every 30 minutes. A visible report checks for a newer snapshot every five minutes. **Refresh** checks immediately.
 
 Run the [live build](#build-the-website) to preview [the report locally](http://localhost:8080/report/). The snapshot stays in the ignored `dist/` directory. Only public GitHub data belongs in the report.
 

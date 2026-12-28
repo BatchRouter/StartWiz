@@ -688,17 +688,17 @@ export const developerResources = [{
 }, {
   id: 'designwiz',
   name: 'DesignWiz',
-  version: 'v0.8.0',
-  summary: 'Browse Wiz Sunset icons, including 26 product and suite marks. Explore palettes, accessible web controls and Settings patterns.',
+  version: 'v0.9.0',
+  summary: 'Browse Wiz Sunset icons and product marks. Explore palettes, accessible web controls and Settings patterns.',
   keywords: 'developer design system css web patterns typography themes accessibility sunset icons windows ico svg',
   guide: '#wiz-sunset',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
     ['Open the gallery with ExeWiz', 'DesignWiz-Setup.ewz'],
-    ['Windows icons and SVGs', 'Wiz-Sunset-0.8.0.zip'],
-    ['Offline gallery ZIP', 'DesignWiz-gallery-0.8.0.zip'],
-    ['npm package tarball', 'batchrouter-designwiz-0.8.0.tgz'],
+    ['Windows icons and SVGs', 'Wiz-Sunset-0.9.0.zip'],
+    ['Offline gallery ZIP', 'DesignWiz-gallery-0.9.0.zip'],
+    ['npm package tarball', 'batchrouter-designwiz-0.9.0.tgz'],
   ],
 }];
 

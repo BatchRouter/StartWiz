@@ -47,7 +47,9 @@ test('paginates public repos, branches, PRs and releases and compares dev to mai
     [route + '/commits/b']: { sha: 'b', commit: { tree: { sha: 'same' } } },
     [route + '/compare/a...b']: { ahead_by: 0, behind_by: 2 },
     [route + '/pulls']: page => page === 1
-      ? Array.from({ length: 100 }, (_, i) => ({ ...pull, number: 1 + i }))
+      ? Array.from({ length: 100 }, (_, i) => ({
+          ...pull, number: 1 + i, head: { ref: 'topic/' + i, sha: 't' + i, repo: project },
+        }))
       : [{ ...pull, number: 101, state: 'open', merged_at: null, closed_at: null, draft: true }],
     '/graphql': { data: { repository: { visibility: 'PUBLIC', pullRequest: {
       reviewDecision: 'REVIEW_REQUIRED', mergeStateStatus: 'BLOCKED', updatedAt: pull.updated_at,
@@ -68,6 +70,7 @@ test('paginates public repos, branches, PRs and releases and compares dev to mai
   assert.equal(repo.main.tree, repo.dev.tree);
   assert.deepEqual([repo.ahead, repo.behind], [0, 2]);
   assert.equal(repo.branches.length, 100);
+  assert.ok(repo.branches.every((branch, i) => branch.status === 'merged' && branch.prNumber === i + 1));
   assert.equal(repo.prs.length, 101);
   assert.equal(repo.prs[0].state, 'merged');
   const pending = repo.prs.at(-1);
@@ -109,4 +112,89 @@ test('only includes changed paths for complete comparisons rooted at the tag', a
     assert.deepEqual(repo.release.paths, expected);
     assert.ok(!JSON.stringify(repo).includes('omit this'));
   }
+});
+
+const branch = (name, sha) => ({ name, commit: { sha } });
+const commit = sha => ({ sha, commit: { tree: { sha: 'tree-' + sha } } });
+const twoBranches = {
+  [route + '/commits/d']: commit('d'),
+  [route + '/commits/m']: commit('m'),
+};
+
+test('PR state follows the current local tip and manual merges take precedence over a closed PR', async () => {
+  const local = (ref, sha) => ({ ref, sha, repo: project });
+  const { repos: [repo] } = await snapshot({
+    ...fixture, [route + '/commits/d']: commit('d'), [route + '/commits/s']: commit('s'),
+    [route + '/branches']: [
+      branch('dev', 'd'), branch('squashed', 's'), branch('open', 'o'), branch('closed', 'c'),
+      branch('reused', 'r'), branch('fork', 'f'), branch('manual', 'm'), branch('alias', 'd'),
+      branch('stacked', 'j'), branch('to-dev', 's'), branch('main', 's'),
+    ],
+    [route + '/pulls']: [
+      { ...pull, number: 1, head: local('squashed', 's') },
+      { ...pull, number: 2, head: local('open', 'o'), state: 'open', merged_at: null, closed_at: null },
+      { ...pull, number: 3, head: local('closed', 'c'), merged_at: null },
+      { ...pull, number: 4, head: local('reused', 'old') },
+      { ...pull, number: 5, head: { ref: 'fork', sha: 'f', repo: { private: false, full_name: 'Other/StartWiz' } } },
+      { ...pull, number: 6, head: local('manual', 'm'), merged_at: null },
+      { ...pull, number: 7, head: local('reused', 'previous'), merged_at: null },
+      { ...pull, number: 8, head: local('stacked', 'j'), base: { ref: 'staging', repo: project } },
+      { ...pull, number: 9, head: local('to-dev', 's'), state: 'open', merged_at: null, closed_at: null },
+    ],
+    '/graphql': { data: { repository: { visibility: 'PUBLIC', pullRequest: {
+      reviewDecision: null, mergeStateStatus: 'CLEAN', updatedAt: pull.updated_at,
+      commits: { nodes: [] },
+    } } } },
+    [route + '/compare/s...d']: { ahead_by: 1, behind_by: 0 },
+    [route + '/compare/j...d']: { behind_by: 1 },
+    [route + '/compare/c...d']: { behind_by: 1 },
+    [route + '/compare/r...d']: { behind_by: 2 },
+    [route + '/compare/f...d']: { behind_by: 1 },
+    [route + '/compare/m...d']: { behind_by: 0, files: [{ patch: 'omit this' }] },
+  });
+  assert.deepEqual(repo.branches.map(b => [b.name, b.status, b.prNumber]), [
+    ['squashed', 'merged', 1], ['open', 'open', 2], ['closed', 'closed', 3],
+    ['reused', 'unmerged', undefined], ['fork', 'unmerged', undefined],
+    ['manual', 'merged', 6], ['alias', 'merged', undefined],
+    ['stacked', 'unmerged', undefined], ['to-dev', 'open', 9],
+  ]);
+  assert.doesNotMatch(JSON.stringify(repo), /omit this|Other\/StartWiz|previous/);
+});
+
+test('checks both diverged branches and keeps incomplete comparisons unknown', async () => {
+  const { repos: [repo] } = await snapshot({
+    ...fixture, ...twoBranches,
+    [route + '/branches']: [
+      branch('main', 'm'), branch('dev', 'd'), branch('in-dev', 'a'), branch('in-main', 'b'),
+      branch('unmerged', 'c'), branch('unavailable', 'e'), branch('partial', 'f'),
+    ],
+    [route + '/compare/m...d']: { ahead_by: 2, behind_by: 1 },
+    [route + '/compare/a...m']: { behind_by: 1 },
+    [route + '/compare/a...d']: { behind_by: 0 },
+    [route + '/compare/b...m']: { behind_by: 0 },
+    [route + '/compare/c...m']: { behind_by: 1 },
+    [route + '/compare/c...d']: { behind_by: 1 },
+    [route + '/compare/e...m']: new Response(null, { status: 404 }),
+    [route + '/compare/e...d']: { behind_by: 1 },
+    [route + '/compare/f...m']: { behind_by: 1 },
+    [route + '/compare/f...d']: {},
+  });
+  assert.deepEqual(repo.branches.map(b => b.status), ['merged', 'merged', 'unmerged', 'unknown', 'unknown']);
+});
+
+test('limits ancestry requests per snapshot and reuses a comparison for identical tips', async () => {
+  let calls = 0;
+  const topics = Array.from({ length: 70 }, (_, i) => branch('topic/' + i, 't' + i));
+  const { repos: [repo] } = await snapshot({
+    ...fixture, ...twoBranches,
+    [route + '/branches']: [branch('main', 'm'), branch('dev', 'd'), ...topics, branch('same', 't0')],
+    [route + '/compare/m...d']: { ahead_by: 2, behind_by: 0 },
+    ...Object.fromEntries(topics.map(({ commit }) => [route + '/compare/' + commit.sha + '...d', () => {
+      calls++;
+      return { behind_by: 1 };
+    }])),
+  });
+  assert.equal(calls, 64);
+  assert.equal(repo.branches.filter(b => b.status === 'unknown').length, 6);
+  assert.equal(repo.branches.at(-1).status, 'unmerged');
 });
