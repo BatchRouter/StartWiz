@@ -436,6 +436,16 @@ test('links the CoreWiz source crate for Rust developers', () => {
   assert.doesNotMatch(card, /wiz-ui-[0-9.]+\.crate|StartWiz-Setup|scoop install/i);
 });
 
+test('the public report is reachable from StartWiz, deep 404s and the sitemap', async () => {
+  const snapshot = 'https://batchrouter.github.io/StartWiz/report/';
+  const sitemap = await readFile(new URL('../src/sitemap.xml', import.meta.url), 'utf8');
+  const report = await readFile(new URL('../src/report/index.html', import.meta.url), 'utf8');
+  assert.match(page.split('</header>')[0], /href="\.\/report\/">Wiz report<\/a>/);
+  assert.ok(renderMissing(template).includes('href="/StartWiz/report/"'));
+  assert.ok(sitemap.includes('<loc>' + snapshot + '</loc>'));
+  assert.ok(report.includes('<link rel="canonical" href="' + snapshot + '">'));
+});
+
 test('builds a missing page whose links work at any depth', () => {
   const missing = renderMissing(template);
   assert.ok(missing.includes('href="/StartWiz/assets/wiz-shell.css"'));

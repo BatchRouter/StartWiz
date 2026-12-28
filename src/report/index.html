@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171916">
+  <title>Wiz report | StartWiz</title>
+  <meta name="description" content="Compare dev and main, find open pull requests and check the latest releases across public BatchRouter Wiz repositories.">
+  <link rel="canonical" href="https://batchrouter.github.io/StartWiz/report/">
+  <link rel="icon" type="image/svg+xml" href="../assets/startwiz.svg">
+  <link rel="stylesheet" href="../assets/wiz-shell.css">
+  <link rel="stylesheet" href="./report.css">
+  <script defer src="./report.js"></script>
+</head>
+<body>
+  <header class="wiz-chrome wiz-header" data-wiz-product="startwiz">
+    <a class="wiz-skip" href="#main">Skip to report</a>
+    <nav class="wiz-frame wiz-nav" aria-label="Main navigation">
+      <a class="wiz-brand" href="../">
+        <img src="../assets/startwiz.svg" width="32" height="32" alt="">
+        <span>StartWiz</span>
+      </a>
+      <button id="theme" type="button">Light mode</button>
+      <a class="source" href="https://github.com/BatchRouter">
+        <span>BatchRouter on </span>GitHub
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8"/></svg>
+      </a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="top">
+      <h1>Wiz report</h1>
+      <div class="snapshot">
+        <div class="freshness">
+          <div id="updated" role="status">Loading GitHub data…</div>
+          <div>Scheduled every 30 minutes</div>
+        </div>
+        <button id="refresh" type="button" disabled title="Check for a newer snapshot">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 3v5h-5M3 17v-5h5M3 8a7 7 0 0 1 11.8-3.1L17 8M3 12l2.2 3.1A7 7 0 0 0 17 12"/></svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+    <p id="issue" role="alert" hidden></p>
+    <noscript>Turn on JavaScript to see the report or <a href="./data.json">download the snapshot</a>.</noscript>
+
+    <div id="report" hidden>
+      <section id="metrics" aria-label="Wiz repository totals"></section>
+      <nav class="views" aria-label="Report views">
+        <button data-tab="branches" aria-pressed="true">Dev vs main</button>
+        <button data-tab="open" aria-pressed="false">Open PRs</button>
+        <button data-tab="all" aria-pressed="false">All PRs</button>
+        <button data-tab="other" aria-pressed="false">Other branches</button>
+      </nav>
+      <div class="filters">
+        <label class="search">
+          <span class="sr-only">Search report</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 4.5 4.5"/></svg>
+          <input type="search" id="search" autocomplete="off" placeholder="Search repositories…">
+        </label>
+        <select id="repo" aria-label="Repository"></select>
+        <select id="state" aria-label="Status"></select>
+        <button type="button" id="clear" hidden>Clear</button>
+        <button type="button" id="csv" title="Export all matching rows">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+          Export CSV
+        </button>
+      </div>
+      <div class="caption">
+        <p id="count" role="status"></p>
+        <p id="note"></p>
+      </div>
+      <div class="results">
+        <table aria-label="Dev vs main">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+        <div id="empty" hidden>
+          <h2></h2>
+          <p></p>
+        </div>
+      </div>
+      <div class="pagination" hidden>
+        <button id="previous">Previous</button>
+        <span id="page"></span>
+        <button id="next">Next</button>
+      </div>
+      <footer>
+        <span id="scope"></span>
+        <a href="./Wiz-report.html" id="offline" download>Save offline</a>
+        <a href="./data.json" id="data">Snapshot JSON</a>
+      </footer>
+    </div>
+  </main>
+  <dialog id="details" aria-labelledby="project">
+    <form method="dialog">
+      <h2 id="project"></h2>
+      <button autofocus>Close</button>
+    </form>
+    <div id="breakdown"></div>
+  </dialog>
+</body>
+</html>

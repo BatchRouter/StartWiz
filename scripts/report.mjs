@@ -1,0 +1,179 @@
+import { pathToFileURL } from 'node:url';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { setTimeout as pause } from 'node:timers/promises';
+
+const owner = 'BatchRouter';
+const pageSize = 100;
+const openStatus = `query($name: String!, $number: Int!) {
+  repository(owner: "BatchRouter", name: $name) {
+    visibility
+    pullRequest(number: $number) {
+      updatedAt reviewDecision mergeStateStatus
+      commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+    }
+  }
+}`;
+
+function github(token, request) {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'StartWiz-report' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  return async (path, { body, optional = [] } = {}) => {
+    for (let attempt = 0; ; attempt++) {
+      let response;
+      try {
+        response = await request('https://api.github.com/' + path, {
+          headers, method: body ? 'POST' : 'GET', body: JSON.stringify(body),
+          signal: AbortSignal.timeout(30_000), redirect: 'error',
+        });
+      } catch {
+        if (attempt === 2) throw new Error('GitHub API request failed');
+        await pause(1000 * (attempt + 1));
+        continue;
+      }
+      if (response.ok) return response.json();
+      if (optional.includes(response.status) && response.headers.get('x-ratelimit-remaining') !== '0') return null;
+      const delay = Number(response.headers.get('retry-after') || (attempt + 1) * 2);
+      if (attempt >= 2 || !(response.status >= 500 || response.status === 429 || response.headers.has('retry-after'))
+          || delay > 60) throw new Error('GitHub API returned HTTP ' + response.status);
+      await pause(delay * 1000);
+    }
+  };
+}
+
+async function pages(api, path) {
+  const items = [];
+  for (let page = 1; ; page++) {
+    const rows = await api(path + (path.includes('?') ? '&' : '?') + 'per_page=' + pageSize + '&page=' + page);
+    if (!Array.isArray(rows)) throw new Error('Expected a list from GitHub');
+    items.push(...rows);
+    if (rows.length < pageSize) return items;
+  }
+}
+
+function publicRepo(repo) {
+  return repo.visibility === 'public' && repo.private === false && repo.archived === false
+    && repo.full_name === owner + '/' + repo.name
+    && (/^[A-Za-z0-9._-]+Wiz$/i.test(repo.name) || repo.name === 'batchrouter.github.io');
+}
+
+async function openDetails(api, name, pr) {
+  const result = await api('graphql', {
+    body: { query: openStatus, variables: { name, number: pr.number } },
+    optional: [401, 403],
+  });
+  const repo = result?.data?.repository;
+  const details = repo?.pullRequest;
+  if (repo?.visibility === 'PUBLIC' && details?.updatedAt === pr.updated_at && !result.errors?.length) {
+    return {
+      checks: details.commits.nodes[0]?.commit.statusCheckRollup?.state ?? null,
+      review: details.reviewDecision,
+      mergeState: details.mergeStateStatus,
+    };
+  }
+  // Some GitHub Actions installations restrict GraphQL outside their own repo.
+  // REST exposes mergeability but has no equivalent for reviewDecision.
+  const path = 'repos/' + owner + '/' + name;
+  const current = await api(path + '/pulls/' + pr.number, { optional: [403, 404] });
+  if (current?.updated_at !== pr.updated_at || current.head.sha !== pr.head.sha) return {};
+  const sha = current.head.sha;
+  const checks = await api(path + '/commits/' + sha + '/check-runs?per_page=100', { optional: [403, 404] });
+  const status = await api(path + '/commits/' + sha + '/status?per_page=1', { optional: [403, 404] });
+  let state = null;
+  if (checks && status && checks.total_count === checks.check_runs.length) {
+    const runs = checks.check_runs;
+    if (['failure', 'error'].includes(status.state) || runs.some(run => run.status === 'completed'
+      && !['success', 'neutral', 'skipped'].includes(run.conclusion))) state = 'FAILURE';
+    else if (runs.some(run => run.status !== 'completed') || (status.total_count && status.state === 'pending')) state = 'PENDING';
+    else if (runs.length || status.total_count) state = 'SUCCESS';
+  }
+  return { checks: state, mergeState: current.mergeable === false ? 'CONFLICTING' : current.mergeable_state?.toUpperCase() };
+}
+
+async function pullRequests(api, name, path) {
+  const pulls = await pages(api, path + '/pulls?state=all&sort=created&direction=asc');
+  const prs = [];
+  for (const pr of pulls) {
+    if (pr.base.repo.full_name !== owner + '/' + name || pr.base.repo.private !== false) {
+      throw new Error('Unexpected pull request source');
+    }
+    const state = pr.merged_at ? 'merged' : pr.state;
+    const details = state === 'open' ? await openDetails(api, name, pr) : {};
+    prs.push({
+      number: pr.number, title: pr.title, state, author: pr.user?.login ?? null,
+      base: pr.base.ref, head: pr.head.ref, updatedAt: pr.updated_at, createdAt: pr.created_at,
+      mergedAt: pr.merged_at, closedAt: pr.closed_at, draft: Boolean(pr.draft),
+      checks: details.checks ?? null, review: details.review ?? null, mergeState: details.mergeState ?? null,
+    });
+  }
+  if (new Set(prs.map(pr => pr.number)).size !== prs.length) throw new Error('Inconsistent pull request pages');
+  return prs;
+}
+
+async function releaseInfo(api, path) {
+  const releases = await pages(api, path + '/releases');
+  const latest = releases.filter(r => !r.draft && r.published_at)
+    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))[0];
+  if (!latest) return null;
+  const tag = latest.tag_name;
+  const commit = await api(path + '/commits/' + encodeURIComponent('refs/tags/' + tag), { optional: [404, 422] });
+  return {
+    tag, preview: latest.prerelease, publishedAt: latest.published_at, assets: latest.assets.length,
+    sha: commit?.sha ?? null, tree: commit?.commit.tree.sha ?? null,
+  };
+}
+
+async function repository(api, name) {
+  const path = 'repos/' + owner + '/' + name;
+  const refs = await pages(api, path + '/branches');
+  async function snapshot(branch) {
+    const ref = refs.find(b => b.name === branch);
+    if (!ref) return null;
+    const commit = await api(path + '/commits/' + ref.commit.sha);
+    return { sha: commit.sha, tree: commit.commit.tree.sha };
+  }
+  const main = await snapshot('main');
+  const dev = await snapshot('dev');
+  let ahead = null;
+  let behind = null;
+  if (main && dev) {
+    const diff = main.sha === dev.sha ? { ahead_by: 0, behind_by: 0 }
+      : await api(path + '/compare/' + main.sha + '...' + dev.sha + '?per_page=1', { optional: [404] });
+    ahead = diff?.ahead_by ?? null;
+    behind = diff?.behind_by ?? null;
+  }
+  const branches = refs.filter(ref => !['main', 'dev'].includes(ref.name))
+    .map(ref => ({ name: ref.name, sha: ref.commit.sha }));
+  const release = await releaseInfo(api, path);
+  // The GitHub comparison starts at the merge base. List paths only if that base
+  // is the release itself and the file list is below GitHub's 300-file cap.
+  if (main && release?.tree && main.tree !== release.tree) {
+    const diff = await api(path + '/compare/' + release.sha + '...' + main.sha + '?per_page=1', { optional: [404] });
+    if (diff?.behind_by === 0 && diff.files?.length && diff.files.length < 300) {
+      release.paths = diff.files.map(file => file.filename);
+    }
+  }
+  const prs = await pullRequests(api, name, path);
+  // Confirm the same repository is still public immediately before including it.
+  const current = await api(path);
+  if (!publicRepo(current) || current.name !== name) throw new Error('Repository visibility or name changed');
+  return { name, defaultBranch: current.default_branch, main, dev, ahead, behind, release, branches, prs };
+}
+
+export async function collect({ token = process.env.GH_TOKEN, request = fetch } = {}) {
+  const api = github(token, request);
+  const inventory = (await pages(api, 'orgs/' + owner + '/repos?type=public&sort=full_name')).filter(publicRepo);
+  if (!inventory.some(r => r.name === 'StartWiz')) throw new Error('Missing StartWiz in public GitHub inventory');
+  const repos = [];
+  for (const repo of inventory) repos.push(await repository(api, repo.name));
+  return { version: 1, generatedAt: new Date().toISOString(), repos };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const output = process.argv[2];
+  if (!output) throw new Error('Usage: node scripts/report.mjs dist/report/data.json');
+  const report = await collect();
+  await mkdir(dirname(output), { recursive: true });
+  await writeFile(output, JSON.stringify(report) + '\n');
+  console.log(`Collected ${report.repos.length} public repositories and ${report.repos.reduce((n, repo) => n + repo.prs.length, 0)} pull requests`);
+}

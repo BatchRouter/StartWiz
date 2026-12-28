@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "report": "node scripts/report.mjs dist/report/data.json && node scripts/standalone.mjs",
     "test": "node --test && node scripts/terminal-catalog.mjs --check",
     "verify:downloads": "node scripts/verify-downloads.mjs"
   }

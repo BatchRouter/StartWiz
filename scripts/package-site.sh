@@ -12,6 +12,8 @@ fi
 
 mkdir -p release
 STARTWIZ_BINARIES=release npm run build
+# Release archives link to the current report so they never freeze GitHub activity.
+sed -i 's|href="./report/"|href="https://batchrouter.github.io/StartWiz/report/"|g' dist/index.html
 archive="startwiz-$tag.tar.gz"
 commit_time=$(git show -s --format=%ct HEAD)
 
