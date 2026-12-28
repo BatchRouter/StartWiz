@@ -34,7 +34,7 @@ const describe = ({ name, summary }) => sentences[name] ?? summary;
 
 const taskGroups = [
   { id: 'find', label: 'Find files', title: 'Find files and track changes', ids: ['search', 'grep', 'watch'] },
-  { id: 'protect', label: 'Organize files', title: 'Copy, archive, verify and sort files', ids: ['copy', 'zip', 'hash', 'sort'] },
+  { id: 'protect', label: 'Organize files', title: 'Copy, archive, verify and sort files', ids: ['copy', 'zip', 'hash', 'sort', 'contextwiz'] },
   { id: 'storage', label: 'Drives & performance', title: 'Manage drives and check performance', ids: ['space', 'disk', 'boot', 'task', 'bench'] },
   { id: 'integrate', label: 'Notes & developer tools', title: 'Write notes and work with terminals, APIs and assistants', ids: ['term', 'api', 'mcp', 'note'] },
   { id: 'install-tools', label: 'Install apps', title: 'Install and run apps', ids: ['store', 'exe'] },

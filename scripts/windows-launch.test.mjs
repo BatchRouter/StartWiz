@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { products, windowsPreviews } from '../src/products.mjs';
+import { archivedProducts as products, windowsPreviews } from '../src/products.mjs';
 
 const rust = await readFile(new URL('../terminal/src/installer_catalog.rs', import.meta.url), 'utf8');
 

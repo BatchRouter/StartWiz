@@ -267,6 +267,39 @@ export const products = [
     downloads: buildFiles('SortWiz'),
   },
   {
+    id: 'contextwiz',
+    name: 'ContextWiz',
+    icon: 'contextwiz-mark.svg',
+    version: 'v0.2.0',
+    task: 'Edit right-click menus',
+    summary: 'Pin commands and preview right-click menus for files and folders in compatible apps. Save a profile without changing Explorer or Finder.',
+    blurb: 'Preview right-click menus',
+    keywords: 'context menu shortcut file manager folders actions commands profiles editor studio selection rules submenu right click',
+    checksums: 'SHA256SUMS',
+    additionalAssets: [
+      ['Rust crate', 'contextwiz-0.2.0.crate'],
+      ['Icon pack', 'contextwiz-icons-0.2.0.zip'],
+    ],
+    downloads: {
+      windows: {
+        primary: ['ZIP for x64', 'contextwiz-windows-x64.zip'],
+        installers: [['EWZ for ExeWiz', 'ContextWiz-Setup.ewz']],
+        installScript: false,
+      },
+      macos: {
+        primary: ['Tar archive for Apple silicon', 'contextwiz-macos-apple-silicon.tar.gz'],
+        installers: [['EWZ for ExeWiz', 'ContextWiz-Setup.ewz']],
+        portable: [['Tar archive for Intel', 'contextwiz-macos-intel.tar.gz']],
+        installScript: false,
+      },
+      linux: {
+        primary: ['Tar archive for x64', 'contextwiz-linux-x64.tar.gz'],
+        installers: [['EWZ for ExeWiz', 'ContextWiz-Setup.ewz']],
+        installScript: false,
+      },
+    },
+  },
+  {
     id: 'note',
     name: 'NoteWiz',
     version: 'v0.2.2',
@@ -275,7 +308,6 @@ export const products = [
     blurb: 'Write and link Markdown notes',
     keywords: 'notebook journal daily writing wiki links tags markdown backlinks plain text offline notes graph google drive github sync automatic encrypted encryption',
     walkthrough: 'https://batchrouter.github.io/NoteWiz/#write',
-    manual: 'https://github.com/BatchRouter/NoteWiz/blob/v0.2.2/docs/features.md',
     checksums: 'SHA256SUMS',
     scoop: {
       package: 'notewiz',
@@ -294,7 +326,6 @@ export const products = [
     blurb: 'Run shells in tabs and split panes',
     keywords: 'terminal emulator command prompt cmd zsh fish console rust ssh',
     related: ['exe', 'Open .ewz packages with ExeWiz'],
-    manual: 'https://github.com/BatchRouter/TermWiz/blob/v0.1.3/docs/features.md',
     checksums: 'SHA256SUMS',
     scoop: {
       package: 'termwiz',
@@ -702,4 +733,6 @@ export const developerResources = [{
   ],
 }];
 
+// New web listings have no recipes in the archived desktop and terminal pickers.
+export const archivedProducts = products.filter(product => product.id !== 'contextwiz');
 export const releaseCatalog = [...products, ...windowsPreviews, ...developerResources];

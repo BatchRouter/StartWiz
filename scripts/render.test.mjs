@@ -61,7 +61,7 @@ test('exposes the native platform controls and all product/platform combinations
 
 const directoryGroups = {
   find: ['search', 'grep', 'watch'],
-  protect: ['copy', 'zip', 'hash', 'sort'],
+  protect: ['copy', 'zip', 'hash', 'sort', 'contextwiz'],
   storage: ['space', 'disk', 'boot', 'task', 'bench'],
   integrate: ['term', 'api', 'mcp', 'note'],
   'install-tools': ['store', 'exe'],
@@ -430,9 +430,7 @@ test('links each checked-in Scoop pin from the matching product release', async 
 
 test('the installer links the published manuals plus the picker and workspace guides', () => {
   for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
-    const url = name === 'TermWiz' ? 'https://github.com/BatchRouter/TermWiz/blob/v0.1.3/docs/features.md'
-      : name === 'NoteWiz' ? 'https://github.com/BatchRouter/NoteWiz/blob/v0.2.2/docs/features.md'
-      : name === 'LoginWiz' ? 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.0/docs/releases/0.1.0.md'
+    const url = name === 'LoginWiz' ? 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.0/docs/releases/0.1.0.md'
       : ['SortWiz', 'StoreWiz', 'TaskWiz', 'BootWiz', 'BuildWiz'].includes(name) ? `https://github.com/BatchRouter/${name}#readme`
         : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
     assert.equal(page.includes(`href="${url}"`), true, url);
@@ -477,6 +475,20 @@ test('builds a missing page whose links work at any depth', () => {
   assert.doesNotMatch(missing, /(href|src)="(\.\/|#(?!main"))/);
 });
 
+test('ContextWiz lists its published archives and ExeWiz package without install scripts', () => {
+  const product = products.find(({ name }) => name === 'ContextWiz');
+  const { asset } = productUrls(product);
+  const card = page.match(/<article class="product contextwiz"[\s\S]+?<\/article>/)[0];
+  for (const file of ['contextwiz-windows-x64.zip', 'contextwiz-linux-x64.tar.gz',
+    'contextwiz-macos-apple-silicon.tar.gz', 'contextwiz-macos-intel.tar.gz',
+    'ContextWiz-Setup.ewz', 'contextwiz-icons-0.2.0.zip', 'contextwiz-0.2.0.crate', 'SHA256SUMS']) {
+    assert.ok(card.includes(asset(file)), file);
+  }
+  assert.ok(card.includes('contextwiz-mark.svg'));
+  assert.ok(card.includes('https://batchrouter.github.io/DocWiz/contextwiz/'));
+  assert.doesNotMatch(card, /install\.(ps1|sh)|scoop install|windows-arm64|linux-arm64/);
+});
+
 test('NoteWiz links the writing guide and ExeWiz package and indexes encrypted sync', () => {
   const product = products.find(({ name }) => name === 'NoteWiz');
   const card = page.match(/<article class="product note"[\s\S]+?<\/article>/)?.[0];
@@ -486,7 +498,7 @@ test('NoteWiz links the writing guide and ExeWiz package and indexes encrypted s
   assert.ok(card.includes('href="https://batchrouter.github.io/NoteWiz/#write"'));
   assert.ok(card.includes(productUrls(product).asset('NoteWiz-Setup.ewz')));
   assert.ok(card.includes('notewiz-mark.svg'));
-  assert.doesNotMatch(card, /Local preview|DocWiz\/notewiz/);
+  assert.ok(card.includes('https://batchrouter.github.io/DocWiz/notewiz/'));
 });
 
 test('TermWiz links both architectures and its native installers on all three systems', () => {
@@ -535,7 +547,10 @@ test('shows every native installer and script and points to the exact product re
       if (url.includes('/tree/v')) assert.ok(url.includes(`/tree/${product.version}/`), url);
     }
     if (product.downloads) {
-      for (const file of ['install.ps1', 'install.sh']) assert.ok(card.includes(`href="${asset(file)}"`), product.name);
+      for (const { id } of platforms) {
+        const script = scriptFor(product, id);
+        if (script) assert.ok(card.includes(`href="${asset(script.file)}"`), product.name);
+      }
     }
   }
   const { asset } = productUrls(products.find(({ name }) => name === 'ExeWiz'));
