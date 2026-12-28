@@ -269,20 +269,20 @@ export const products = [
   {
     id: 'note',
     name: 'NoteWiz',
-    version: 'v0.2.1',
+    version: 'v0.2.2',
     task: 'Write and link notes',
     summary: 'Keep Markdown notes on your computer. Explore backlinks and a graph of your notes. NoteWiz encrypts cloud copies before syncing to Google Drive or a private GitHub repository. You can turn on automatic sync.',
     blurb: 'Write and link Markdown notes',
     keywords: 'notebook journal daily writing wiki links tags markdown backlinks plain text offline notes graph google drive github sync automatic encrypted encryption',
     walkthrough: 'https://batchrouter.github.io/NoteWiz/#write',
-    manual: 'https://github.com/BatchRouter/NoteWiz/blob/v0.2.1/docs/features.md',
+    manual: 'https://github.com/BatchRouter/NoteWiz/blob/v0.2.2/docs/features.md',
     checksums: 'SHA256SUMS',
     scoop: {
       package: 'notewiz',
       architecture: 'Windows x64 or ARM64',
       scope: 'Creates a Start menu shortcut for NoteWiz.',
     },
-    unixInstallUrl: 'https://github.com/BatchRouter/NoteWiz/releases/download/v0.2.1/install.sh',
+    unixInstallUrl: 'https://github.com/BatchRouter/NoteWiz/releases/download/v0.2.2/install.sh',
     downloads: buildFiles('NoteWiz'),
   },
   {
