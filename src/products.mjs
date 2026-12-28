@@ -626,7 +626,7 @@ export const developerResources = [{
 }, {
   id: 'buildwiz',
   name: 'BuildWiz',
-  version: 'v1.8.0',
+  version: 'v1.8.1',
   summary: 'Test Wiz applications, build packages and publish verified downloads from a shared set of GitHub Actions workflows.',
   note: 'For developers. This ZIP contains the shared workflows and packaging scripts.',
   keywords: 'developer release workflow github actions app packaging build tests checksums ci source archive',
@@ -635,7 +635,7 @@ export const developerResources = [{
   manual: 'https://github.com/BatchRouter/BuildWiz#readme',
   checksums: 'SHA256SUMS',
   prerelease: false,
-  assets: [['Source ZIP', 'BuildWiz-1.8.0.zip']],
+  assets: [['Source ZIP', 'BuildWiz-1.8.1.zip']],
 }, {
   id: 'corewiz',
   name: 'CoreWiz',
@@ -653,14 +653,14 @@ export const developerResources = [{
 }, {
   id: 'docwiz',
   name: 'DocWiz',
-  version: 'v0.2.3',
+  version: 'v0.2.4',
   summary: 'Find install steps, examples and manuals for the Wiz suite. Keep the offline ZIP for use without a connection.',
   keywords: 'docs documentation manuals guides help offline mcp clients',
   guide: '',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Offline manuals ZIP', 'docwiz-v0.2.3.zip'],
+    ['Offline manuals ZIP', 'docwiz-v0.2.4.zip'],
     ['Open manuals with ExeWiz', 'DocWiz-Setup.ewz'],
   ],
 }, {
