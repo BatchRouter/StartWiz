@@ -130,7 +130,7 @@ test('links the independent Windows preview releases and developer downloads in 
   const previews = page.match(/<section class="catalog-group" aria-labelledby="windows-previews">[\s\S]+?<\/section>/)?.[0];
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   assert.ok(previews && resources);
-  assert.match(resources, /Wiz Sunset icons, including 26 product and suite marks/);
+  assert.match(resources, /Wiz Sunset icons and product marks/);
   assert.match(previews, /Windows 11 and Linux desktop apps/);
   const expectedVersions = { ShellWiz: 'v0.1.18', FileWiz: 'v0.2.2', KeyWiz: 'v0.2.2' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
@@ -157,12 +157,12 @@ test('links the independent Windows preview releases and developer downloads in 
   const designWiz = 'https://github.com/BatchRouter/DesignWiz/releases';
   for (const url of [
     'https://batchrouter.github.io/DesignWiz/#wiz-sunset',
-    `${designWiz}/tag/v0.8.0`,
-    `${designWiz}/download/v0.8.0/Wiz-Sunset-0.8.0.zip`,
-    `${designWiz}/download/v0.8.0/DesignWiz-gallery-0.8.0.zip`,
-    `${designWiz}/download/v0.8.0/batchrouter-designwiz-0.8.0.tgz`,
-    `${designWiz}/download/v0.8.0/DesignWiz-Setup.ewz`,
-    `${designWiz}/download/v0.8.0/SHA256SUMS`,
+    `${designWiz}/tag/v0.9.0`,
+    `${designWiz}/download/v0.9.0/Wiz-Sunset-0.9.0.zip`,
+    `${designWiz}/download/v0.9.0/DesignWiz-gallery-0.9.0.zip`,
+    `${designWiz}/download/v0.9.0/batchrouter-designwiz-0.9.0.tgz`,
+    `${designWiz}/download/v0.9.0/DesignWiz-Setup.ewz`,
+    `${designWiz}/download/v0.9.0/SHA256SUMS`,
   ]) assert.ok(resources.includes(`href="${url}"`), url);
   const buildWiz = developerResources.find(({ name }) => name === 'BuildWiz');
   const buildUrls = productUrls(buildWiz);
@@ -248,8 +248,8 @@ test('verifies preview and developer downloads against their release checksums',
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   assert.equal(await verify(docWiz, fixture(docWiz)), docWiz.assets.length);
   await assert.rejects(verify(docWiz, fixture(docWiz, { prerelease: true })), /Expected a stable release/);
-  const omitHash = 'batchrouter-designwiz-0.8.0.tgz';
-  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.8\.0\.tgz/);
+  const omitHash = 'batchrouter-designwiz-0.9.0.tgz';
+  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), { message: 'Missing SHA-256 entries: ' + omitHash });
 });
 
 test('renders copy controls with fixed product, platform and command method values', () => {
