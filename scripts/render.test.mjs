@@ -51,12 +51,12 @@ test('offers one universal installer and sends each tool to its own releases pag
     assert.ok(native > button && button >= 0, product.name);
     assert.ok(card.includes(`aria-label="Download ${product.name} from its GitHub releases"`));
     assert.ok(card.includes(`>Download ${product.name}</a>`));
-    // ExeWiz opens .ewz files, so it cannot come as one. DiskWiz has one from 0.2.1.
+    // ExeWiz opens .ewz files, so it cannot come as one.
     const ewz = productUrls(product).asset(`${product.name}-Setup.ewz`);
-    assert.equal(card.includes(`href="${ewz}"`), !['ExeWiz', 'DiskWiz'].includes(product.name), product.name);
+    assert.equal(card.includes(`href="${ewz}"`), product.name !== 'ExeWiz', product.name);
     if (product.prerelease) {
       const processors = product.name === 'ShellWiz' ? 'x64' : 'x64 or ARM64';
-      assert.ok(card.includes(`Requires Windows 11 on ${processors}.`), product.name);
+      assert.ok(card.includes(`Windows 11 on ${processors}, or Linux x64.`), product.name);
     }
   }
   const rerendered = renderPage(template, '9.8.7');
@@ -94,10 +94,10 @@ test('describes the complete crawlable catalog in the page schema', () => {
   assert.ok(page.includes('aria-controls="catalog-products catalog-previews catalog-resources"'));
   assert.equal((page.match(/data-search="/g) ?? []).length, releaseCatalog.length);
   for (const { item } of schema.mainEntity.itemListElement.slice(products.length, products.length + windowsPreviews.length)) {
-    assert.deepEqual(item.operatingSystem, item.name === 'ShellWiz' ? ['Windows 11 x64'] : ['Windows 11 x64', 'Windows 11 ARM64']);
+    assert.deepEqual(item.operatingSystem, item.name === 'ShellWiz' ? ['Windows 11 x64', 'Linux x64'] : ['Windows 11 x64', 'Windows 11 ARM64', 'Linux x64']);
   }
   for (const { item } of schema.mainEntity.itemListElement.slice(-developerResources.length)) {
-    assert.equal(item['@type'], item.name === 'CoreWiz' ? 'SoftwareSourceCode' : 'WebApplication');
+    assert.equal(item['@type'], ['CoreWiz', 'BuildWiz'].includes(item.name) ? 'SoftwareSourceCode' : 'WebApplication');
     assert.equal(item.operatingSystem, undefined);
   }
 });
@@ -106,9 +106,9 @@ test('links the independent Windows preview releases and developer downloads in 
   const previews = page.match(/<section class="catalog-group" aria-labelledby="windows-previews">[\s\S]+?<\/section>/)?.[0];
   const resources = page.match(/<section class="catalog-group" aria-labelledby="developer-resources">[\s\S]+?<\/section>/)?.[0];
   assert.ok(previews && resources);
-  assert.match(resources, /263 Wiz Sunset icons, including 21 product and suite marks/);
-  assert.match(previews, /Windows 11 previews/);
-  const expectedVersions = { ShellWiz: 'v0.1.16', FileWiz: 'v0.2.0', KeyWiz: 'v0.2.0' };
+  assert.match(resources, /Wiz Sunset icons, including 26 product and suite marks/);
+  assert.match(previews, /Windows 11 and Linux previews/);
+  const expectedVersions = { ShellWiz: 'v0.1.18', FileWiz: 'v0.2.2', KeyWiz: 'v0.2.2' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
   for (const [name, version] of Object.entries(expectedVersions)) {
     const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
@@ -117,6 +117,9 @@ test('links the independent Windows preview releases and developer downloads in 
     const repo = `https://github.com/BatchRouter/${name}`;
     for (const url of [
       `${repo}/releases/download/${version}/${name}-windows-x64.zip`,
+      `${repo}/releases/download/${version}/${name.toLowerCase()}-linux-x64.deb`,
+      `${repo}/releases/download/${version}/${name.toLowerCase()}-linux-x64.rpm`,
+      `${repo}/releases/download/${version}/${name === 'ShellWiz' ? 'shellwiz-linux-x64.pkg.tar.zst' : name + '-linux-x64.tar.gz'}`,
       `${repo}/releases/download/${version}/SHA256SUMS`,
       `${repo}/releases/tag/${version}`,
       `https://batchrouter.github.io/${name}/`,
@@ -127,18 +130,29 @@ test('links the independent Windows preview releases and developer downloads in 
   const designWiz = 'https://github.com/BatchRouter/DesignWiz/releases';
   for (const url of [
     'https://batchrouter.github.io/DesignWiz/#wiz-sunset',
-    `${designWiz}/tag/v0.7.0`,
-    `${designWiz}/download/v0.7.0/Wiz-Sunset-0.7.0.zip`,
-    `${designWiz}/download/v0.7.0/DesignWiz-gallery-0.7.0.zip`,
-    `${designWiz}/download/v0.7.0/batchrouter-designwiz-0.7.0.tgz`,
-    `${designWiz}/download/v0.7.0/SHA256SUMS`,
+    `${designWiz}/tag/v0.8.0`,
+    `${designWiz}/download/v0.8.0/Wiz-Sunset-0.8.0.zip`,
+    `${designWiz}/download/v0.8.0/DesignWiz-gallery-0.8.0.zip`,
+    `${designWiz}/download/v0.8.0/batchrouter-designwiz-0.8.0.tgz`,
+    `${designWiz}/download/v0.8.0/DesignWiz-Setup.ewz`,
+    `${designWiz}/download/v0.8.0/SHA256SUMS`,
   ]) assert.ok(resources.includes(`href="${url}"`), url);
+  const buildWiz = developerResources.find(({ name }) => name === 'BuildWiz');
+  const buildUrls = productUrls(buildWiz);
+  const buildCard = resources.match(/<article class="product buildwiz"[\s\S]+?<\/article>/)?.[0];
+  assert.ok(buildCard);
+  for (const url of [buildUrls.site, buildUrls.release, buildUrls.asset(buildWiz.checksums),
+    buildUrls.asset(`BuildWiz-${buildWiz.version.slice(1)}.zip`)]) assert.ok(buildCard.includes(`href="${url}"`), url);
+  assert.doesNotMatch(buildCard, /scoop install|StartWiz-Setup|platform-download/);
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   const docUrls = productUrls(docWiz);
   const card = resources.match(/<article class="product docwiz"[\s\S]+?<\/article>/)?.[0];
   assert.ok(card);
   for (const url of [docUrls.site, docUrls.release, docUrls.asset(docWiz.checksums),
     docUrls.asset(`docwiz-${docWiz.version}.zip`)]) assert.ok(card.includes(`href="${url}"`), url);
+  for (const [, file] of docWiz.assets) {
+    assert.ok(card.includes(`href="${docUrls.asset(file)}"`), file);
+  }
   assert.doesNotMatch(card, /scoop install|platform-download/);
 });
 
@@ -198,12 +212,12 @@ test('verifies preview and developer downloads against their release checksums',
   const [preview] = windowsPreviews;
   await assert.rejects(verify(preview, fixture(preview, { prerelease: false })), /Expected a pre-release/);
   const designWiz = developerResources.find(({ name }) => name === 'DesignWiz');
-  assert.equal(await verify(designWiz, fixture(designWiz)), 3);
+  assert.equal(await verify(designWiz, fixture(designWiz)), 4);
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
-  assert.equal(await verify(docWiz, fixture(docWiz)), 1);
+  assert.equal(await verify(docWiz, fixture(docWiz)), docWiz.assets.length);
   await assert.rejects(verify(docWiz, fixture(docWiz, { prerelease: true })), /Expected a stable release/);
-  const omitHash = 'batchrouter-designwiz-0.7.0.tgz';
-  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.7\.0\.tgz/);
+  const omitHash = 'batchrouter-designwiz-0.8.0.tgz';
+  await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), /Missing SHA-256 entries: batchrouter-designwiz-0\.8\.0\.tgz/);
 });
 
 test('renders copy controls with fixed product, platform and command method values', () => {
@@ -270,8 +284,7 @@ test('links the seven versioned archives and their positional installer commands
       'aarch64-apple-darwin.tar.gz',
       'x86_64-apple-darwin.tar.gz',
       'x86_64-unknown-linux-gnu.tar.gz',
-      // DiskWiz has ARM64 files from 0.2.1.
-      ...(name === 'DiskWiz' ? [] : ['aarch64-pc-windows-msvc.zip', 'aarch64-unknown-linux-gnu.tar.gz']),
+      'aarch64-pc-windows-msvc.zip', 'aarch64-unknown-linux-gnu.tar.gz',
     ]) {
       assert.ok(card.includes(`href="${prefix}${filename}"`), filename);
     }
@@ -382,19 +395,32 @@ test('links each checked-in Scoop pin from the matching product release', async 
 
 test('the installer links the published manuals plus the picker and workspace guides', () => {
   for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
-    const url = name === 'TermWiz' ? 'https://github.com/BatchRouter/TermWiz/blob/v0.1.1/docs/features.md'
-      : ['SortWiz', 'StoreWiz', 'TaskWiz'].includes(name) ? `https://github.com/BatchRouter/${name}#readme`
+    const url = name === 'TermWiz' ? 'https://github.com/BatchRouter/TermWiz/blob/v0.1.2/docs/features.md'
+      : ['SortWiz', 'StoreWiz', 'TaskWiz', 'BootWiz', 'BuildWiz'].includes(name) ? `https://github.com/BatchRouter/${name}#readme`
         : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
     assert.equal(page.includes(`href="${url}"`), true, url);
   }
 });
 
-test('offers CoreWiz to developers as source packages only', () => {
+test('describes the complete BenchWiz suite in the catalog and native picker', () => {
+  const product = products.find(({ name }) => name === 'BenchWiz');
+  const card = page.match(/<article class="product bench"[\s\S]+?<\/article>/)?.[0];
+  assert.ok(card);
+  for (const text of [product.summary, card]) {
+    assert.match(text, /27/);
+    assert.match(text, /3D/);
+    assert.match(text, /memory and storage/);
+  }
+});
+
+test('links the CoreWiz source crate for Rust developers', () => {
   const card = page.match(/<article class="product corewiz"[\s\S]+?<\/article>/)?.[0];
   assert.ok(card);
   assert.ok(card.includes('For developers.'));
-  assert.ok(card.includes('/releases/download/v0.3.0/wiz-ui-0.3.0.crate'));
-  assert.doesNotMatch(card, /\.ewz|setup|scoop install/i);
+  const resource = developerResources.find(({ name }) => name === 'CoreWiz');
+  assert.ok(card.includes(productUrls(resource).asset(`wiz-mounts-${resource.version.slice(1)}.crate`)));
+  assert.ok(card.includes(productUrls(resource).asset('CoreWiz-Setup.ewz')));
+  assert.doesNotMatch(card, /wiz-ui-[0-9.]+\.crate|StartWiz-Setup|scoop install/i);
 });
 
 test('builds a missing page whose links work at any depth', () => {

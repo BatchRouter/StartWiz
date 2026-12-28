@@ -92,7 +92,7 @@ for repo, description, short_name in (
     ("GrepWiz", "Search files and streams and preview text replacements.", "gwz"),
     ("HashWiz", "Compute and verify checksums and find identical files.", "hwz"),
     ("WatchWiz", "Watch files and folders for filesystem changes.", "wwz"),
-    ("BenchWiz", "Compare command timings and measure temporary-file I/O.", "bwiz"),
+    ("BenchWiz", "Benchmark CPU, graphics, memory and storage and compare repeated runs.", "bwiz"),
     ("TaskWiz", "Inspect running processes, CPU use, memory and disk activity.", "twz"),
 ):
     command = repo.lower()
@@ -114,6 +114,8 @@ for repo, description, short_name in (
 for repo, description, commands, app, archive, prerelease in (
     ("SortWiz", "Sort a folder full of files into folders by what is in them.",
      ["sortwiz.exe"], "sortwiz.exe", "sortwiz-windows-{cpu}.zip", False),
+    ("BootWiz", "Write and verify disk images on USB drives and memory cards.",
+     [], "bootwiz.exe", "bootwiz-windows-{cpu}.zip", False),
     ("StoreWiz", "Find an app, install it with one click and keep it up to date.",
      [], "storewiz.exe", "storewiz-windows-{cpu}.zip", False),
     ("ExeWiz", "Run, install and build apps packed in one .ewz file.",

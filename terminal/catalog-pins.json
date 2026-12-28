@@ -1,584 +1,625 @@
 {
   "SpaceWiz": {
-    "version": "v0.7.0",
+    "version": "v0.7.1",
     "files": {
       "install.ps1": {
-        "sha256": "46e899508ae95f3f0f4f4d19a43f96ff9fd4a2e948ef1e3fc268669fbc285afa",
-        "size": 4428
+        "sha256": "cc5c5fc0480a4280a73620568b5b6be73df3954444605c7e13fef9ebc988cff8",
+        "size": 5379
       },
       "install.sh": {
-        "sha256": "2baaf3c4a406fb44229fd3a17a3130f88f432a2ca5388f53c09ab1ccfe09e5ce",
-        "size": 8834
+        "sha256": "6e3a1a0a6d3d0e96b3038f97fe200871f358246ef2d6a160f7704de9d149d2ef",
+        "size": 11169
       },
       "spacewiz-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "0a5a052b0b2a90560ee5ea68224bc5d4594dd377f6fc92cdc57fbb13273a55a8",
-        "size": 9068123
+        "sha256": "cf8d58625f688e67603bdf854b018fc1797ecd9003b984ecd9b7338cfbf22982",
+        "size": 9686066
       },
       "spacewiz-macos-apple-silicon.dmg": {
-        "sha256": "fb7afceeed769c382b06b9cabb5b791a0ad2b2f51ad6cbedec779a4c63b3fa25",
-        "size": 6042004
+        "sha256": "8f1c0e3e6fe82ddeb958d9da0d47c4a1356caa8890eb5f52bdb4d8e75222b3fb",
+        "size": 6614748
       },
       "spacewiz-macos-intel.dmg": {
-        "sha256": "7100f7d12ab99caf8ad1253cb220d7377cfee9889be9ccb5d46c7c7e99310ed4",
-        "size": 6377669
+        "sha256": "2368b5fe5c750e848cfb753f3a59fb9f5c08b21b3b3b99264564b87679899f01",
+        "size": 6966327
       },
       "spacewiz-windows-arm64-setup.exe": {
-        "sha256": "e8dda7ff0742b2a46b2769df28a69b80f9fb70d307ed62320b55c2ce5f33f65e",
-        "size": 5636956
+        "sha256": "e1319cb79d30156d244f009fb1f230ea978db874038b0e4ac8e7b94368b32fe7",
+        "size": 7132237
       },
       "spacewiz-windows-x64-setup.exe": {
-        "sha256": "37b96ad0b0a6a3e2b858c492e3f5ae1bf4ac38b2488f4a00a856689d6f943f2d",
-        "size": 5866563
+        "sha256": "def25da96b141a289fe5bfbd7c581a6f2f325b082f898a772ecf62850ae5ee97",
+        "size": 7476515
       },
       "spacewiz-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "e91c0f5a6066578568ad69b0318bc84e5cbbe7593bad8774b01290c31f62b06d",
-        "size": 8953390
+        "sha256": "75738f6e2cd43924e9d4527b2f099f8bcd689ccf871b072bebdf8960d4c9b1f2",
+        "size": 9569162
       }
     }
   },
   "SearchWiz": {
-    "version": "v0.4.8",
+    "version": "v0.4.9",
     "files": {
       "install.ps1": {
-        "sha256": "9860a7ab1c361cffad5228d30c226b0cf4d32e59b238db39b27e476e8f6780a1",
-        "size": 4639
+        "sha256": "caf2941871884e69d181bf04437ffcac2c63dd4bc5b43aef41a19b8d7fd8eb04",
+        "size": 5386
       },
       "install.sh": {
-        "sha256": "704813d1c066fd615dfd39e7651993688ce8aba27146cfae8ce4ad6865cade51",
-        "size": 8253
+        "sha256": "f89539788b6434921a737649be85d680f9f2655d743abd7840742cae324f4f28",
+        "size": 8319
       },
       "searchwiz-linux-arm64.tar.gz": {
-        "sha256": "e46578fa87cacb9ad5d017c2f157b241c6a6f59a426c9c6d84a36df7346f7059",
-        "size": 14778396
+        "sha256": "de60120d1efcdb49d57f702a1868937cd3958dd1e96dd455480b40a2da964c53",
+        "size": 19161428
       },
       "searchwiz-linux-x64.tar.gz": {
-        "sha256": "55c967d6e3e7084c54035fae5dcc0fd2f20a91eb930a4ad92cba66c3de8976b1",
-        "size": 15122811
+        "sha256": "564bfacfb559096cf219a46926f3927d6e7c264008f7bbf9eeb9a7866422b875",
+        "size": 19562026
       },
       "searchwiz-macos-apple-silicon.dmg": {
-        "sha256": "e3d1222eaa6f0d7363b197fe7e368bc5aabebfe26c12af9453d67591b34b776e",
-        "size": 10934753
+        "sha256": "17ecc9f4692d06e1b1436d685c7611003962fee330979e420f513e9ccaa8a274",
+        "size": 14168538
       },
       "searchwiz-macos-intel.dmg": {
-        "sha256": "4c4a9203dd67bf907b9f88fe58cb7c6cba8c9110f4ba1adbf0a0a1690cc781f5",
-        "size": 11539022
+        "sha256": "d76d59558abd3e479185596091d5510a62ebaa1df8292bc2c6b1f00e98f75b12",
+        "size": 15202605
       },
       "searchwiz-windows-arm64-setup.exe": {
-        "sha256": "643d82db7c335d7385208b576e41e5ba0335b718811f80bfc39d29f219e17260",
-        "size": 10098889
+        "sha256": "05c5bc26895d80b0684f651ffb2b03c31cd8d6cf547fd4fd76fda69511901714",
+        "size": 17779041
       },
       "searchwiz-windows-x64-setup.exe": {
-        "sha256": "cef145d6cc10d6838d8dbe24e61ac7a0854f50548e863e832722b932d1a60292",
-        "size": 11020841
+        "sha256": "5195c195aa7775d3a9611ecb35ef456e24629165c8afd8d1fd4c8c98077e5617",
+        "size": 19260143
       }
     }
   },
   "CopyWiz": {
-    "version": "v0.5.6",
+    "version": "v0.5.7",
     "files": {
       "copywiz-linux-arm64.tar.gz": {
-        "sha256": "0a9265a1d90d5a2f19e63029e7a3c9f5aea62fe8837cc58e4b57d0b7bedd7756",
-        "size": 14943798
+        "sha256": "bcf708aa64edc84c5d451cc30ca0ee7ddfc9bf84978bd4befff0d7815813bddc",
+        "size": 15344648
       },
       "copywiz-linux-x64.tar.gz": {
-        "sha256": "5acc9721bcc7b81db71904d2212e888269247ffcfc7266cf029d52af747f6fbe",
-        "size": 15365678
+        "sha256": "5d7892eb2ef2888e3b0f53cab23cf09af7b3c6b268dc834233eb22b7e11dfc21",
+        "size": 15799245
       },
       "copywiz-macos-universal.tar.gz": {
-        "sha256": "d2d0c13b026cc5821211dd8944411ff611bf078c84b5864d2e3aebd5e83e2de3",
-        "size": 25068908
+        "sha256": "40720615c13e51af31c25c2ac81c0b6cca80c062fc9c0b69eadb7611bc831811",
+        "size": 26070294
       },
       "copywiz-windows-arm64.zip": {
-        "sha256": "ada57678b16e4291c5b0b9bd628b9c2e4e77a6090747614ae4d3804924671182",
-        "size": 10860429
+        "sha256": "d3ea8efe208d3d7150ce4bd75fe29023e9d016d7dcfc2d83a2ee95a90d055e33",
+        "size": 13095340
       },
       "copywiz-windows-x64.zip": {
-        "sha256": "80226aa60adda28e133629b096ea3673eea59525ab26b1db2c13902f03e666c6",
-        "size": 11159452
+        "sha256": "c8f6bf66a0ec365853e3d3e7680bd35a278ebf6838b926bb063ce3330e1c8ec9",
+        "size": 13519066
       },
       "install.ps1": {
-        "sha256": "2fc04afc6702f76aa0a41369737266284d17508337830ffd60c9da5d4b2e9312",
-        "size": 7216
+        "sha256": "8fea639d7a5fc1c65f3aaf80c5b773edbe9f627f8a0c9afca45f62e8a28e9d8f",
+        "size": 10442
       },
       "install.sh": {
-        "sha256": "cf254746e7c30ab7cff996a2b6b9d984a328f03404cf9984d2f743c4adf9bb1d",
-        "size": 3338
+        "sha256": "aba960a252408561e726e02000147fb0a2589faaec66dc2fcccdda27d44b5cd1",
+        "size": 6949
       }
     }
   },
   "ZipWiz": {
-    "version": "v0.3.12",
+    "version": "v0.3.13",
     "files": {
       "install.sh": {
-        "sha256": "a00585db2436ab80b13301fd476bc1dda71708c01af7d7e00a1d3cc49fadf9e4",
-        "size": 9290
+        "sha256": "ff31e2810a89aefc451315bf429eb8f2275aad8babde989fe339c305fd476813",
+        "size": 10272
       },
       "zipwiz-linux-arm64.tar.gz": {
-        "sha256": "6b3bd83cbab1c67c3019f0ab0c2b34fa99e95eb3439a1a9eec4bc0ce9a3881d9",
-        "size": 13240515
+        "sha256": "c6873a58b3a48e92a572da8915c4e903fe94b62276ebab79343b4b48c39a1e98",
+        "size": 12722474
       },
       "zipwiz-linux-x64.tar.gz": {
-        "sha256": "6c07725b1e926f7eb8cf1f750d66ed90f6a72815882023025a5f2d2efa20d3f0",
-        "size": 14140024
+        "sha256": "b2a2f9042b444720d3d151c28813e86a71cfc6a1fe2c3a1354b3e106362a5ca7",
+        "size": 13420915
       },
       "zipwiz-macos-apple-silicon.dmg": {
-        "sha256": "fa88f2d4f968584a0c709f6ba6d11fdba5eb261049710761db7f39e1c71e09ef",
-        "size": 13203589
+        "sha256": "c57aa6345902a984d0b2bae08b381a3a8f5fb65d38951588cd122d2243fc972d",
+        "size": 12543305
       },
       "zipwiz-macos-intel.dmg": {
-        "sha256": "67a5ce484ffebc2d09d3f3e0b537559252d3d2e27707289642419f8b1674995e",
-        "size": 14126903
+        "sha256": "1e4c868ce8d9528cfb05232324cf7e377f0b3a50af17a9fe5f02af4c5d08bbde",
+        "size": 13638011
       },
       "zipwiz-windows-arm64-setup.exe": {
-        "sha256": "583c1340c42d1edfc97c23b26f64fc7808a1028047f9602d4d6af72eabe35c59",
-        "size": 10120545
+        "sha256": "4190e38dca659f864271d25deb9c055af609e660b6969dfb4b42cf2c2120bfb9",
+        "size": 11123416
       },
       "zipwiz-windows-x64-setup.exe": {
-        "sha256": "d957f6078c01e438d1c64b33642d65f46725b224339ffd614e338b6980ab6270",
-        "size": 10609280
+        "sha256": "12e560531f4aee1873642b94201040c2c15f9c9aa8fd24c899f972e62526491e",
+        "size": 11817295
       }
     }
   },
   "SortWiz": {
-    "version": "v0.1.0",
+    "version": "v0.1.1",
     "files": {
       "install.sh": {
-        "sha256": "974a5120f0c7828b39de0b2cc41e7d7d6389089aacbb6ad829960dfe2e89aa5b",
-        "size": 4018
+        "sha256": "12de7557b4c4940f8b344fd06a4d03a4c490ead4f408c2adb02c532bf6aa1fc6",
+        "size": 10391
       },
       "sortwiz-linux-arm64.tar.gz": {
-        "sha256": "cdc26c9c06451299e8eecc74a62fc39e112babc3b58c60ed0610f08f8b065c6b",
-        "size": 10976492
+        "sha256": "e9212c694734f621c0a1317f5a64e81c6ff67d9b6128a75a5e17760f1e3b38e2",
+        "size": 11132665
       },
       "sortwiz-linux-x64.tar.gz": {
-        "sha256": "6ae3d307b4e9dcae5f85e26102a99e21f2f653bb58667d8227d9529b064adc0b",
-        "size": 11723389
+        "sha256": "dbf0406311a2dcd81c6bad8c0c076d7a4d7f1e38af8f69d60a9a99d165d45beb",
+        "size": 11894611
       },
       "sortwiz-macos-apple-silicon.tar.gz": {
-        "sha256": "ea012719518c948a2246ddf371ca4d625a7c53e3dd14a0e07637d729b81a8c7a",
-        "size": 9087583
+        "sha256": "4e725bebe22cec73dc08114d74a75cd8b56a29290ccb5f28ad0107a1e8192d9f",
+        "size": 9202483
       },
       "sortwiz-macos-intel.tar.gz": {
-        "sha256": "b8d0a1c7d1335949e9443ea81d70c105507d67aa402505526c33446c4683ba14",
-        "size": 9602870
+        "sha256": "4a3b7e3c24af536336e929496838963ed9b89e84e010fc6a2b55e9dd0275a067",
+        "size": 9727188
       },
       "sortwiz-windows-arm64-setup.exe": {
-        "sha256": "bd3559ea0a887137fb3b2cc24b726b35b8aee95ad3022589d3b9c08ed6843ce5",
-        "size": 8772299
+        "sha256": "47c44c814032b85838a658e6303269c8040e91500d8c754bbf36f116493e2888",
+        "size": 9965646
       },
       "sortwiz-windows-x64-setup.exe": {
-        "sha256": "b29cfd4244af09070c813949c0721474341eb64866391d38805cefad94475c23",
-        "size": 9107983
+        "sha256": "9488c0a044160377de55874af04bea75d38ddcf7e37751d458fd3d03ad0d4572",
+        "size": 10362504
       }
     }
   },
   "TermWiz": {
-    "version": "v0.1.1",
+    "version": "v0.1.2",
     "files": {
       "install.sh": {
-        "sha256": "83b1bd156e14a839cd2da8fdb5352427553f59ec4f6d0f5f636bf208ff48b7cd",
-        "size": 2232
+        "sha256": "b0c7d528431bf449613c897eeefce8d9aa4393dbb6670acd4ef4a090fd03e8df",
+        "size": 10594
       },
       "termwiz-linux-x64.tar.gz": {
-        "sha256": "6bda090279e8dbb7bd2a12dbe5bb50c88368d3e70fe1218a3998a483ac23af1b",
-        "size": 8047886
+        "sha256": "3d8aa5e3182952a1efb461a877a75c7e4002df7d04e58baa005dc425612b39aa",
+        "size": 7809039
       },
       "termwiz-macos-apple-silicon.tar.gz": {
-        "sha256": "fcf543224317f4246e6acd88cb08dfe05fd1967bac1e35bd2b17097317dd55af",
-        "size": 5392942
+        "sha256": "710d01f018e9593c0d3791614faafe7a84f91b21f9e7bc1b3c8f5b1c0424f5e9",
+        "size": 5416484
       },
       "termwiz-macos-intel.tar.gz": {
-        "sha256": "f64a2e04f2b8a3bc9ae826ad0d5d989fedd1479cfc3482f7011a405effe5307d",
-        "size": 5676509
+        "sha256": "916232a93a4cb9d2fc58b0e5b9ceb73140f867ae85629c0a14416943f5c3b7d9",
+        "size": 5696206
       },
       "termwiz-windows-x64.zip": {
-        "sha256": "8015a48bd9e3b296dfd36633455462653e1557a350a55b8d4770fef492584bbe",
-        "size": 10672166
+        "sha256": "48cb93ea2156bc4c12cd6e9f80c32ddfe9099b1fb6d25620cd515b515b2ffaf2",
+        "size": 7694051
       }
     }
   },
   "StoreWiz": {
-    "version": "v0.1.0",
+    "version": "v0.1.1",
     "files": {
       "install.sh": {
-        "sha256": "f82e1dc0656ecde8b4361a3b3e8aa839b60c8f6a0e6dc7540539b9f745558bc6",
-        "size": 4232
+        "sha256": "4fb28e9aa2dfc88e011d38f31823f99408a59287012088b5bae0f4b0262306bd",
+        "size": 10507
       },
       "storewiz-linux-arm64.tar.gz": {
-        "sha256": "8d704b95bc541407481c507d1bb73210c1f5491843f63d4dbbb9ae9abf5be27d",
-        "size": 6027519
+        "sha256": "3d19622328c7813260a338ef330f25a72fd6da2b7074bed659528e5685e41ecb",
+        "size": 6237528
       },
       "storewiz-linux-x64.tar.gz": {
-        "sha256": "41364ef263f362550c1ac41ce5e4ff78331e1b49b37f355aff9e9cc2fd6935d9",
-        "size": 6478220
+        "sha256": "bf1da14e52f80b5c1ad9c121c0a94b8ef54159d322ff363f597e926d249463a9",
+        "size": 6697147
       },
       "storewiz-macos-apple-silicon.tar.gz": {
-        "sha256": "119f95901e08ab93c123c474faf5d3b808d4190a6738ed54ce3c93b98f628b05",
-        "size": 4150395
+        "sha256": "3e1780451f886ccef7ee4b70ff149e856ad28a500326e9489a23f3319578e249",
+        "size": 4333431
       },
       "storewiz-macos-intel.tar.gz": {
-        "sha256": "cafe0bba19bafb042da582b9edb86642665e2724a83923f8badae5796ba1d043",
-        "size": 4360844
+        "sha256": "04d9df108ae27b425771d98df52967443295d94b73f19c61a9f43aa3a92fc52d",
+        "size": 4547144
       },
       "storewiz-windows-arm64-setup.exe": {
-        "sha256": "5b71cebae8e439b326e34515b50ae0c0505111f2b7fa42b0dc6bdb9d119a197a",
-        "size": 5196050
+        "sha256": "ef420aef130b56bfb0b429ec22493c62c01e131d1c40a3b539100577d1bf8c78",
+        "size": 6469877
       },
       "storewiz-windows-x64-setup.exe": {
-        "sha256": "658ff3c30d7600f2a44d1058b74f27a25d947c3cbdbd6d4baea4d863b2e9c829",
-        "size": 5363405
+        "sha256": "88a3bfebb88f56af12d2e7bd249b0e49ca3e5569809ef37b39ab098dcd958027",
+        "size": 6684345
       }
     }
   },
   "ExeWiz": {
-    "version": "v0.5.4",
+    "version": "v0.5.5",
     "files": {
-      "ExeWiz-0.5.4-linux-arm64.tar.gz": {
-        "sha256": "da1917ac7813f0a229a369019c4cf131c704107d69a596010b8024993ecd6d9f",
-        "size": 19274500
+      "ExeWiz-0.5.5-linux-arm64.tar.gz": {
+        "sha256": "651d2d2deedba83de37a6068495b510de1b1b6b0f65114391b6243f0724dc310",
+        "size": 19629739
       },
-      "ExeWiz-0.5.4-linux-x64.tar.gz": {
-        "sha256": "5eb197110eaf45c2d9845ec75760e3a1b1c046f096fe276bbca91ef633fb4dc8",
-        "size": 20904053
+      "ExeWiz-0.5.5-linux-x64.tar.gz": {
+        "sha256": "dd6481373c80212c4dd71d9e429d52c2850957ed2e29b8c7647821156e3118cc",
+        "size": 21286594
       },
-      "ExeWiz-0.5.4-macos-arm64.tar.gz": {
-        "sha256": "8da3bffeb3b35526b9c7e0d83ca425d6a1db339f192b861ae936fc65e5fe25dc",
-        "size": 15147352
+      "ExeWiz-0.5.5-macos-arm64.tar.gz": {
+        "sha256": "b58b45b7ba57e564165ca074d4e7edfca62aec0962b31be0ac2620ba36db533a",
+        "size": 15475428
       },
-      "ExeWiz-0.5.4-macos-x64.tar.gz": {
-        "sha256": "496db92c34ce55bb40db320800e0c71ca488f6f87859ee4552d48c86616db616",
-        "size": 16295062
+      "ExeWiz-0.5.5-macos-x64.tar.gz": {
+        "sha256": "16842847d3adb4fa3d21a50d804597d15d992d31f2e21066574f49c5ac1af27f",
+        "size": 16615642
       },
-      "ExeWiz-0.5.4-windows-arm64-setup.exe": {
-        "sha256": "538310377e1cc0ad9d7cef475de5a74274aa9911768da0a413daafb2ba146908",
-        "size": 13080831
+      "ExeWiz-0.5.5-windows-arm64-setup.exe": {
+        "sha256": "8e2862005924c6913b30e74b6a74896919a29f09cf90bf3da6635798afb41d2d",
+        "size": 15536956
       },
-      "ExeWiz-0.5.4-windows-x64-setup.exe": {
-        "sha256": "f84131ea78985a1aaea46826cc72153697e1ee118c41075a58c6616fdddf7be4",
-        "size": 13756130
+      "ExeWiz-0.5.5-windows-x64-setup.exe": {
+        "sha256": "ed95ba009bc2d42ef9efd4561e8c9c52af1b5cc22cd19327e4cdf8a5459d715d",
+        "size": 16349200
       },
       "install.sh": {
-        "sha256": "0fd8e15d93c4a89701385b713bb3a315d51ddb16a4f3e479b0680443df9074d7",
-        "size": 5531
+        "sha256": "b5079526a68f1b8530bee12dc8dd4ffc922a6a8eac3b987dd60481dae4859b39",
+        "size": 6088
       }
     }
   },
   "McpWiz": {
-    "version": "v0.5.0",
+    "version": "v0.5.1",
     "files": {
       "install.sh": {
-        "sha256": "ea218224da4fa3f188141bdbd6b8d5a34d642f46f0e84b0547863e1ac1b42be4",
-        "size": 3248
+        "sha256": "d232bf31ca534afe4f6f238a4be86f7dbbd728b547f20f4f1b4a412184df8efc",
+        "size": 6817
       },
-      "mcpwiz-0.5.0-aarch64-apple-darwin.tar.gz": {
-        "sha256": "2763785e38be492799b2ff5967c5a223a880ca88d660d30d1b7534250d914e44",
-        "size": 17710669
+      "mcpwiz-0.5.1-aarch64-apple-darwin.tar.gz": {
+        "sha256": "164085510dfd57977b5737e0f7027c5fab3bd107d1751e4a4192b1d0c73c0a3e",
+        "size": 18232718
       },
-      "mcpwiz-0.5.0-aarch64-pc-windows-msvc.zip": {
-        "sha256": "1b0df7bfdd44d8386a0098d7c072edc0c8af9cbe08bd170457a8c7fbb45e282b",
-        "size": 17094360
+      "mcpwiz-0.5.1-aarch64-pc-windows-msvc.zip": {
+        "sha256": "ed447ffffdf985081f257e57594da4b09b84e07057d3871a5b44aa922fb76447",
+        "size": 22982887
       },
-      "mcpwiz-0.5.0-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "70f50080b41f7dc694534e5fd6b4928598bf597c2cbb4408d445e90454e8ffdf",
-        "size": 26922680
+      "mcpwiz-0.5.1-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "19abcd7edc4f02c2ccb62d04ffa4b2341243cffd51f6ee2a60bd3c60c2500b38",
+        "size": 27499427
       },
-      "mcpwiz-0.5.0-x86_64-apple-darwin.tar.gz": {
-        "sha256": "35273783b96bbaaa0e517d51e8e31bcd162cedeab8ea15370291687184f5093c",
-        "size": 18572184
+      "mcpwiz-0.5.1-x86_64-apple-darwin.tar.gz": {
+        "sha256": "1d4075bb26d6aeaa167dcd30c2c32b8b244facda0dae7b7e4cb441ccf67851da",
+        "size": 19084765
       },
-      "mcpwiz-0.5.0-x86_64-pc-windows-msvc.zip": {
-        "sha256": "32b354b21130c170d9f648a7845f1116fcaabfadf854c8d8d68306a73006fcfb",
-        "size": 17929685
+      "mcpwiz-0.5.1-x86_64-pc-windows-msvc.zip": {
+        "sha256": "a54b93c03d926ee000ae02a86505610f8f226853289204a8fc605d1c6627205c",
+        "size": 24158937
       },
-      "mcpwiz-0.5.0-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "deae532932d5a4124fe5e220bc7862cd82b4fb64b3c7ac655e940035564b96b8",
-        "size": 26913670
+      "mcpwiz-0.5.1-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "ed65a97e695564117e24778d5c95ad78023d5c33d10911368399406d1e4bd0a2",
+        "size": 27506480
       }
     }
   },
   "DiskWiz": {
-    "version": "v0.2.0",
+    "version": "v0.2.2",
     "files": {
-      "diskwiz-0.2.0-aarch64-apple-darwin.tar.gz": {
-        "sha256": "aa7ffa4ad2b42e890ebb86b51787960ed08d937c6fbbc328c8d5bfb81c1008d4",
-        "size": 8996556
+      "diskwiz-0.2.2-aarch64-apple-darwin.tar.gz": {
+        "sha256": "a6a00e956c031bd22061c957c64d34da728d0cfb7ea3ffa6d1ae4c27a74de3fe",
+        "size": 14708853
       },
-      "diskwiz-0.2.0-x86_64-apple-darwin.tar.gz": {
-        "sha256": "4248a69695ba231256f62c870ff55b60bb35a211921e45668c43948daeffaa90",
-        "size": 9516879
+      "diskwiz-0.2.2-aarch64-pc-windows-msvc.zip": {
+        "sha256": "f7db722939051a60b4bf1431ce405870ba8a9c4e2f4831e62a69d44d9b1f5446",
+        "size": 19434603
       },
-      "diskwiz-0.2.0-x86_64-pc-windows-msvc.zip": {
-        "sha256": "90f9849a8700e9ea65f730ed4bf59847af83bb51bc745abd2865b276418cfdca",
-        "size": 8815611
+      "diskwiz-0.2.2-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "fcae96a886d65020beb6107755444b1c8fbc4ed7893c2a84b1873d99202b812e",
+        "size": 23172814
       },
-      "diskwiz-0.2.0-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "a8637fa0cca157a641989340d1e0ef7b2a9bb22fcd958a9ced6c34854fbce09e",
-        "size": 14504456
+      "diskwiz-0.2.2-x86_64-apple-darwin.tar.gz": {
+        "sha256": "c6e7d9963c527f3979f41ab520b3ddad84bfc843183fbd50e8d46fe8657f19cf",
+        "size": 15443498
+      },
+      "diskwiz-0.2.2-x86_64-pc-windows-msvc.zip": {
+        "sha256": "5f8333819f573dec1bf9ff4b4747d1d186c19657ef213972f4f604b1805a4eec",
+        "size": 20359544
+      },
+      "diskwiz-0.2.2-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "3f7a92a271a2d4a04f10d028986cad4680d3b5e0ee0c09aa79bacb992cf90887",
+        "size": 22770254
       },
       "install.ps1": {
-        "sha256": "1982be2dccd85cefe4799567be8569226c7eabea45afaa14a1696fac08c179cb",
-        "size": 5019
+        "sha256": "4774c904e2dbe5f751c4e69be16ff85a6703ecf3caa3a5b34644b490d4d9db06",
+        "size": 7947
       },
       "install.sh": {
-        "sha256": "6e7ceed063220f1731c4331c4f540784ec16d0ce65c6a6c88c14a2a15aa584b7",
-        "size": 4653
+        "sha256": "55d2bc462cb34e109ac7f784394ded4700dca07ace9230229ed2cde8a2887b26",
+        "size": 8630
+      }
+    }
+  },
+  "BootWiz": {
+    "version": "v0.1.1",
+    "files": {
+      "bootwiz-linux-arm64.tar.gz": {
+        "sha256": "077b41143f87819ce69032105a349b16a977b6de2a963a2dfbce92db1e7c3d48",
+        "size": 6669443
+      },
+      "bootwiz-linux-x64.tar.gz": {
+        "sha256": "be8ddd482145c74b87f04afdbd0c89e5f1f6da94228fb20a048fed4587650c25",
+        "size": 7171669
+      },
+      "bootwiz-macos-apple-silicon.tar.gz": {
+        "sha256": "6405b71bf545db04fbfbf2a334b81159bcf9d1e268aa6147ec785333dd636c5e",
+        "size": 4633484
+      },
+      "bootwiz-macos-intel.tar.gz": {
+        "sha256": "f751047572b3632823a1905a6b496e0d6d255518cbebe0a67648039fb2543c39",
+        "size": 4868508
+      },
+      "bootwiz-windows-arm64-setup.exe": {
+        "sha256": "272bb1ae511b21888d0d979ee263b12125ff85a603e8f5a5ac38f8c79af91177",
+        "size": 6545838
+      },
+      "bootwiz-windows-x64-setup.exe": {
+        "sha256": "9066150bdb82a446fc64463026216dfe3138fce7d6fad7b8af4cd9f3a1c12f42",
+        "size": 6770559
+      },
+      "install.sh": {
+        "sha256": "2fb5c36b0a1111cc8e9f182a45574f104eb40b4c6f85e9bd37b191c36106f429",
+        "size": 10391
       }
     }
   },
   "ApiWiz": {
-    "version": "v0.3.0",
+    "version": "v0.3.1",
     "files": {
-      "apiwiz-0.3.0-aarch64-apple-darwin.tar.gz": {
-        "sha256": "d5d7c76afff90963b3fbf7b411370ca12becc2e23f178c031704d1a10213e068",
-        "size": 15797084
+      "apiwiz-0.3.1-aarch64-apple-darwin.tar.gz": {
+        "sha256": "8f7782676e40c11ea6d5a89a5ec5faf3ab5062020bb8276cf5a0d84b9ac1c0f8",
+        "size": 16354170
       },
-      "apiwiz-0.3.0-aarch64-pc-windows-msvc.zip": {
-        "sha256": "5bc82396528bbe887474d8641a32478149522550f69fe1c6beb9cb8ffb903da6",
-        "size": 16456088
+      "apiwiz-0.3.1-aarch64-pc-windows-msvc.zip": {
+        "sha256": "710ec337ffa431b8845a83ba9e911e9c55d4a4e7fa8fa381f77c50afeb5586e6",
+        "size": 22375101
       },
-      "apiwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "fedb6ccd676abf3849d3e6d21636ba47d965928796d91af8771a6f54ddda31fe",
-        "size": 21984480
+      "apiwiz-0.3.1-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "82e8286e7c6a455ee05b86c5da82535bc3063f5252274f6b6e5d7b6f774a4e29",
+        "size": 22604354
       },
-      "apiwiz-0.3.0-x86_64-apple-darwin.tar.gz": {
-        "sha256": "b77c9cd9a2332ea01f7a0a8f8934c0350cae717d2d69fa348acee4c70373828e",
-        "size": 16676398
+      "apiwiz-0.3.1-x86_64-apple-darwin.tar.gz": {
+        "sha256": "45d5f6d218a438c97b476df102a8a8e5707c84bfbb437115ca410a0d72dadb15",
+        "size": 17251339
       },
-      "apiwiz-0.3.0-x86_64-pc-windows-msvc.zip": {
-        "sha256": "8f7120f263cf7573178d09a2b9dd9a84a74b1aca68da065a57e04340de1edb01",
-        "size": 17203322
+      "apiwiz-0.3.1-x86_64-pc-windows-msvc.zip": {
+        "sha256": "93fece3a86aa9931621a7ee0e7030c24e6bd7d391b8670a9a04e895bfd165594",
+        "size": 23452327
       },
-      "apiwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "7cf194eede52463bb7a584b93f4aa96233a8368c3e806161ffe978235ba2e59c",
-        "size": 23577126
+      "apiwiz-0.3.1-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "66bebab363b09afbe5f7072da9a4625063124ac04398affd67b4d41eb287ec8e",
+        "size": 24225069
       },
       "install.ps1": {
-        "sha256": "a5083acb84fafbeb708d38e1f5faf53b79525d6e6bafe73d36b1ef1e6dfb10e3",
-        "size": 5312
+        "sha256": "994c3ccc4061637c8a802746cc0d4d98a1011b6425efdac51b2b6d781a3ae37c",
+        "size": 7931
       },
       "install.sh": {
-        "sha256": "4d01442e1bc798987e033b4c00bacbc92616001b9e13d5616826f68205943ea3",
-        "size": 6102
+        "sha256": "06eff7506ba765d4393bdd9988cf8c9827ff4914c7835c423372f93df9f074f5",
+        "size": 10099
       }
     }
   },
   "GrepWiz": {
-    "version": "v0.3.0",
+    "version": "v0.3.1",
     "files": {
-      "grepwiz-0.3.0-aarch64-apple-darwin.tar.gz": {
-        "sha256": "32c94484ce721b2d630f6a675209448900416200166e2cfd2043a1673857dfd1",
-        "size": 15022556
+      "grepwiz-0.3.1-aarch64-apple-darwin.tar.gz": {
+        "sha256": "6de11206a720b3eab3db073c114fae615af318c808f4908d2bedb8585cf9604f",
+        "size": 15576064
       },
-      "grepwiz-0.3.0-aarch64-pc-windows-msvc.zip": {
-        "sha256": "46d3d91cdebd0ea699974ae560142485b5f293fe1c3715fabe1ccbf9cb04a847",
-        "size": 15086791
+      "grepwiz-0.3.1-aarch64-pc-windows-msvc.zip": {
+        "sha256": "82551c7b3bc7a014201272003da44c2c92860121e7487d6bc392c77375b9b55a",
+        "size": 20674104
       },
-      "grepwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "f7f90d8985fe5240027510110ea42460b964925a1f735bf4176b3f63ff7681b6",
-        "size": 21972752
+      "grepwiz-0.3.1-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "ec501d870a83eac509c8d6f2427a3a00f6fcf75df8e73f64d40bd1fe867a9d3b",
+        "size": 22652862
       },
-      "grepwiz-0.3.0-x86_64-apple-darwin.tar.gz": {
-        "sha256": "59e1c748af1314b1e917bbd7b54e5c8b1fe77328f1ee9511a496ab5030c1216f",
-        "size": 15921109
+      "grepwiz-0.3.1-x86_64-apple-darwin.tar.gz": {
+        "sha256": "270cc5eb83aa98356815e8a2e76a60b3e6b772bb0b0608dfbb588eaa0ddbeab1",
+        "size": 16496849
       },
-      "grepwiz-0.3.0-x86_64-pc-windows-msvc.zip": {
-        "sha256": "6884acfcbf581d17f140d6513c289bf2a68d258028985cfba213a6cab415260b",
-        "size": 15851420
+      "grepwiz-0.3.1-x86_64-pc-windows-msvc.zip": {
+        "sha256": "72788f5938aa608a1bd568515fa3a560dccb400f7d951045efba92c1d7e627d9",
+        "size": 21735299
       },
-      "grepwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "d20246a5a2156ef1feb056e6456e6757a1be92476f374a1fb73065756c7c8020",
-        "size": 22521844
+      "grepwiz-0.3.1-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "18e10f46a7bbfc871b56d40d82e0cbe433eb617ab9d19d70fb604890e254c3f5",
+        "size": 23215595
       },
       "install.ps1": {
-        "sha256": "4e181a399de7745dddce56a95f5896e2911bebc06502b985cefa2165bc9eda24",
-        "size": 4520
+        "sha256": "b026624e7fcb0cb9a56c28a274363de0289fdb4616ee77dc796f32f11e6e14af",
+        "size": 8145
       },
       "install.sh": {
-        "sha256": "f2782a55b52a6df584d3ff87cc61e2ba4b7f3b74a2387558a018208f873fbe6e",
-        "size": 3088
+        "sha256": "a93e0d9655a37a99483e7070d42463eb16e4bed971603a0d4f9127795c5cef94",
+        "size": 6683
       }
     }
   },
   "HashWiz": {
-    "version": "v0.3.0",
+    "version": "v0.3.1",
     "files": {
-      "hashwiz-0.3.0-aarch64-apple-darwin.tar.gz": {
-        "sha256": "ab6f84e62f0084ba12637e408bff30159658fe2615b9e2cbdb70d6ed41f4d903",
-        "size": 13351827
+      "hashwiz-0.3.1-aarch64-apple-darwin.tar.gz": {
+        "sha256": "79f49eb119dd33009de238c9c6bc52057cff269113f05ce80a78c87ebcea9a46",
+        "size": 13906468
       },
-      "hashwiz-0.3.0-aarch64-pc-windows-msvc.zip": {
-        "sha256": "fe58966235740a2e2353e9f16b413faa8a427373379cdd27bbbedbc7803ee811",
-        "size": 12910696
+      "hashwiz-0.3.1-aarch64-pc-windows-msvc.zip": {
+        "sha256": "1208800081b614348e7b2b7a2856f30a0a60e35e595814f1dd359ce634e98d08",
+        "size": 18781434
       },
-      "hashwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "82e492647e97ca9ba6a0a2760cd27df8a0a3ac744b79cea884d76be929b2ae43",
-        "size": 22101003
+      "hashwiz-0.3.1-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "ee5224475e8dcec5dfd8b4ce2c08a86a1f5d65e1ecbf1cbb757f3b63d49171f9",
+        "size": 22710664
       },
-      "hashwiz-0.3.0-x86_64-apple-darwin.tar.gz": {
-        "sha256": "0a2b187d316e4e6c14c4e8b0791be66a3efb6c2dbe76da495029851ab5a2c306",
-        "size": 14124474
+      "hashwiz-0.3.1-x86_64-apple-darwin.tar.gz": {
+        "sha256": "588ca9783b30d4f41bd62e0d9dae190c2ed134ccfb31bf67a0be2971188b18ce",
+        "size": 14685415
       },
-      "hashwiz-0.3.0-x86_64-pc-windows-msvc.zip": {
-        "sha256": "168ab0b316733d287c802b9ccc74f534df0ab44a006346d5a0e8fe1d9a7801f9",
-        "size": 14128125
+      "hashwiz-0.3.1-x86_64-pc-windows-msvc.zip": {
+        "sha256": "b339cf2bc8e3cdccefdbcaa2fa5bccff62246af553cb9923668c93647263ad3c",
+        "size": 20323612
       },
-      "hashwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "97e203401b025c0e03f22e1965c78d7a560899dd6e119b362fb62c9ee6448780",
-        "size": 22187787
+      "hashwiz-0.3.1-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "2f30e71481b7c6f6d76f9003c1810f6a91df2b4d5226f60d4ab7ebdf78b3726f",
+        "size": 22820191
       },
       "install.ps1": {
-        "sha256": "0f8c186ed4e8dc7df3deea4c0e4120c6654e4aa1ae2333720d4b028e72cdbaed",
-        "size": 5249
+        "sha256": "c86c6c57acf11547eb70e5b6bf109f5c3d1c152082ff2c86a89f6c9cd63f92cc",
+        "size": 8029
       },
       "install.sh": {
-        "sha256": "0f3bcabb1a99b97281255becce975e45d7947dae7658541c3b0554454b363f52",
-        "size": 2858
+        "sha256": "418deb20cdb692887813c6410db96b58a2fa32d08557b5a1d4f50003d33b6a73",
+        "size": 6683
       }
     }
   },
   "WatchWiz": {
-    "version": "v0.3.0",
+    "version": "v0.3.1",
     "files": {
       "install.ps1": {
-        "sha256": "f37206b8fc3cc9f3bde416f5017430cf2ef3fb43eee616fa7c2b0edd7b85aef4",
-        "size": 4122
+        "sha256": "2ddaa381a3e05604d16d5afde58b76847d1362ef03c6f6b45417d2b928d33db7",
+        "size": 7947
       },
       "install.sh": {
-        "sha256": "55953d54a8f1c96b929722a55c6ec42fa41447f5b32b324af3ad52c1e03bcf44",
-        "size": 2806
+        "sha256": "0058b082e394db876252fa3e8a94969c9d2ef342e10d24785f3adf2749f90439",
+        "size": 6564
       },
-      "watchwiz-0.3.0-aarch64-apple-darwin.tar.gz": {
-        "sha256": "a263276b604759f4e2a07fcfbfd989bd332b62018c6c4ae0c26e337256174cfc",
-        "size": 14580222
+      "watchwiz-0.3.1-aarch64-apple-darwin.tar.gz": {
+        "sha256": "ac25ba3b79bd2a26533523b7a34a506d697109c82e32ccb830616af16b79aaec",
+        "size": 15150207
       },
-      "watchwiz-0.3.0-aarch64-pc-windows-msvc.zip": {
-        "sha256": "e4ed357c2588faae9ff79f50d5c489bbbd321ee0ec80c61d39c380e789125878",
-        "size": 14153313
+      "watchwiz-0.3.1-aarch64-pc-windows-msvc.zip": {
+        "sha256": "a8a46cd3fb6916a8c8500892e96791089a8f06aafd0118a4bbdc178cfaeadf9a",
+        "size": 20016985
       },
-      "watchwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "6e23e561e19f29ced42c897413e4d86dcdcd922b70dbdcff44bb85da66f67090",
-        "size": 23707730
+      "watchwiz-0.3.1-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "673816d66cbf8b6fabaa995cf97c2c064d2887a05e693a1382ffaaf4d4c65045",
+        "size": 24375056
       },
-      "watchwiz-0.3.0-x86_64-apple-darwin.tar.gz": {
-        "sha256": "059d10516823bb2421dee891c3ee6f59ff2a6674be6e85256664e166b6fb4260",
-        "size": 15399687
+      "watchwiz-0.3.1-x86_64-apple-darwin.tar.gz": {
+        "sha256": "ceb85cc14010badd64ff1f78728d7456206cbc9723fda259b37da122820400eb",
+        "size": 15976206
       },
-      "watchwiz-0.3.0-x86_64-pc-windows-msvc.zip": {
-        "sha256": "2e8ed6e79c69de0eb149341c9e04247487833e03354a9353ffedae208f466589",
-        "size": 14889460
+      "watchwiz-0.3.1-x86_64-pc-windows-msvc.zip": {
+        "sha256": "27e4819219902372b6d3d139417ee8b249eb70066375719701bdb8b44b38f45d",
+        "size": 21085483
       },
-      "watchwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "c911ca63668bf766b5422f9e0319946dc9ea71c95d383dd78c0c8138b1030cfb",
-        "size": 23878037
+      "watchwiz-0.3.1-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "31927b050910142c4e735c70291b3b7ad8a563f620a437177534bf716de8a1aa",
+        "size": 24541634
       }
     }
   },
   "BenchWiz": {
-    "version": "v0.4.0",
+    "version": "v0.5.1",
     "files": {
-      "benchwiz-0.4.0-aarch64-apple-darwin.tar.gz": {
-        "sha256": "313b942a2caf8a288e86293bd97772cb008c1964e5b0c9e0e9501ab982ec8c93",
-        "size": 19649103
+      "benchwiz-0.5.1-aarch64-apple-darwin.tar.gz": {
+        "sha256": "3299357fafcbdb4db1ecdb3e3b76ffccf2b79de844eacf81ee9a8fff17964800",
+        "size": 19516926
       },
-      "benchwiz-0.4.0-aarch64-pc-windows-msvc.zip": {
-        "sha256": "4d71d762cb4b90f6c52ce1c75ae76a9b8906278fc8f2fc4ec99af70034b86edb",
-        "size": 24528059
+      "benchwiz-0.5.1-aarch64-pc-windows-msvc.zip": {
+        "sha256": "f4d1d08d8ef19c01bd4cbb40056187a621d74a49c43fd0d63f71d6fb93c9ecb3",
+        "size": 20803151
       },
-      "benchwiz-0.4.0-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "5084868de9e6c7c880e35bd5f0ec29c591f60f186a92f5ac33bff0ec5cd53bd7",
-        "size": 28459722
+      "benchwiz-0.5.1-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "4cfe636178edd9533ae159d6838da63b89c79cbb31eec99560e143fc2343c622",
+        "size": 29476698
       },
-      "benchwiz-0.4.0-x86_64-apple-darwin.tar.gz": {
-        "sha256": "a6690e8eec81635d2ee9bc20db811666f6e21ba455c24c75916b13365fb4bf61",
-        "size": 20351350
+      "benchwiz-0.5.1-x86_64-apple-darwin.tar.gz": {
+        "sha256": "9cc56afad8a198eaab0c5a449dbe385a3ba833263c2029f28515cb48de60d9d7",
+        "size": 20537925
       },
-      "benchwiz-0.4.0-x86_64-pc-windows-msvc.zip": {
-        "sha256": "5e595e8ae10c7497ee6f85e7cac0e4ec5b4dcd5b4659ea3b9d34d69fb503508d",
-        "size": 25479860
+      "benchwiz-0.5.1-x86_64-pc-windows-msvc.zip": {
+        "sha256": "f637d80df36f391ccc42b9945512318b489be4795c07a203983716a8e97a6161",
+        "size": 21890095
       },
-      "benchwiz-0.4.0-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "6356962dc8f3cb9043e4782fe798a182f14757c7183e26f004a54bed7f071060",
-        "size": 28628383
+      "benchwiz-0.5.1-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "123c9f0e4c3a2e2c83268ac23dd0ec7d353fc9661151e1ca74acc4bf9d887c63",
+        "size": 29328070
       },
       "install.ps1": {
         "sha256": "c9237175a44aecceff38119f061bdfbd70c8dd9221f9d488fbf75e0ef8556069",
         "size": 10145
       },
       "install.sh": {
-        "sha256": "b717c8a057bf9174c9487f6572ec635c1e5ddbc329bd39a6234c28dc5c9e513f",
-        "size": 6623
+        "sha256": "b01bb8e26214eba03df0953d074357cf4b361351738de5e24d10668b97e0c4f4",
+        "size": 6698
       }
     }
   },
   "TaskWiz": {
-    "version": "v0.3.0",
+    "version": "v0.3.1",
     "files": {
       "install.ps1": {
-        "sha256": "52f40e7c9d565ffb731f5760198a800030a44b6d3d211db5803319aea68107f0",
-        "size": 7113
+        "sha256": "202fa63931e3a82eb3560d981bbc27556975ad9a6c8b900840327b394776e7e5",
+        "size": 10151
       },
       "install.sh": {
-        "sha256": "a78cd5a814bdc1967dd9b5780f9d11e098ca7041b4b85de2d3cdf0f6a84c5798",
-        "size": 3846
+        "sha256": "3ada7446656010488e60ac6cb9509b5db934baef98afa0daa73ad217ea754af8",
+        "size": 6552
       },
-      "taskwiz-0.3.0-aarch64-apple-darwin.tar.gz": {
-        "sha256": "da4b6cf22e37d3108f77622621dbf8d8e2a1eed3bb9bcedfdcea5133069f8dd5",
-        "size": 14706036
+      "taskwiz-0.3.1-aarch64-apple-darwin.tar.gz": {
+        "sha256": "7c16e8317376abe245ad7363559392dd36e328d7437cdb8ea41e66104fd82739",
+        "size": 15263273
       },
-      "taskwiz-0.3.0-aarch64-pc-windows-msvc.zip": {
-        "sha256": "f5cef29a5ab0c50e88a8eba87d7638c1c5ddaa3fb0de3dd16c960d1e6f11de1c",
-        "size": 14957209
+      "taskwiz-0.3.1-aarch64-pc-windows-msvc.zip": {
+        "sha256": "46a2bf888108e575922b88c472d3fca553591862aa70e64cfe3ff20fa4673c30",
+        "size": 20829154
       },
-      "taskwiz-0.3.0-aarch64-unknown-linux-gnu.tar.gz": {
-        "sha256": "8f6a9dff67fa83be180842060b1a5111a0e9b2b30cec0b101c6e1cf36f0c7140",
-        "size": 20545934
+      "taskwiz-0.3.1-aarch64-unknown-linux-gnu.tar.gz": {
+        "sha256": "f51617fc4a422eae574df2da6fdec24d79a4922fd79b6f1aabe9bcc47770939a",
+        "size": 21174925
       },
-      "taskwiz-0.3.0-x86_64-apple-darwin.tar.gz": {
-        "sha256": "482bbd98ef6c4390d17a7067ce70dd8bd5076d5779b71c1a88e7bd5b8f2e7d8d",
-        "size": 15527344
+      "taskwiz-0.3.1-x86_64-apple-darwin.tar.gz": {
+        "sha256": "bcf5a86378af1ed85874cdc862985d3a80354e7a051cb3438830e9d3d3ce97da",
+        "size": 16105793
       },
-      "taskwiz-0.3.0-x86_64-pc-windows-msvc.zip": {
-        "sha256": "ae817db239c08097e1ae07ee4ce93f6a7b416d76969e331e857cb6143ef07fb4",
-        "size": 15678506
+      "taskwiz-0.3.1-x86_64-pc-windows-msvc.zip": {
+        "sha256": "354c97d5f23a16fae6c52e0ec0bcb3395b1359059e213ccdbfaaf65e135ca7ba",
+        "size": 21875443
       },
-      "taskwiz-0.3.0-x86_64-unknown-linux-gnu.tar.gz": {
-        "sha256": "361b17a108259d5a64b371e3821ef7e8020e9119da6b7db5419910e6721ff855",
-        "size": 22094230
+      "taskwiz-0.3.1-x86_64-unknown-linux-gnu.tar.gz": {
+        "sha256": "c8ffb7255142c8a5699ec86bce5132444024d811e5c6d4b7127b50d1b9855558",
+        "size": 22759317
       }
     }
   },
   "ShellWiz": {
-    "version": "v0.1.16",
+    "version": "v0.1.18",
     "files": {
       "ShellWiz-windows-x64.zip": {
-        "sha256": "541034eaa0a62b67e79df65ef9609a5925b6919b612dad1af89d757dd94f2209",
-        "size": 18641146
+        "sha256": "e833506d347298920efb49d3eab2ff380a6462091394a45df2b7b749fb1806e2",
+        "size": 28806152
       }
     }
   },
   "FileWiz": {
-    "version": "v0.2.0",
+    "version": "v0.2.2",
     "files": {
       "FileWiz-windows-arm64.zip": {
-        "sha256": "5b63b467edd4dfc76d4f9bc427e016640dd45601f3e1afd7cb98a7d2253abec9",
-        "size": 4719895
+        "sha256": "63a0af742e239f90f14ec0f3cac8423fc5d95ff6b4b1902b6ac2912b70800e50",
+        "size": 6811657
       },
       "FileWiz-windows-x64.zip": {
-        "sha256": "1043a2961da4658bb23d93320fb089b61b415a866f7064baa35e38ead3c72b3e",
-        "size": 4931971
+        "sha256": "4d5fd574619a14f6fae45e46ec6053286d279ce84afd6d2b21e1e24695c95c11",
+        "size": 7150449
       }
     }
   },
   "KeyWiz": {
-    "version": "v0.2.0",
+    "version": "v0.2.2",
     "files": {
       "KeyWiz-windows-arm64.zip": {
-        "sha256": "069e9c8b7952a16134b9ad77c98a9740b6f0e25373d7cf092a8592b9f8cee945",
-        "size": 4214473
+        "sha256": "3eb36b25cd81b149e030d23f5f816830c6e0e14e9867f2a0d71d2f241ee70765",
+        "size": 6135547
       },
       "KeyWiz-windows-x64.zip": {
-        "sha256": "786217962a73883d0e51f256c383c77abe950813c4c2f9f9f8e5b4772ff9cb02",
-        "size": 4401637
+        "sha256": "6c507a48ef26135adbe30264bd6af232df822eee7fb3fed9d1353af03a11b362",
+        "size": 6428183
       }
     }
   }
