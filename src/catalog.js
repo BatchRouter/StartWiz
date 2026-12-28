@@ -2,8 +2,9 @@
   const search = document.querySelector('.catalog-search');
   const query = document.getElementById('tool-query');
   const status = document.getElementById('catalog-status');
+  const clear = document.getElementById('catalog-clear');
   const stopWords = new Set([
-    'a', 'an', 'and', 'are', 'can', 'do', 'for', 'how', 'i', 'in', 'is', 'my', 'of', 'on', 's', 'the', 'to', 'using', 'what', 'with',
+    'a', 'an', 'and', 'are', 'by', 'can', 'do', 'for', 'how', 'i', 'in', 'is', 'my', 'of', 'on', 's', 'the', 'to', 'using', 'what', 'with',
   ]);
   const words = (value) => value.toLowerCase().match(/[a-z0-9]+/g) ?? [];
   const catalog = Array.from(document.querySelectorAll('.product[data-search]'), (card) => ({
@@ -15,30 +16,62 @@
     || (term.length > 2 && (word.startsWith(term) || term === `${word}s`));
 
   function filter() {
-    const terms = words(query.value).filter((term) => !stopWords.has(term));
+    const input = words(query.value);
+    const terms = input.filter((term) => !stopWords.has(term));
+    // The product name leads data-search. Prefer it over mentions in related tools.
+    const name = input.join('');
+    const namedTool = catalog.find((entry) => entry.terms[0] === name);
     let count = 0;
     for (const entry of catalog) {
-      entry.card.hidden = !terms.every((term) => entry.terms.some((word) => match(word, term)));
+      entry.card.hidden = namedTool ? entry !== namedTool
+        : !terms.every((term) => entry.terms.some((word) => match(word, term)));
       if (!entry.card.hidden) count += 1;
     }
     for (const group of groups) group.hidden = !group.querySelector('.product:not([hidden])');
+    if (clear) clear.hidden = query.value.length === 0;
     status.textContent = terms.length === 0 ? ''
       : count === 0 ? 'No tools found. Try a tool name or another task.'
         : `${count} ${count === 1 ? 'tool' : 'tools'} found.`;
   }
 
-  search.hidden = false;
+  function reset() {
+    query.value = '';
+    filter();
+  }
+
+  clear?.addEventListener('click', () => {
+    reset();
+    query.focus();
+  });
+  query.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && query.value) {
+      event.preventDefault();
+      reset();
+    }
+  });
   query.addEventListener('input', filter);
   filter();
+  search.hidden = false;
 
-  // Keep the task links useful when the current filter hides their target.
-  document.getElementById('main').addEventListener('click', (event) => {
-    const anchor = event.target.closest('a[href^="#product-"], a[href="#windows-previews"], a[href="#developer-resources"]');
-    const target = anchor && document.getElementById(anchor.hash.slice(1));
+  // Reveal the destination before the browser follows a local link.
+  function reveal(hash) {
+    const target = document.getElementById(hash.slice(1));
     if (target?.closest('[hidden]')) {
-      query.value = '';
-      filter();
+      reset();
+      return target;
     }
+  }
+
+  document.getElementById('main').addEventListener('click', (event) => {
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor) return;
+    // A task shortcut always opens the full group, even if one of its tools already matched.
+    if (query.value && anchor.closest?.('.tool-picker')) reset();
+    else reveal(anchor.hash);
+  });
+  const view = document.defaultView;
+  view?.addEventListener('hashchange', () => {
+    reveal(view.location.hash)?.scrollIntoView();
   });
 
   if (navigator.clipboard?.writeText) {

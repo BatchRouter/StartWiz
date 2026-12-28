@@ -66,14 +66,51 @@ test('offers one universal installer and sends each tool to its own releases pag
 });
 
 test('exposes the native platform controls and all product/platform combinations', () => {
+  assert.equal(css.split('{').length, css.split('}').length, 'Unbalanced stylesheet blocks');
   assert.equal((page.match(/type="radio" name="platform"/g) ?? []).length, platforms.length);
   assert.equal((page.match(/value="[^"]+" checked>/g) ?? []).length, 1);
   for (const { id } of platforms) {
     assert.ok(page.includes(`id="platform-${id}"`));
-    assert.ok(css.includes(`#platform-${id}:checked`));
+    assert.ok(css.includes(`#platform-${id}:checked) .platform-label.${id}`));
     assert.equal(page.split(`class="platform-download ${id}"`).length - 1, products.length);
   }
   assert.doesNotMatch(page, /<!-- (UNIVERSAL_INSTALLER|INSTALLER_SHA256|TOOL_PICKER|PLATFORM_PICKER|PRODUCTS|WINDOWS_PREVIEWS|DEVELOPER_RESOURCES|HASH_COMMANDS) -->/);
+});
+
+const directoryGroups = {
+  find: ['search', 'grep', 'watch'],
+  protect: ['copy', 'zip', 'hash', 'sort'],
+  storage: ['space', 'disk', 'boot', 'task', 'bench'],
+  integrate: ['term', 'api', 'mcp'],
+  'install-tools': ['store', 'exe'],
+  'windows-previews': windowsPreviews.map(({ id }) => id),
+  'developer-resources': developerResources.map(({ id }) => id),
+};
+
+test('links every task to its group and shows each release once with or without JavaScript', () => {
+  const nav = page.match(/<nav class="tool-picker"[^>]*>([\s\S]+?)<\/nav>/)[1];
+  assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id), Object.keys(directoryGroups));
+  const groups = [...page.matchAll(/<section class="catalog-group" aria-labelledby="([^"]+)">([\s\S]+?)<\/section>/g)];
+  assert.deepEqual(groups.map(([, id]) => id), Object.keys(directoryGroups));
+  for (const [, id, section] of groups) {
+    assert.ok(section.includes(`<h2 id="${id}" tabindex="-1">`));
+    assert.deepEqual([...section.matchAll(/<article class="product ([^"]+)"/g)].map(([, tool]) => tool), directoryGroups[id]);
+  }
+  const cards = [...page.matchAll(/<article class="product ([^"]+)"[\s\S]+?<\/article>/g)];
+  assert.deepEqual(cards.map(([, id]) => id).sort(), releaseCatalog.map(({ id }) => id).sort());
+  for (const [card, id] of cards) {
+    const product = releaseCatalog.find((entry) => entry.id === id);
+    const [visible, options] = card.split('<details class="product-options">');
+    assert.ok(visible.includes(`id="product-${id}" tabindex="-1"><a href="${productUrls(product).site}">${product.name}</a>`), id);
+    assert.ok(visible.includes('class="primary"'), id);
+    assert.ok(visible.includes('class="guide"'), id);
+    assert.ok(options.includes(productUrls(product).asset(product.checksums)), id);
+    assert.ok(options.includes(productUrls(product).source), id);
+    if (product.downloads) {
+      assert.ok(visible.includes(`href="https://batchrouter.github.io/DocWiz/${product.name.toLowerCase()}/"`));
+      for (const { id } of platforms) assert.ok(options.includes(`class="platform-label ${id}"`));
+    }
+  }
 });
 
 test('describes the complete crawlable catalog in the page schema', () => {
@@ -81,9 +118,11 @@ test('describes the complete crawlable catalog in the page schema', () => {
   assert.equal(schema['@type'], 'CollectionPage');
   assert.equal(schema.mainEntity['@type'], 'ItemList');
   assert.equal(schema.mainEntity.numberOfItems, releaseCatalog.length);
+  const productById = new Map(releaseCatalog.map((product) => [product.id, product]));
+  const displayed = Object.values(directoryGroups).flat().map((id) => productById.get(id));
   assert.deepEqual(schema.mainEntity.itemListElement.map(({ position, item }) => ({
     position, name: item.name, url: item.url, version: item.softwareVersion,
-  })), releaseCatalog.map((product, index) => ({
+  })), displayed.map((product, index) => ({
     position: index + 1,
     name: product.name,
     url: productUrls(product).site,
@@ -287,7 +326,7 @@ test('links the seven versioned archives and their positional installer commands
     const prefix = `${pin}${lower}-${version}-`;
     const card = page.match(new RegExp(`<article class="product ${product.id}"[\\s\\S]+?</article>`))?.[0];
     assert.ok(card);
-    assert.ok(page.includes(`href="#product-${product.id}"`));
+    assert.ok(card.includes(`id="product-${product.id}" tabindex="-1"`));
     for (const filename of [
       'x86_64-pc-windows-msvc.zip',
       'aarch64-apple-darwin.tar.gz',
@@ -505,6 +544,7 @@ test('keeps LoginWiz in developer resources with recovery guidance before the do
   assert.ok(card && card.includes('Pre-release v0.1.0'));
   assert.match(card, /disposable virtual machine/);
   assert.ok(card.includes('Read the recovery notes'));
+  assert.ok(card.indexOf('Read the recovery notes') < card.indexOf('/releases/download/'));
   assert.ok(card.indexOf('Read the recovery notes') < card.indexOf('class="artifact-downloads"'));
   assert.doesNotMatch(card, /platform-download|scoop install|exewiz-download|install\.ps1/);
   assert.equal((card.match(/releases\/download\/v0\.1\.0\//g) ?? []).length, 4);
