@@ -37,5 +37,5 @@ test('the generated Rust catalog carries the same launch data', () => {
   assert.equal(byName.get('McpWiz'), 'Launch::Cli { command: "mcpwiz", legacy_dir: Some("McpWiz") }');
   assert.equal(byName.get('GrepWiz'), 'Launch::Cli { command: "grepwiz", legacy_dir: None }');
   for (const name of ['ShellWiz', 'FileWiz', 'KeyWiz']) assert.equal(byName.get(name), 'Launch::Gui');
-  for (const name of ['SpaceWiz', 'SearchWiz', 'CopyWiz', 'ZipWiz', 'TermWiz']) assert.equal(byName.get(name), 'Launch::None');
+  for (const name of ['SpaceWiz', 'SearchWiz', 'CopyWiz', 'ZipWiz', 'TermWiz', 'NoteWiz']) assert.equal(byName.get(name), 'Launch::None');
 });

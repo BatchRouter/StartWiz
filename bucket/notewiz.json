@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "description": "Write and link Markdown notes offline.",
+    "homepage": "https://batchrouter.github.io/NoteWiz/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/BatchRouter/NoteWiz/releases/download/v0.2.0/notewiz-windows-x64.zip",
+            "hash": "476f6961ae2d55cec9ca8057e86190cf37b3938f212899efc2559810be75d8b6"
+        },
+        "arm64": {
+            "url": "https://github.com/BatchRouter/NoteWiz/releases/download/v0.2.0/notewiz-windows-arm64.zip",
+            "hash": "8b4bc23279d25baa77f9d431425bfa7911ce45cbc627c96545b5c2bb5dccc4ff"
+        }
+    },
+    "shortcuts": [
+        [
+            "notewiz.exe",
+            "NoteWiz"
+        ]
+    ]
+}

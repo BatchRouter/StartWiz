@@ -52,7 +52,7 @@ function stableRecipe(product, [os, arch, label, target]) {
   } else if (name === 'SearchWiz') {
     payload = windows ? `searchwiz-windows-${label}-setup.exe`
       : os === 'linux' ? `searchwiz-linux-${label}.tar.gz` : `searchwiz-macos-${label}.dmg`;
-  } else if (['SortWiz', 'StoreWiz', 'BootWiz', 'TermWiz'].includes(name)) {
+  } else if (['SortWiz', 'StoreWiz', 'BootWiz', 'TermWiz', 'NoteWiz'].includes(name)) {
     payload = windows ? `${lower}-windows-${label}-setup.exe` : `${lower}-${os}-${label}.tar.gz`;
     if (windows) kind = 'Setup';
   } else if (name === 'ExeWiz') {
