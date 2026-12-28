@@ -45,7 +45,9 @@ test('offers one universal installer and sends each tool to its own releases pag
   for (const product of [...products, ...windowsPreviews]) {
     const card = page.match(new RegExp(`<article class="product ${product.id}"[\\s\\S]+?</article>`))?.[0];
     assert.ok(card);
-    const releases = `https://github.com/BatchRouter/${product.name}/releases/latest`;
+    const releases = product.prerelease
+      ? `https://github.com/BatchRouter/${product.name}/releases/tag/${product.version}`
+      : `https://github.com/BatchRouter/${product.name}/releases/latest`;
     const button = card.indexOf(`href="${releases}"`);
     const native = card.indexOf(product.prerelease ? 'class="artifact-downloads"' : 'class="platform-download windows"');
     assert.ok(native > button && button >= 0, product.name);

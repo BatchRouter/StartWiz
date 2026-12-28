@@ -113,8 +113,11 @@ function productMark(name) {
 
 function renderExeWiz(product, installerAsset) {
   const { name, prerelease, processors } = product;
+  // GitHub's latest endpoint skips previews and can lead to the release list.
+  const { source, release } = productUrls(product);
+  const download = prerelease ? release : `${source}/releases/latest`;
   return `            <div class="exewiz-download">
-              <a class="primary" href="https://github.com/BatchRouter/${name}/releases/latest" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>
+              <a class="primary" href="${download}" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>
               ${prerelease ? `<p class="preview-requirements">Windows 11 on ${processors.join(' or ')}, or Linux x64.</p>` : ''}
             </div>`;
 }
