@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
-import { products, scriptFor, windowsPreviews } from '../src/products.mjs';
+import { archivedProducts as products, scriptFor, windowsPreviews } from '../src/products.mjs';
 
 const releaseRoot = 'https://github.com/BatchRouter';
 const pinsFile = new URL('../terminal/catalog-pins.json', import.meta.url);

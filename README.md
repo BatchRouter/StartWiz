@@ -84,6 +84,7 @@ Run the [live build](#build-the-website) to preview [the report locally](http://
 - [CopyWiz](https://batchrouter.github.io/CopyWiz/) copies files with optional verification.
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
 - [SortWiz](https://batchrouter.github.io/SortWiz/) sorts files into folders by what is in them.
+- [ContextWiz](https://batchrouter.github.io/ContextWiz/) previews right-click menus for compatible apps. Download a portable archive or open the EWZ package in ExeWiz.
 - [NoteWiz](https://batchrouter.github.io/NoteWiz/) links local Markdown notes and can sync encrypted copies through your own account.
 - [TermWiz](https://batchrouter.github.io/TermWiz/) runs multiple shells in tabs and split panes.
 - [StoreWiz](https://batchrouter.github.io/StoreWiz/) finds, installs and updates apps from a public library.
