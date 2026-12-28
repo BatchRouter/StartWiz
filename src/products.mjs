@@ -588,6 +588,7 @@ export const windowsPreviews = [
     name: 'ShellWiz',
     setup: false,
     version: 'v0.1.18',
+    firstStable: 'v0.1.19',
     summary: 'Replace the Windows taskbar, open tray apps and search active services. Manage settings, network and audio.',
     blurb: 'Replace the Windows taskbar',
     scoop: {
@@ -601,6 +602,7 @@ export const windowsPreviews = [
     id: 'filewiz',
     name: 'FileWiz',
     version: 'v0.2.2',
+    firstStable: 'v0.3.0',
     summary: 'Browse folders in tabs, preview files and manage files with familiar Windows shortcuts.',
     blurb: 'Browse and preview files in tabs',
     scoop: {

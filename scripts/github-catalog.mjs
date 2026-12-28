@@ -61,14 +61,21 @@ async function resolveProduct(product, { releasesByName, previousVersions, reque
   const published = versionParts(previous);
   if (!baseline || !published) throw new Error(`Invalid version floor for ${name}`);
   const minimum = compare(published, baseline) > 0 ? published : baseline;
+  // The archived installer can stay pinned to a preview while the public
+  // directory follows full releases starting at a specific version.
+  const firstStable = product.firstStable && versionParts(product.firstStable);
+  if (product.firstStable && !firstStable) throw new Error(`Invalid first release for ${name}`);
   const rows = releasesByName.get(name) ?? [];
   const candidates = rows
-    .filter(row => row.draft === false && row.published_at && row.prerelease === Boolean(product.prerelease))
+    .filter(row => row.draft === false && row.published_at)
     .map(row => ({ row, parts: versionParts(row.tag_name) }))
     .filter(({ parts }) => parts && compare(parts, minimum) >= 0)
     .sort((a, b) => compare(b.parts, a.parts));
-  for (const { row } of candidates) {
+  for (const { row, parts } of candidates) {
+    const stable = firstStable && compare(parts, firstStable) >= 0;
+    if (row.prerelease !== (stable ? false : Boolean(product.prerelease))) continue;
     const candidate = atRelease(product, row.tag_name);
+    if (stable) candidate.prerelease = false;
     try {
       await verifyRelease(candidate, row, request, { automatic: true });
       return { ...candidate, ...publicationDates(row, rows, asOf) };
