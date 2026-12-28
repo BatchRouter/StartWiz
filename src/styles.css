@@ -38,7 +38,7 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .intro {
   background: radial-gradient(ellipse at 74% 40%, #39331d80, transparent 53%), #1c1f19;
   border-bottom: 1px solid var(--border);
-  padding-block: clamp(1.6rem, 3vw, 2.6rem) .5rem;
+  padding-block: clamp(1.25rem, 2vw, 2rem);
 }
 
 .installer-hero {
@@ -57,7 +57,7 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .intro h1 span { color: var(--catalog-accent); white-space: nowrap; }
 #downloads { scroll-margin-block-start: 2rem; }
 
-.intro-copy p {
+.intro-copy > p {
   max-width: 56ch;
   margin-top: .8rem;
   color: var(--muted);
@@ -81,14 +81,11 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
   font-size: .875rem;
 }
 
-.installer-options {
-  margin-top: 1rem;
-  border-block: 1px solid var(--border);
-}
-
-.installer-options > a, .intro-links a { padding-block: .68rem; }
-.installer-options details[open] { flex-basis: 100%; padding-bottom: 1rem; }
-.installer-options > a { order: 1; }
+.installer-options { margin-top: .5rem; gap: 0 1rem; }
+.intro-links a { padding-block: .68rem; }
+.installer-options details[open] { flex-basis: 100%; min-width: 0; }
+.terminal > h2 { font-size: 1.05rem; margin-top: .7rem; }
+.installer-hero:has(details[open]) .installer-art { align-self: start; }
 
 .store-downloads { min-width: 0; }
 .store-downloads[open] { flex-basis: 100%; }
@@ -107,7 +104,20 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .store-downloads dd { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; }
 .store-downloads a { color: var(--text); font-size: .88rem; }
 .store-downloads a:hover { color: var(--catalog-accent); }
-.store-meta { display: inline-flex; gap: .85rem; align-items: baseline; padding-block: .5rem; }
+.store-meta { display: inline-flex; gap: .5rem; flex-wrap: wrap; align-items: baseline; }
+.fresh {
+  display: inline-block;
+  padding: .12rem .45rem;
+  border-radius: 1rem;
+  font-size: .73rem;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: #a4eacb;
+  background: #203b32;
+}
+.fresh[data-app-until] { color: #ffe294; background: #42371c; }
+.version .fresh { margin-left: .4rem; }
 .store-meta > a:first-child { font-weight: 650; color: var(--text); }
 .star-count, .popular li span { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .star-count {
@@ -192,7 +202,7 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 
 .terminal-commands {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: .85rem;
   margin-top: .55rem;
 }
@@ -218,7 +228,7 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
   background: var(--surface);
 }
 
-.terminal-heading h2 { font-size: 1rem; }
+.terminal-heading h3 { font-size: 1rem; }
 .terminal-line {
   padding: .65rem .85rem;
 }

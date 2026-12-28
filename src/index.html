@@ -74,13 +74,54 @@
           <div class="installer-hero" id="installer">
             <div class="intro-copy">
               <h1 id="intro-title">Get the <span>Wiz tools</span></h1>
-              <p>Install and update your apps with <strong>StoreWiz</strong>, or download individual tools below.</p>
-              <p class="installer-platforms">Windows, macOS and Linux, on x64 and ARM64</p>
+              <p>Install and update apps on Windows, macOS and Linux.</p>
               <div class="intro-actions">
 <!-- STORE_INSTALLER -->
-                <a class="catalog-button" href="#downloads">Browse individual downloads</a>
+                <a class="catalog-button" href="#downloads">Browse apps</a>
               </div>
-              <p class="installer-help" id="installer-help">StoreWiz sets up <a href="https://batchrouter.github.io/ExeWiz/#download">ExeWiz</a> automatically. Already have it? <!-- STORE_EWZ --></p>
+              <div class="installer-options">
+<!-- STORE_METADATA -->
+                <details class="terminal" id="terminal">
+                  <summary>More options</summary>
+                  <p class="installer-help" id="installer-help">StoreWiz sets up <a href="https://batchrouter.github.io/ExeWiz/#download">ExeWiz</a> automatically. Already have it? <!-- STORE_EWZ --></p>
+                  <div class="intro-links">
+<!-- INSTALLER_SHA256 -->
+                    <a href="#verify">Verify a download</a>
+                    <a href="#product-mcp">MCP setup</a>
+                    <a href="https://batchrouter.github.io/DocWiz/">Read the DocWiz manuals</a>
+                  </div>
+                  <h2>Install from the terminal</h2>
+                  <div class="terminal-commands">
+                    <section class="terminal-command" aria-labelledby="terminal-windows">
+                      <div class="terminal-heading">
+                        <h3 id="terminal-windows">Windows PowerShell</h3>
+                        <button class="command-copy" type="button" aria-label="Copy Windows PowerShell command" data-copy-command hidden>Copy</button>
+                      </div>
+                      <div class="terminal-line">
+                        <code>irm <!-- STORE_install.ps1 --> | iex</code>
+                        <div class="terminal-script">
+                          <a href="<!-- STORE_install.ps1 -->" aria-label="View PowerShell script">View script</a>
+                          <span class="copy-feedback" role="status"></span>
+                        </div>
+                      </div>
+                    </section>
+                    <section class="terminal-command" aria-labelledby="terminal-unix">
+                      <div class="terminal-heading">
+                        <h3 id="terminal-unix">Linux and macOS</h3>
+                        <button class="command-copy" type="button" aria-label="Copy Linux and macOS command" data-copy-command hidden>Copy</button>
+                      </div>
+                      <div class="terminal-line">
+                        <code>curl -fsSL <!-- STORE_install.sh --> | sh</code>
+                        <div class="terminal-script">
+                          <a href="<!-- STORE_install.sh -->" aria-label="View Linux and macOS shell script">View script</a>
+                          <span class="copy-feedback" role="status"></span>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                  <p class="terminal-keys">After setup, use <code>storewiz --terminal</code> to choose apps or <code>storewiz --list</code> to browse. <a href="https://github.com/BatchRouter/StoreWiz#terminal-picker">Terminal instructions for each system</a></p>
+                </details>
+              </div>
             </div>
             <div class="installer-art" aria-hidden="true">
               <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -113,47 +154,6 @@
                 <image href="./assets/storewiz-mark.svg" x="155" y="60" width="175" height="175"/>
               </svg>
             </div>
-          </div>
-          <div class="installer-options">
-<!-- INSTALLER_SHA256 -->
-<!-- STORE_METADATA -->
-          <details class="terminal" id="terminal">
-            <summary>Install StoreWiz from the terminal</summary>
-            <div class="terminal-commands">
-              <section class="terminal-command" aria-labelledby="terminal-windows">
-                <div class="terminal-heading">
-                  <h2 id="terminal-windows">Windows PowerShell</h2>
-                  <button class="command-copy" type="button" aria-label="Copy Windows PowerShell command" data-copy-command hidden>Copy</button>
-                </div>
-                <div class="terminal-line">
-                  <code>irm <!-- STORE_install.ps1 --> | iex</code>
-                  <div class="terminal-script">
-                    <a href="<!-- STORE_install.ps1 -->" aria-label="View PowerShell script">View script</a>
-                    <span class="copy-feedback" role="status"></span>
-                  </div>
-                </div>
-              </section>
-              <section class="terminal-command" aria-labelledby="terminal-unix">
-                <div class="terminal-heading">
-                  <h2 id="terminal-unix">Linux and macOS</h2>
-                  <button class="command-copy" type="button" aria-label="Copy Linux and macOS command" data-copy-command hidden>Copy</button>
-                </div>
-                <div class="terminal-line">
-                  <code>curl -fsSL <!-- STORE_install.sh --> | sh</code>
-                  <div class="terminal-script">
-                    <a href="<!-- STORE_install.sh -->" aria-label="View Linux and macOS shell script">View script</a>
-                    <span class="copy-feedback" role="status"></span>
-                  </div>
-                </div>
-              </section>
-            </div>
-            <p class="terminal-keys">After setup, use <code>storewiz --terminal</code> to choose apps or <code>storewiz --list</code> to browse. <a href="https://github.com/BatchRouter/StoreWiz#terminal-picker">Terminal instructions for each system</a></p>
-          </details>
-          </div>
-          <div class="intro-links">
-            <a href="#verify">Verify a download</a>
-            <a href="#product-mcp">MCP setup</a>
-            <a href="https://batchrouter.github.io/DocWiz/">Read the DocWiz manuals</a>
           </div>
         </div>
       </section>

@@ -30,7 +30,31 @@ function atRelease(product, tag) {
   return updated;
 }
 
-async function resolveProduct(product, { releasesByName, previousVersions, request, warn }) {
+function publicationTime(value) {
+  // GitHub timestamps are UTC. Date.parse alone also accepts partial dates
+  // and normalizes impossible dates such as February 30.
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value)) return NaN;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString().startsWith(value.slice(0, 19)) ? time : NaN;
+}
+
+function publicationDates(release, rows, asOf) {
+  const published = publicationTime(release.published_at);
+  if (!(published <= asOf)) return {};
+
+  // Count every public version, including previews and versions below the
+  // download floor. An undated older release makes the debut uncertain.
+  let first = published;
+  for (const row of rows) {
+    if (row.draft !== false) continue;
+    first = Math.min(first, publicationTime(row.published_at));
+  }
+  const dates = { publishedAt: new Date(published).toISOString() };
+  if (Number.isFinite(first)) dates.firstPublishedAt = new Date(first).toISOString();
+  return dates;
+}
+
+async function resolveProduct(product, { releasesByName, previousVersions, request, warn, asOf }) {
   const { name, version } = product;
   const previous = previousVersions.get(name) ?? version;
   const baseline = versionParts(version);
@@ -47,7 +71,7 @@ async function resolveProduct(product, { releasesByName, previousVersions, reque
     const candidate = atRelease(product, row.tag_name);
     try {
       await verifyRelease(candidate, row, request, { automatic: true });
-      return candidate;
+      return { ...candidate, ...publicationDates(row, rows, asOf) };
     } catch (error) {
       warn(`${name} ${row.tag_name} skipped: ${error.message}`);
     }
@@ -58,11 +82,11 @@ async function resolveProduct(product, { releasesByName, previousVersions, reque
 
 /** Reuse the report's GitHub response for Pages and leave the installer catalog untouched. */
 export async function resolveCatalog(catalog, {
-  releasesByName, previousVersions = new Map(), request = fetch, warn = console.warn,
+  releasesByName, previousVersions = new Map(), request = fetch, warn = console.warn, asOf = Date.now(),
 }) {
   const releases = releasesByName instanceof Map ? releasesByName : new Map(Object.entries(releasesByName));
   const versions = previousVersions instanceof Map ? previousVersions : new Map(Object.entries(previousVersions));
-  const options = { releasesByName: releases, previousVersions: versions, request, warn };
+  const options = { releasesByName: releases, previousVersions: versions, request, warn, asOf };
   const resolved = [];
   for (let index = 0; index < catalog.length; index += 5) {
     const batch = catalog.slice(index, index + 5);

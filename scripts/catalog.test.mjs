@@ -23,7 +23,7 @@ test('task search, exact tool names, clearing and navigation to hidden results',
   const document = {
     defaultView: view,
     querySelector: () => ({}),
-    querySelectorAll: (selector) => selector === '.catalog-group' ? [group] : cards,
+    querySelectorAll: (selector) => selector === '.catalog-group' ? [group] : selector.includes('data-search') ? cards : [],
     getElementById: (id) => ({
       'tool-query': field,
       'catalog-clear': clear,
@@ -69,4 +69,34 @@ test('task search, exact tool names, clearing and navigation to hidden results',
   view.location.hash = '#product-key';
   listeners.hashchange();
   assert.ok(heading.scrolled && !cards[1].hidden);
+});
+
+test('a tab left open switches from debut to update and expires without a reload', () => {
+  let now = 100;
+  let wake;
+  let delay;
+  const badge = {
+    dataset: { appUntil: '105', releaseUntil: '115' }, textContent: 'New app',
+    remove() { this.removed = true; },
+  };
+  const document = {
+    querySelector: () => ({}),
+    querySelectorAll: selector => selector === '[data-release-until]' ? [badge] : [],
+    getElementById: () => ({ value: '', addEventListener() {} }),
+    addEventListener() {}, removeEventListener() {},
+  };
+  runInNewContext(script, {
+    document, navigator: {}, Date: { now: () => now },
+    setTimeout(fn, ms) { wake = fn; delay = ms; }, clearTimeout() {},
+  });
+  assert.equal(delay, 5);
+  assert.equal(badge.textContent, 'New app');
+  now += delay;
+  wake();
+  assert.equal(badge.textContent, 'New release');
+  assert.equal(badge.dataset.appUntil, undefined);
+  assert.equal(delay, 10);
+  now += delay;
+  wake();
+  assert.equal(badge.removed, true);
 });

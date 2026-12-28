@@ -24,11 +24,13 @@ export async function publishCatalog(report, releasesByName, previousVersions) {
       throw new Error('Incomplete GitHub snapshot for ' + name);
     }
   }
-  const entries = await resolveCatalog(releaseCatalog, { releasesByName, previousVersions });
-  const tools = entries.map(({ name, version, prerelease }) => ({
-    name, version, stars: stars.get(name), preview: Boolean(prerelease),
-  }));
   const { generatedAt } = report;
+  const entries = await resolveCatalog(releaseCatalog, {
+    releasesByName, previousVersions, asOf: Date.parse(generatedAt),
+  });
+  const tools = entries.map(({ name, version, prerelease, publishedAt, firstPublishedAt }) => ({
+    name, version, stars: stars.get(name), preview: Boolean(prerelease), publishedAt, firstPublishedAt,
+  }));
   const template = await readFile('src/index.html', 'utf8');
   const html = renderPage(template, { entries, stars, generatedAt });
   await mkdir('dist/report', { recursive: true });

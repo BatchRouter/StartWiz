@@ -117,3 +117,33 @@
     }
   }
 }
+
+// Expire badges even on a cached page or a tab left open across the cutoff.
+{
+  const badges = document.querySelectorAll('[data-release-until]');
+  let timer;
+  function refreshBadges() {
+    clearTimeout(timer);
+    const now = Date.now();
+    let next = Infinity;
+    for (const badge of badges) {
+      const app = Number(badge.dataset.appUntil);
+      const release = Number(badge.dataset.releaseUntil);
+      if (now >= release) {
+        badge.remove();
+      } else if (now < app) {
+        next = Math.min(next, app);
+      } else {
+        delete badge.dataset.appUntil;
+        badge.textContent = 'New release';
+        next = Math.min(next, release);
+      }
+    }
+    if (Number.isFinite(next)) timer = setTimeout(refreshBadges, Math.min(next - now, 86400000));
+    else document.removeEventListener('visibilitychange', refreshBadges);
+  }
+  if (badges.length) {
+    document.addEventListener('visibilitychange', refreshBadges);
+    refreshBadges();
+  }
+}

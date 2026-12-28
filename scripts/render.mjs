@@ -42,8 +42,19 @@ const taskGroups = [
 const isPreview = (product) => windowsPreviews.some(p => p.id === product.id);
 const isResource = (product) => developerResources.some(p => p.id === product.id);
 
-function directory(entries, stars) {
-  const byId = new Map(entries.map(entry => [entry.id, { ...entry, stars: stars.get(entry.name) }]));
+// Show through day four, expiring at exactly five elapsed days.
+function releaseBadge(entry, now) {
+  const lifetime = 5 * 24 * 60 * 60 * 1000;
+  const published = Date.parse(entry.publishedAt);
+  const first = Date.parse(entry.firstPublishedAt);
+  if (!(published <= now && now < published + lifetime)) return '';
+  const debut = !isResource(entry) && first <= published && now < first + lifetime;
+  const app = debut ? ` data-app-until="${first + lifetime}"` : '';
+  return `<span class="fresh" data-release-until="${published + lifetime}"${app}>${debut ? 'New app' : 'New release'}</span>`;
+}
+
+function directory(entries, stars, now) {
+  const byId = new Map(entries.map(entry => [entry.id, { ...entry, stars: stars.get(entry.name), badge: releaseBadge(entry, now) }]));
   const rank = (a, b) => (b.stars ?? -1) - (a.stars ?? -1);
   const groups = taskGroups.map(group => ({
     ...group, items: group.ids.map(id => byId.get(id)).sort(rank),
@@ -195,7 +206,7 @@ function renderProduct(product, groupTitle = '') {
               ${productMark(name)}
               <div class="product-title">
                 <h3 id="product-${id}" tabindex="-1"><a href="${site}">${name}</a></h3>
-                <p class="version">${product.prerelease ? 'Pre-release' : 'Release'} <a href="${release}">${version}</a></p>
+                <p class="version">${product.prerelease ? 'Pre-release' : 'Release'} <a href="${release}">${version}</a>${product.badge}</p>
               </div>
               ${starLink(product)}
             </div>
@@ -327,13 +338,14 @@ function storeDownloads(store) {
   });
   return `<details class="store-downloads">
                   <summary class="primary installer-button">${productMark(store.name)} Download StoreWiz</summary>
+                  <p class="installer-platforms">Windows, macOS and Linux, on x64 and ARM64</p>
                   <dl>${rows.join('')}</dl>
                   <a href="#product-store">Portable packages and other options</a>
                 </details>`;
 }
 
 export function renderPage(template, { entries = releaseCatalog, stars = new Map(), generatedAt } = {}) {
-  const { groups, catalog, previews, resources, popular, store } = directory(entries, stars);
+  const { groups, catalog, previews, resources, popular, store } = directory(entries, stars, Date.parse(generatedAt));
   const { asset, release } = productUrls(store);
   const ownStars = stars.get('StartWiz');
   if (Number.isSafeInteger(ownStars) && ownStars >= 0) {
@@ -361,7 +373,7 @@ export function renderPage(template, { entries = releaseCatalog, stars = new Map
     ['<!-- STORE_INSTALLER -->', () => storeDownloads(store)],
     ['<!-- STORE_EWZ -->', () => `<a href="${asset('StoreWiz-Setup.ewz')}">Get the .ewz file</a>`],
     ['<!-- INSTALLER_SHA256 -->', () => `<a class="installer-checksums" href="${asset(store.checksums)}">Installer SHA-256</a>`],
-    ['<!-- STORE_METADATA -->', () => `<span class="store-meta"><a href="${release}">StoreWiz ${store.version}</a> ${starLink(store)}</span>`],
+    ['<!-- STORE_METADATA -->', () => `<span class="store-meta"><a href="${release}">StoreWiz ${store.version}</a> ${starLink(store)}${store.badge}</span>`],
     ['<!-- POPULAR -->', () => renderPopular(popular, generatedAt)],
     ['<!-- TOOL_PICKER -->', () => toolPicker],
     ['<!-- PLATFORM_PICKER -->', () => picker],
