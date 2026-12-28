@@ -4,7 +4,7 @@ import { collect } from './report.mjs';
 
 const project = {
   name: 'StartWiz', full_name: 'BatchRouter/StartWiz', visibility: 'public',
-  private: false, archived: false, default_branch: 'dev',
+  private: false, archived: false, stargazers_count: 0, default_branch: 'dev',
 };
 const route = '/repos/BatchRouter/StartWiz';
 const pull = {
@@ -64,6 +64,7 @@ test('paginates public repos, branches, PRs and releases and compares dev to mai
   assert.equal(snapshotData.version, 1);
   assert.equal(snapshotData.repos.length, 1);
   const [repo] = snapshotData.repos;
+  assert.equal(repo.stars, 0);
   assert.equal(repo.main.tree, repo.dev.tree);
   assert.deepEqual([repo.ahead, repo.behind], [0, 2]);
   assert.equal(repo.branches.length, 100);

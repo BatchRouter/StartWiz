@@ -110,8 +110,9 @@ async function pullRequests(api, name, path) {
   return prs;
 }
 
-async function releaseInfo(api, path) {
+async function releaseInfo(api, path, releasesByName, name) {
   const releases = await pages(api, path + '/releases');
+  releasesByName?.set(name, releases.filter(row => !row.draft && row.published_at));
   const latest = releases.filter(r => !r.draft && r.published_at)
     .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))[0];
   if (!latest) return null;
@@ -123,7 +124,7 @@ async function releaseInfo(api, path) {
   };
 }
 
-async function repository(api, name) {
+async function repository(api, name, releasesByName) {
   const path = 'repos/' + owner + '/' + name;
   const refs = await pages(api, path + '/branches');
   async function snapshot(branch) {
@@ -144,7 +145,7 @@ async function repository(api, name) {
   }
   const branches = refs.filter(ref => !['main', 'dev'].includes(ref.name))
     .map(ref => ({ name: ref.name, sha: ref.commit.sha }));
-  const release = await releaseInfo(api, path);
+  const release = await releaseInfo(api, path, releasesByName, name);
   // The GitHub comparison starts at the merge base. List paths only if that base
   // is the release itself and the file list is below GitHub's 300-file cap.
   if (main && release?.tree && main.tree !== release.tree) {
@@ -157,15 +158,17 @@ async function repository(api, name) {
   // Confirm the same repository is still public immediately before including it.
   const current = await api(path);
   if (!publicRepo(current) || current.name !== name) throw new Error('Repository visibility or name changed');
-  return { name, defaultBranch: current.default_branch, main, dev, ahead, behind, release, branches, prs };
+  const stars = Number.isSafeInteger(current.stargazers_count) && current.stargazers_count >= 0
+    ? current.stargazers_count : null;
+  return { name, stars, defaultBranch: current.default_branch, main, dev, ahead, behind, release, branches, prs };
 }
 
-export async function collect({ token = process.env.GH_TOKEN, request = fetch } = {}) {
+export async function collect({ token = process.env.GH_TOKEN, request = fetch, releasesByName } = {}) {
   const api = github(token, request);
   const inventory = (await pages(api, 'orgs/' + owner + '/repos?type=public&sort=full_name')).filter(publicRepo);
   if (!inventory.some(r => r.name === 'StartWiz')) throw new Error('Missing StartWiz in public GitHub inventory');
   const repos = [];
-  for (const repo of inventory) repos.push(await repository(api, repo.name));
+  for (const repo of inventory) repos.push(await repository(api, repo.name, releasesByName));
   return { version: 1, generatedAt: new Date().toISOString(), repos };
 }
 
