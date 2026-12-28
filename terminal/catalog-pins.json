@@ -173,35 +173,35 @@
     }
   },
   "NoteWiz": {
-    "version": "v0.2.1",
+    "version": "v0.2.2",
     "files": {
       "install.sh": {
         "sha256": "da9082062f16128d6d9e6a7c5c8c75a521758d5f3261ff9bf44f9bbfa461d35f",
         "size": 10391
       },
       "notewiz-linux-arm64.tar.gz": {
-        "sha256": "ecfda72b1f7fe3e5a6d5adf86306c2ed71fd602835b6de56859d31a2d79ad348",
-        "size": 9725210
+        "sha256": "34f454777748d684e270db8e5493e4cf05ae3cb09471a1b3b5410598984f09a3",
+        "size": 9755137
       },
       "notewiz-linux-x64.tar.gz": {
-        "sha256": "8a2d01a6b770b1f2a5de422b5cf4ea0260d0939676be2831c5885e9e647cc5c0",
-        "size": 10378611
+        "sha256": "7c6642e9ac5ab5aa8d4bba1fa77559b2db52e3b5c1378cee11c85d2cddd8e28f",
+        "size": 10397758
       },
       "notewiz-macos-apple-silicon.tar.gz": {
-        "sha256": "c57d17f490e83d7a0f38c18e113b28c15f4b581320e88655f10b36fef24ac150",
-        "size": 7484117
+        "sha256": "bae329c7258457e0b263518b61565f3839a0d614650e3564b4581d0b736a05ed",
+        "size": 7498210
       },
       "notewiz-macos-intel.tar.gz": {
-        "sha256": "e085fed62c6fc2a923c93723822348762424d07ef3d2afacd42227e88aa50950",
-        "size": 7921993
+        "sha256": "d41b7116bbf3544ac915276b51b2d82d9787941227dd65f896eb26b7d1e3e4e4",
+        "size": 7937856
       },
       "notewiz-windows-arm64-setup.exe": {
-        "sha256": "5cfcf1fda32f5e6a7dd45208c17a5ba995e0200ef12fe43b19a72605582309cd",
-        "size": 8487854
+        "sha256": "7b9e38b8e6581217963d21a2c10ff8719aed05d29708e315966d1d34849fbb08",
+        "size": 8494256
       },
       "notewiz-windows-x64-setup.exe": {
-        "sha256": "c4f97caa30f9470a8fdc6c2077549a57ff4ca37711781bf9321604d024e061d6",
-        "size": 8797964
+        "sha256": "699f9d11e85279c1f31003c8f340e339a95c6f2d0a16c6e9f3f85115c5f2adda",
+        "size": 8815778
       }
     }
   },

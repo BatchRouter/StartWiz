@@ -431,7 +431,7 @@ test('links each checked-in Scoop pin from the matching product release', async 
 test('the installer links the published manuals plus the picker and workspace guides', () => {
   for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
     const url = name === 'TermWiz' ? 'https://github.com/BatchRouter/TermWiz/blob/v0.1.3/docs/features.md'
-      : name === 'NoteWiz' ? 'https://github.com/BatchRouter/NoteWiz/blob/v0.2.1/docs/features.md'
+      : name === 'NoteWiz' ? 'https://github.com/BatchRouter/NoteWiz/blob/v0.2.2/docs/features.md'
       : name === 'LoginWiz' ? 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.0/docs/releases/0.1.0.md'
       : ['SortWiz', 'StoreWiz', 'TaskWiz', 'BootWiz', 'BuildWiz'].includes(name) ? `https://github.com/BatchRouter/${name}#readme`
         : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
