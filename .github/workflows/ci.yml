@@ -25,6 +25,11 @@ jobs:
       - run: cargo fmt --manifest-path terminal/Cargo.toml --all -- --check
       - run: cargo clippy --locked --manifest-path terminal/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --locked --manifest-path terminal/Cargo.toml --all-targets
+      - name: Install TermWiz and both per-user Linux previews in a temporary home
+        timeout-minutes: 8
+        run: |
+          cargo build --locked --manifest-path terminal/Cargo.toml
+          bash scripts/smoke-linux-picker.sh terminal/target/debug/startwiz
       - name: Test the ExeWiz installer on Linux
         run: |
           sudo apt-get update

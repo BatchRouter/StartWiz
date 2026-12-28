@@ -113,11 +113,9 @@ function productMark(name) {
 
 function renderExeWiz(product, installerAsset) {
   const { name, prerelease, processors } = product;
-  // GitHub's latest endpoint skips previews and can lead to the release list.
-  const { source, release } = productUrls(product);
-  const download = prerelease ? release : `${source}/releases/latest`;
+  const { release } = productUrls(product);
   return `            <div class="exewiz-download">
-              <a class="primary" href="${download}" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>
+              <a class="primary" href="${release}" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>
               ${prerelease ? `<p class="preview-requirements">Windows 11 on ${processors.join(' or ')}, or Linux x64.</p>` : ''}
             </div>`;
 }
@@ -162,8 +160,9 @@ function renderArtifact(product, installerAsset) {
   const { source, site, manual, release, asset } = productUrls(product);
   const links = assets.map(([label, filename], index) =>
     `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
-  const manualLink = `\n              <a href="${manual}">${name} manual</a>`;
-  const note = product.note ? `\n            <p class="preview-requirements">${escape(product.note)}</p>` : '';
+  const manualLink = product.id === 'loginwiz' ? '' : `\n              <a href="${manual}">${name} manual</a>`;
+  const recovery = product.id === 'loginwiz' ? ` <a href="${manual}">Read the recovery notes</a>` : '';
+  const note = product.note ? `\n            <p class="preview-requirements">${escape(product.note)}${recovery}</p>` : '';
   const scoop = product.scoop ? `
             <details class="options">
               <summary>Other commands<span class="visually-hidden"> for ${name} on Windows</span></summary>
@@ -207,12 +206,14 @@ function addCatalogSchema(template) {
         position: index + 1,
         item: {
           '@type': ['buildwiz', 'corewiz'].includes(product.id) ? 'SoftwareSourceCode'
+            : product.id === 'loginwiz' ? 'SoftwareApplication'
             : developerResources.includes(product) ? 'WebApplication' : 'SoftwareApplication',
           name: product.name,
           description: describe(product),
           url: productUrls(product).site,
           softwareVersion: product.version.slice(1),
-          operatingSystem: windowsPreviews.includes(product) ? [...product.processors.map((name) => `Windows 11 ${name}`), 'Linux x64']
+          operatingSystem: product.id === 'loginwiz' ? ['Windows x64', 'Linux x64']
+            : windowsPreviews.includes(product) ? [...product.processors.map((name) => `Windows 11 ${name}`), 'Linux x64']
             : product.downloads ? platforms.map(({ name }) => name) : undefined,
         },
       })),
@@ -259,6 +260,30 @@ export function renderMissing(template) {
 `;
 }
 
+function renderStartWizDownloads(version, asset) {
+  const downloads = [
+    ['Windows picker', 'startwiz-windows-x64.exe', 'startwiz-windows-arm64.exe'],
+    ['macOS picker', 'startwiz-macos-x64', 'startwiz-macos-arm64'],
+    ['Linux picker', 'startwiz-linux-x64', 'startwiz-linux-arm64'],
+    ['Linux AppImage', 'startwiz-linux-x64.AppImage', 'startwiz-linux-arm64.AppImage'],
+  ];
+  const rows = downloads.map(([label, intel, arm]) => `                  <dt>${label}</dt>
+                  <dd><a href="${asset(intel)}" aria-label="${label} for x64">x64</a>
+                    <a href="${asset(arm)}" aria-label="${label} for ARM64">${label === 'macOS picker' ? 'Apple silicon' : 'ARM64'}</a></dd>`);
+  return `              <details class="startwiz-downloads">
+                <summary>StartWiz v${version} · Standalone downloads</summary>
+                <dl>
+${rows.join('\n')}
+                  <dt>Launch scripts</dt>
+                  <dd><a href="${asset('install.ps1')}">PowerShell</a>
+                    <a href="${asset('install.sh')}">Linux and macOS</a></dd>
+                  <dt>Release files</dt>
+                  <dd><a href="${asset(`startwiz-v${version}.tar.gz`)}">Website archive</a>
+                    <a href="https://github.com/BatchRouter/StartWiz/releases/tag/v${version}">Release notes</a></dd>
+                </dl>
+              </details>`;
+}
+
 export function renderPage(template, version) {
   const { asset: installerAsset } = productUrls({ name: 'StartWiz', version: `v${version}` });
   const toolPicker = products.map(({ id, name, task }) => (
@@ -277,6 +302,7 @@ export function renderPage(template, version) {
   const substitutions = [
     ['<!-- UNIVERSAL_INSTALLER -->', () => `                <a class="primary installer-button" href="${installerAsset('StartWiz-Setup.ewz')}">Download universal installer (.ewz)</a>`],
     ['<!-- INSTALLER_SHA256 -->', () => `              <a class="installer-checksums" href="${installerAsset('SHA256SUMS')}">Installer SHA-256</a>`],
+    ['<!-- STARTWIZ_DOWNLOADS -->', () => renderStartWizDownloads(version, installerAsset)],
     ['<!-- TOOL_PICKER -->', () => toolPicker],
     ['<!-- PLATFORM_PICKER -->', () => picker],
     ['<!-- PRODUCTS -->', () => products.map((product) => renderProduct(product, installerAsset)).join('\n')],

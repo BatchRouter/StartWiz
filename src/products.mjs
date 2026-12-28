@@ -24,7 +24,7 @@ const targets = {
  * The files BuildWiz makes for an app. `archive` and `appImage` name those files for a system,
  * for apps that had other names before. `eachMac` adds a disk image for each kind of Mac.
  */
-const buildFiles = (product, { archive, appImage, eachMac = false, installScript = true } = {}) => {
+const buildFiles = (product, { archive, appImage, eachMac = false } = {}) => {
   const name = product.toLowerCase();
   archive ??= (system) => `${name}-${system}`;
   appImage ??= (system) => `${name}-${system}`;
@@ -37,7 +37,6 @@ const buildFiles = (product, { archive, appImage, eachMac = false, installScript
         ['ZIP for x64', `${archive('windows-x64')}.zip`],
         ['ZIP for ARM64', `${archive('windows-arm64')}.zip`],
       ],
-      ...(installScript ? {} : { installScript }),
     },
     macos: {
       primary: ['Universal DMG', `${name}-macos-universal.dmg`],
@@ -210,7 +209,6 @@ export const products = [
           ['CLI ZIP for x64', 'zipwiz-windows-x64-cli.zip'],
           ['CLI ZIP for ARM64', 'zipwiz-windows-arm64-cli.zip'],
         ],
-        installScript: false,
       },
       macos: {
         primary: ['Universal DMG', 'zipwiz-macos-universal.dmg'],
@@ -265,42 +263,26 @@ export const products = [
       scope: 'Installs the sortwiz command and a Start menu shortcut.',
     },
     unixInstallUrl: 'https://github.com/BatchRouter/SortWiz/releases/download/v0.1.1/install.sh',
-    downloads: buildFiles('SortWiz', { installScript: false }),
+    downloads: buildFiles('SortWiz'),
   },
   {
     id: 'term',
     name: 'TermWiz',
-    version: 'v0.1.2',
+    version: 'v0.1.3',
     task: 'Run shells side by side',
     summary: 'Open PowerShell, WSL, Bash and custom shell profiles in tabs and split panes. Search the scrollback, customize shortcuts and save workspace layouts.',
     blurb: 'Run shells in tabs and split panes',
     keywords: 'terminal emulator command prompt cmd zsh fish console rust ssh',
     related: ['exe', 'Open .ewz packages with ExeWiz'],
-    manual: 'https://github.com/BatchRouter/TermWiz/blob/v0.1.2/docs/features.md',
+    manual: 'https://github.com/BatchRouter/TermWiz/blob/v0.1.3/docs/features.md',
     checksums: 'SHA256SUMS',
-    windowsLaunch: gui(),
-    unixInstallRequirements: 'Use a POSIX shell with curl, tar and sha256sum or shasum.',
-    downloads: {
-      windows: {
-        primary: ['EWZ for ExeWiz', 'TermWiz-Setup.ewz'],
-        portable: [['ZIP for x64', 'termwiz-windows-x64.zip']],
-        installScript: false,
-        requirements: 'Windows 10 or 11 x64 with ConPTY.',
-      },
-      macos: {
-        primary: ['EWZ for ExeWiz', 'TermWiz-Setup.ewz'],
-        portable: [
-          ['Tar archive for Apple silicon', 'termwiz-macos-apple-silicon.tar.gz'],
-          ['Tar archive for Intel', 'termwiz-macos-intel.tar.gz'],
-        ],
-        requirements: 'Ad hoc signed. Gatekeeper may block the app.',
-      },
-      linux: {
-        primary: ['EWZ for ExeWiz', 'TermWiz-Setup.ewz'],
-        portable: [['Tar archive for x64', 'termwiz-linux-x64.tar.gz']],
-        requirements: 'Linux x64 with glibc 2.39 or later, a graphical session and OpenGL.',
-      },
+    scoop: {
+      package: 'termwiz',
+      architecture: 'Windows x64 or ARM64',
+      scope: 'Installs a Start menu shortcut for TermWiz.',
     },
+    unixInstallUrl: 'https://github.com/BatchRouter/TermWiz/releases/download/v0.1.3/install.sh',
+    downloads: buildFiles('TermWiz'),
   },
   {
     id: 'store',
@@ -320,7 +302,7 @@ export const products = [
       scope: 'Installs a Start menu shortcut. StoreWiz downloads ExeWiz itself if it is missing.',
     },
     unixInstallUrl: 'https://github.com/BatchRouter/StoreWiz/releases/download/v0.1.1/install.sh',
-    downloads: buildFiles('StoreWiz', { installScript: false }),
+    downloads: buildFiles('StoreWiz'),
   },
   {
     id: 'exe',
@@ -332,7 +314,11 @@ export const products = [
     keywords: 'portable app packaging runner installer windows linux macos arm64 x64 webassembly wasm lua',
     related: ['store', 'Find .ewz apps with StoreWiz'],
     checksums: 'SHA256SUMS',
-    additionalAssets: [['Offline manual', 'ExeWiz-Manual.html']],
+    additionalAssets: [
+      ['Offline manual', 'ExeWiz-Manual.html'],
+      ['Research ZIP', 'ExeWiz-Research.zip'],
+      ['EWZ setup for existing ExeWiz users', 'ExeWiz-Setup.ewz'],
+    ],
     scoop: {
       package: 'exewiz',
       architecture: 'Windows x64 or ARM64',
@@ -343,7 +329,10 @@ export const products = [
     downloads: {
       windows: {
         primary: ['Setup for x64', 'ExeWiz-0.5.5-windows-x64-setup.exe'],
-        installers: [['Setup for ARM64', 'ExeWiz-0.5.5-windows-arm64-setup.exe']],
+        installers: [
+          ['Setup for ARM64', 'ExeWiz-0.5.5-windows-arm64-setup.exe'],
+          ['PowerShell installer', 'install.ps1'],
+        ],
         portable: [
           ['ZIP for x64', 'ExeWiz-0.5.5-windows-x64.zip'],
           ['ZIP for ARM64', 'ExeWiz-0.5.5-windows-arm64.zip'],
@@ -376,6 +365,7 @@ export const products = [
   },
   {
     id: 'mcp',
+    windowsVersionFlag: '',
     name: 'McpWiz',
     version: 'v0.5.1',
     task: 'Connect an MCP client',
@@ -396,7 +386,7 @@ export const products = [
     unixInstallUrl: 'https://github.com/BatchRouter/McpWiz/releases/download/v0.5.1/install.sh',
     unixVersionFlag: '',
     unixInstallRequirements: 'Use a POSIX shell with curl, tar, and sha256sum or shasum.',
-    downloads: buildFiles('McpWiz', { archive: (system) => `mcpwiz-0.5.1-${targets[system]}`, installScript: false }),
+    downloads: buildFiles('McpWiz', { archive: (system) => `mcpwiz-0.5.1-${targets[system]}` }),
   },
   archiveRelease({
     id: 'disk',
@@ -459,7 +449,7 @@ export const products = [
     windowsLaunch: cli('grepwiz'),
     scoop: { package: 'grepwiz', architecture: 'Windows x64 or ARM64' },
     research: [
-      ['Search benchmarks', 'https://github.com/BatchRouter/GrepWiz/tree/v0.1.1/benchmarks'],
+      ['Search benchmarks', 'https://github.com/BatchRouter/GrepWiz/tree/v0.3.1/benchmarks'],
     ],
   }),
   archiveRelease({
@@ -473,7 +463,7 @@ export const products = [
     windowsLaunch: cli('hashwiz'),
     scoop: { package: 'hashwiz', architecture: 'Windows x64 or ARM64' },
     research: [
-      ['Hashing benchmarks', 'https://github.com/BatchRouter/HashWiz/tree/v0.1.1/benchmarks'],
+      ['Hashing benchmarks', 'https://github.com/BatchRouter/HashWiz/tree/v0.3.1/benchmarks'],
     ],
   }),
   archiveRelease({
@@ -487,7 +477,7 @@ export const products = [
     windowsLaunch: cli('watchwiz'),
     scoop: { package: 'watchwiz', architecture: 'Windows x64 or ARM64' },
     research: [
-      ['Event latency benchmarks', 'https://github.com/BatchRouter/WatchWiz/tree/v0.1.1/bench'],
+      ['Event latency benchmarks', 'https://github.com/BatchRouter/WatchWiz/tree/v0.3.1/bench'],
     ],
   }),
   archiveRelease({
@@ -501,7 +491,7 @@ export const products = [
     windowsLaunch: cli('benchwiz'),
     scoop: { package: 'benchwiz', architecture: 'Windows x64 or ARM64' },
     research: [
-      ['Timing measurements', 'https://github.com/BatchRouter/BenchWiz/tree/v0.1.1/research/startup-and-io'],
+      ['Timing measurements', 'https://github.com/BatchRouter/BenchWiz/tree/v0.5.1/research/startup-and-io'],
     ],
   }),
   archiveRelease({
@@ -561,6 +551,8 @@ const windowsPreview = ({ setup = true, ...product }) => ({
     ['Linux x64 AppImage', `${product.name.toLowerCase()}-linux-x64.AppImage`],
     ['Linux x64 tar.gz', `${product.name}-linux-x64.tar.gz`],
     ['EWZ for ExeWiz', `${product.name}-Setup.ewz`],
+    ['Windows PowerShell installer', 'install.ps1'],
+    ['Linux x64 install script', 'install.sh'],
   ] : [
     ['Windows 11 x64 ZIP', `${product.name}-windows-x64.zip`],
     ['Linux x64 DEB', 'shellwiz-linux-x64.deb'],
@@ -613,7 +605,25 @@ export const windowsPreviews = [
   }),
 ];
 
+// Test packages for developers. Keep them out of the automatic installers.
 export const developerResources = [{
+  id: 'loginwiz',
+  name: 'LoginWiz',
+  version: 'v0.1.0',
+  summary: 'Test a Linux lock screen and greeter or an extra Windows sign-in method in a disposable virtual machine.',
+  note: 'Experimental. A setup error can lock you out. Take a VM snapshot, keep the original sign-in method and read the recovery notes first.',
+  keywords: 'developer login logon sign in prototype test authentication lock screen windows linux',
+  guide: '',
+  site: 'https://github.com/BatchRouter/LoginWiz',
+  manual: 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.0/docs/releases/0.1.0.md',
+  checksums: 'SHA256SUMS',
+  prerelease: true,
+  assets: [
+    ['Linux x64 greeter DEB', 'loginwiz-linux-x64.deb'],
+    ['Linux x64 lock screen archive', 'loginwiz-linux-x64.tar.gz'],
+    ['Windows x64 provider ZIP', 'loginwiz-windows-x64.zip'],
+  ],
+}, {
   id: 'buildwiz',
   name: 'BuildWiz',
   version: 'v1.8.0',
