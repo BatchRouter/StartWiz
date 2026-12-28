@@ -28,12 +28,12 @@
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="StartWiz installers, archives and SHA-256 manifests for Windows, macOS and Linux.">
+    <meta property="og:image:alt" content="Find the right Wiz tool. Browse open-source tools for Windows, macOS and Linux.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="StartWiz | Install the Wiz tools">
     <meta name="twitter:description" content="Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.">
     <meta name="twitter:image" content="https://batchrouter.github.io/StartWiz/assets/social-card.png">
-    <meta name="twitter:image:alt" content="StartWiz installers, archives and SHA-256 manifests for Windows, macOS and Linux.">
+    <meta name="twitter:image:alt" content="Find the right Wiz tool. Browse open-source tools for Windows, macOS and Linux.">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -73,21 +73,50 @@
         <div class="shell">
           <div class="installer-hero" id="installer">
             <div class="intro-copy">
-              <h1 id="intro-title">Download the Wiz tools</h1>
-              <p>Choose your tools in StartWiz. It downloads the native packages for your computer after you confirm.</p>
+              <h1 id="intro-title">Download the <span>Wiz tools</span></h1>
+              <p>Pick one tool or several. StartWiz checks each download before installing it on your computer.</p>
               <p class="installer-platforms">Windows, macOS and Linux, on x64 and ARM64</p>
               <div class="intro-actions">
 <!-- UNIVERSAL_INSTALLER -->
                 <a class="catalog-button" href="#downloads">Browse individual downloads</a>
               </div>
               <p class="installer-help" id="installer-help">Open the file with the <a href="https://batchrouter.github.io/ExeWiz/#download">ExeWiz launcher</a>. You’ll need an internet connection. Available tools vary by system.</p>
-<!-- INSTALLER_SHA256 -->
-<!-- STARTWIZ_DOWNLOADS -->
             </div>
-            <div class="installer-art">
-              <img src="./assets/startwiz.svg" width="192" height="192" alt="">
+            <div class="installer-art" aria-hidden="true">
+              <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="stars" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <circle cx="12" cy="12" r="1" fill="#eed78e" opacity=".23"/>
+                  </pattern>
+                  <radialGradient id="sky">
+                    <stop stop-color="#f8c74d" stop-opacity=".21"/>
+                    <stop offset="1" stop-color="#f8c74d" stop-opacity="0"/>
+                  </radialGradient>
+                  <path id="spark" d="M0 -8 Q1 -1 7 0 Q1 1 0 8 Q-1 1 -7 0 Q-1 -1 0 -8" fill="#ffe392"/>
+                </defs>
+                <ellipse cx="240" cy="150" rx="240" ry="150" fill="url(#stars)"/>
+                <ellipse cx="240" cy="150" rx="202" ry="150" fill="url(#sky)"/>
+                <g transform="rotate(-19 240 150)" stroke="#f8d987">
+                  <ellipse cx="240" cy="150" rx="216" ry="99" opacity=".2"/>
+                  <ellipse cx="240" cy="150" rx="180" ry="76" stroke-dasharray="6 7" opacity=".7"/>
+                </g>
+                <path d="M12 173C60 173 117 124 90 107C61 89 43 159 154 162S320 59 423 53" stroke="#f8d987" stroke-width="1.5" stroke-dasharray="5 7"/>
+                <use href="#spark" x="143" y="46"/>
+                <use href="#spark" x="320" y="252"/>
+                <use href="#spark" x="446" y="144"/>
+                <use href="#spark" x="110" y="200"/>
+                <image href="./assets/searchwiz-mark.svg" x="27" y="193" width="56" height="56" transform="rotate(-12 55 221)"/>
+                <image href="./assets/spacewiz-mark.svg" x="167" y="244" width="45" height="45" transform="rotate(10 190 266)"/>
+                <image href="./assets/zipwiz-mark.svg" x="181" y="12" width="40" height="40" transform="rotate(-9 201 32)"/>
+                <image href="./assets/copywiz-mark.svg" x="368" y="182" width="52" height="52" transform="rotate(12 394 208)"/>
+                <image href="./assets/diskwiz-mark.svg" x="395" y="28" width="54" height="54" transform="rotate(9 422 55)"/>
+                <image href="./assets/startwiz.svg" x="155" y="60" width="175" height="175"/>
+              </svg>
             </div>
           </div>
+          <div class="installer-options">
+<!-- INSTALLER_SHA256 -->
+<!-- STARTWIZ_DOWNLOADS -->
           <details class="terminal" id="terminal">
             <summary>Install from the terminal</summary>
             <div class="terminal-commands">
@@ -120,20 +149,24 @@
             </div>
             <p class="terminal-keys">Use the arrow keys to move, <kbd>Space</kbd> to mark tools, <kbd>Enter</kbd> to review and <kbd>Y</kbd> to install. Press <kbd>Esc</kbd> to go back or cancel.</p>
           </details>
+          </div>
           <div class="intro-links">
             <a href="#verify">Verify a download</a>
-            <a href="#product-mcp">Connect an MCP client</a>
+            <a href="#product-mcp">MCP setup</a>
             <a href="https://batchrouter.github.io/DocWiz/">Read the DocWiz manuals</a>
-            <a href="#windows-previews">Desktop previews</a>
-            <a href="#developer-resources">Developer resources</a>
           </div>
         </div>
       </section>
       <section class="shell downloads" aria-labelledby="downloads">
         <div class="download-header">
-          <div>
-            <h2 id="downloads" tabindex="-1">Downloads</h2>
-            <p>Choose your system to see native installers, portable archives and install scripts. Check the version and processor before downloading.</p>
+          <h2 id="downloads" tabindex="-1">Downloads</h2>
+          <div class="catalog-search" role="search" aria-label="Tool catalog" hidden>
+            <label for="tool-query">Find a tool by name or task</label>
+            <div class="query-field">
+              <input id="tool-query" type="search" placeholder="Try disk space or duplicate files" aria-controls="catalog-products catalog-previews catalog-resources" autocomplete="off">
+              <button id="catalog-clear" type="button" hidden>Clear</button>
+            </div>
+            <p id="catalog-status" role="status"></p>
           </div>
           <fieldset class="platform-picker">
             <legend>Operating system</legend>
@@ -142,18 +175,13 @@
             </div>
           </fieldset>
         </div>
-        <div class="catalog-search" role="search" aria-label="Tool catalog" hidden>
-          <label for="tool-query">Find a tool by name or task</label>
-          <input id="tool-query" type="search" placeholder="Try disk space or duplicate files" aria-controls="catalog-products catalog-previews catalog-resources" autocomplete="off">
-          <p id="catalog-status" role="status"></p>
-        </div>
-        <details class="tool-picker">
-          <summary>Jump to a tool by task</summary>
+        <nav class="tool-picker" aria-label="Browse by task">
           <ul>
 <!-- TOOL_PICKER -->
           </ul>
-        </details>
-        <div class="products" id="catalog-products">
+        </nav>
+        <p class="package-help">Expand packages for installers, portable archives and scripts. Check the version and processor before downloading.</p>
+        <div id="catalog-products">
 <!-- PRODUCTS -->
         </div>
         <section class="catalog-group" aria-labelledby="windows-previews">
