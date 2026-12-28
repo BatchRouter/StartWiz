@@ -70,6 +70,8 @@ const directoryGroups = {
 };
 
 test('links every task to its group and shows each release once with or without JavaScript', () => {
+  assert.match(page, /<details id="category-picker">\s*<summary>Categories<\/summary>\s*<nav class="tool-picker"/);
+  assert.doesNotMatch(page, /class="package-help"/);
   const nav = page.match(/<nav class="tool-picker"[^>]*>([\s\S]+?)<\/nav>/)[1];
   assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id), Object.keys(directoryGroups));
   const groups = [...page.matchAll(/<section class="catalog-group" aria-labelledby="([^"]+)">([\s\S]+?)<\/section>/g)];
