@@ -653,14 +653,14 @@ export const developerResources = [{
 }, {
   id: 'docwiz',
   name: 'DocWiz',
-  version: 'v0.2.2',
+  version: 'v0.2.3',
   summary: 'Find install steps, examples and manuals for the Wiz suite. Keep the offline ZIP for use without a connection.',
   keywords: 'docs documentation manuals guides help offline mcp clients',
   guide: '',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Offline manuals ZIP', 'docwiz-v0.2.2.zip'],
+    ['Offline manuals ZIP', 'docwiz-v0.2.3.zip'],
     ['Open manuals with ExeWiz', 'DocWiz-Setup.ewz'],
   ],
 }, {
