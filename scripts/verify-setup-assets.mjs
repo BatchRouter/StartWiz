@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { filenames } from './launchers.mjs';
 
 // Pages should only expose package buttons after the whole installer set is available.
 export function verifySetupAssets(release, products, manifest) {
@@ -18,12 +19,16 @@ export function verifySetupAssets(release, products, manifest) {
     if (!match || listed.has(match[2])) throw new Error('Invalid or duplicate SHA256SUMS entry');
     listed.set(match[2], match[1]);
   }
+  for (const file of [...filenames, 'install.ps1', 'install.sh', 'startwiz-linux-x64.AppImage',
+    'startwiz-linux-arm64.AppImage', `startwiz-${release.tag_name}.tar.gz`]) {
+    expected.add(file);
+  }
   for (const name of expected) {
     const asset = assets.get(name);
     if (!asset || asset.browser_download_url !== base + name || asset.state !== 'uploaded'
         || !Number.isSafeInteger(asset.size) || asset.size <= 0 || !listed.has(name)
         || asset.digest !== 'sha256:' + listed.get(name)) {
-      throw new Error('Missing or inconsistent ExeWiz installer ' + name);
+      throw new Error('Missing or inconsistent StartWiz download ' + name);
     }
   }
 }

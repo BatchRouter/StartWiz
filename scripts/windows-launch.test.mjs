@@ -10,7 +10,6 @@ test('only the PowerShell-installed and portable command-line tools are put on P
     products.filter((product) => product.windowsLaunch).map((product) => [product.name, product.windowsLaunch]),
   );
   assert.deepEqual(launches, {
-    TermWiz: { kind: 'gui' },
     McpWiz: { kind: 'cli', command: 'mcpwiz', legacyDir: 'McpWiz' },
     DiskWiz: { kind: 'cli', command: 'diskwiz' },
     ApiWiz: { kind: 'cli', command: 'apiwiz' },
@@ -37,6 +36,6 @@ test('the generated Rust catalog carries the same launch data', () => {
   const byName = new Map(launches);
   assert.equal(byName.get('McpWiz'), 'Launch::Cli { command: "mcpwiz", legacy_dir: Some("McpWiz") }');
   assert.equal(byName.get('GrepWiz'), 'Launch::Cli { command: "grepwiz", legacy_dir: None }');
-  for (const name of ['TermWiz', 'ShellWiz', 'FileWiz', 'KeyWiz']) assert.equal(byName.get(name), 'Launch::Gui');
-  for (const name of ['SpaceWiz', 'SearchWiz', 'CopyWiz', 'ZipWiz']) assert.equal(byName.get(name), 'Launch::None');
+  for (const name of ['ShellWiz', 'FileWiz', 'KeyWiz']) assert.equal(byName.get(name), 'Launch::Gui');
+  for (const name of ['SpaceWiz', 'SearchWiz', 'CopyWiz', 'ZipWiz', 'TermWiz']) assert.equal(byName.get(name), 'Launch::None');
 });

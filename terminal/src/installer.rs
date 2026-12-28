@@ -145,13 +145,17 @@ fn windows_preview_available(_: bool) -> bool {
     false
 }
 
+fn preview_blocked(release: &Release, os: &str, windows_11: bool) -> bool {
+    release.preview && os == "windows" && !windows_11
+}
+
 fn compatible(
     os: &str,
     arch: &str,
-    include_previews: bool,
+    windows_11: bool,
 ) -> impl Iterator<Item = (&'static Release, &'static Recipe)> {
     RELEASES.iter().filter_map(move |release| {
-        if release.preview && !include_previews {
+        if preview_blocked(release, os, windows_11) {
             return None;
         }
         let recipe = release
@@ -179,7 +183,7 @@ fn catalog_for(hide_console: bool) -> Vec<Tool> {
     )
 }
 
-fn catalog_on(os: &str, arch: &str, include_previews: bool) -> Vec<Tool> {
+fn catalog_on(os: &str, arch: &str, windows_11: bool) -> Vec<Tool> {
     RELEASES
         .iter()
         .map(|release| {
@@ -187,16 +191,19 @@ fn catalog_on(os: &str, arch: &str, include_previews: bool) -> Vec<Tool> {
                 .recipes
                 .iter()
                 .find(|r| r.os == os && r.arch == arch);
-            let unavailable =
-                if release.recipes.iter().all(|r| r.os == "windows") && os != "windows" {
-                    Some("Windows only")
-                } else if recipe.is_none() {
-                    Some("Not built for this processor")
-                } else if release.preview && !include_previews {
-                    Some("Needs Windows 11")
+            let unavailable = if release.preview && recipe.is_none() {
+                if release.id == "shellwiz" {
+                    Some("Windows 11 x64 setup, Linux x64 on website")
                 } else {
-                    None
-                };
+                    Some("Needs Windows 11 or Linux x64")
+                }
+            } else if recipe.is_none() {
+                Some("Not built for this processor")
+            } else if preview_blocked(release, os, windows_11) {
+                Some("Needs Windows 11")
+            } else {
+                None
+            };
             Tool {
                 id: release.id,
                 name: release.name,
@@ -758,6 +765,7 @@ mod tests {
                     "CopyWiz",
                     "ZipWiz",
                     "SortWiz",
+                    "TermWiz",
                     "StoreWiz",
                     "ExeWiz",
                     "McpWiz",
@@ -772,10 +780,31 @@ mod tests {
                 ]
             );
         }
-        assert_eq!(compatible("linux", "x86_64", true).count(), 17);
+        assert_eq!(compatible("linux", "x86_64", false).count(), 19);
         assert_eq!(compatible("macos", "aarch64", true).count(), 17);
         assert_eq!(compatible("macos", "x86_64", true).count(), 17);
         assert!(compatible("windows", "x86", true).next().is_none());
+    }
+
+    #[test]
+    fn linux_previews_use_the_tagged_user_installer_only_on_x64() {
+        let previews = compatible("linux", "x86_64", false)
+            .filter(|(release, _)| release.preview)
+            .map(|(release, recipe)| {
+                assert!(matches!(recipe.method, Method::Shell("--version")));
+                assert_eq!(recipe.file, "install.sh");
+                assert!(release.version.starts_with('v'));
+                release.name
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(previews, ["FileWiz", "KeyWiz"]);
+        for (os, arch) in [
+            ("linux", "aarch64"),
+            ("macos", "aarch64"),
+            ("macos", "x86_64"),
+        ] {
+            assert!(compatible(os, arch, false).all(|(release, _)| !release.preview));
+        }
     }
 
     #[test]
@@ -786,14 +815,23 @@ mod tests {
                 .filter_map(|tool| Some((tool.name, tool.unavailable?)))
                 .collect()
         };
-        for (os, arch) in [("linux", "x86_64"), ("macos", "aarch64")] {
-            assert_eq!(catalog_on(os, arch, true).len(), RELEASES.len());
+        assert_eq!(catalog_on("linux", "x86_64", false).len(), RELEASES.len());
+        assert_eq!(
+            reasons("linux", "x86_64", false),
+            [("ShellWiz", "Windows 11 x64 setup, Linux x64 on website")]
+        );
+        for (os, arch) in [
+            ("linux", "aarch64"),
+            ("macos", "aarch64"),
+            ("macos", "x86_64"),
+        ] {
+            assert_eq!(catalog_on(os, arch, false).len(), RELEASES.len());
             assert_eq!(
-                reasons(os, arch, true),
+                reasons(os, arch, false),
                 [
-                    ("ShellWiz", "Windows only"),
-                    ("FileWiz", "Windows only"),
-                    ("KeyWiz", "Windows only"),
+                    ("ShellWiz", "Windows 11 x64 setup, Linux x64 on website"),
+                    ("FileWiz", "Needs Windows 11 or Linux x64"),
+                    ("KeyWiz", "Needs Windows 11 or Linux x64"),
                 ]
             );
         }
@@ -805,7 +843,7 @@ mod tests {
                 .all(|(_, reason)| *reason == "Needs Windows 11")
         );
         let arm = catalog_on("windows", "aarch64", true);
-        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 18);
+        assert_eq!(arm.iter().filter(|tool| tool.available()).count(), 19);
         assert!(
             arm.iter()
                 .all(|tool| tool.available() != tool.action.is_empty())
@@ -858,7 +896,7 @@ mod tests {
                 ("TaskWiz", None),
             ]
         );
-        assert_eq!(apps, ["TermWiz", "ShellWiz", "FileWiz", "KeyWiz"]);
+        assert_eq!(apps, ["ShellWiz", "FileWiz", "KeyWiz"]);
         // An installer that already handles PATH and the Start menu is left alone.
         for name in [
             "ZipWiz",
@@ -866,6 +904,7 @@ mod tests {
             "SearchWiz",
             "CopyWiz",
             "SortWiz",
+            "TermWiz",
             "StoreWiz",
             "BootWiz",
             "ExeWiz",

@@ -97,14 +97,16 @@ static RELEASES: &[Release] = &[
         blurb: "Run shells in tabs and split panes",
         summary: "Open PowerShell, WSL, Bash and custom shell profiles in tabs and split panes. Search the scrollback, customize shortcuts and save workspace layouts.",
         repository: "https://github.com/BatchRouter/TermWiz",
-        version: "v0.1.2",
+        version: "v0.1.3",
         preview: false,
-        launch: Launch::Gui,
+        launch: Launch::None,
         recipes: &[
-            Recipe::new("windows", "x86_64", Method::Portable("termwiz.exe"), "termwiz-windows-x64.zip", 7694051, "48cb93ea2156bc4c12cd6e9f80c32ddfe9099b1fb6d25620cd515b515b2ffaf2"),
-            Recipe::new("macos", "x86_64", Method::Shell("--version"), "install.sh", 10594, "b0c7d528431bf449613c897eeefce8d9aa4393dbb6670acd4ef4a090fd03e8df"),
-            Recipe::new("macos", "aarch64", Method::Shell("--version"), "install.sh", 10594, "b0c7d528431bf449613c897eeefce8d9aa4393dbb6670acd4ef4a090fd03e8df"),
-            Recipe::new("linux", "x86_64", Method::Shell("--version"), "install.sh", 10594, "b0c7d528431bf449613c897eeefce8d9aa4393dbb6670acd4ef4a090fd03e8df"),
+            Recipe::new("windows", "x86_64", Method::Setup, "termwiz-windows-x64-setup.exe", 7357192, "f9118f1851ef9f3bfee94deb391bd82262702e9486c5f5dd22a207ed91b5dcbf"),
+            Recipe::new("windows", "aarch64", Method::Setup, "termwiz-windows-arm64-setup.exe", 7104193, "ce719d00dd1e14cd2fd6b02e3db4ff6aec3221a821e15594221649a6c1131f39"),
+            Recipe::new("macos", "x86_64", Method::Shell("--version"), "install.sh", 10391, "4f92eba586c69d62f07258a6466864b2f63d8b3e897ba905c598cdec9995eabc"),
+            Recipe::new("macos", "aarch64", Method::Shell("--version"), "install.sh", 10391, "4f92eba586c69d62f07258a6466864b2f63d8b3e897ba905c598cdec9995eabc"),
+            Recipe::new("linux", "x86_64", Method::Shell("--version"), "install.sh", 10391, "4f92eba586c69d62f07258a6466864b2f63d8b3e897ba905c598cdec9995eabc"),
+            Recipe::new("linux", "aarch64", Method::Shell("--version"), "install.sh", 10391, "4f92eba586c69d62f07258a6466864b2f63d8b3e897ba905c598cdec9995eabc"),
         ],
     },
     Release {
@@ -330,6 +332,7 @@ static RELEASES: &[Release] = &[
         recipes: &[
             Recipe::new("windows", "x86_64", Method::Portable("FileWiz.exe"), "FileWiz-windows-x64.zip", 7150449, "4d5fd574619a14f6fae45e46ec6053286d279ce84afd6d2b21e1e24695c95c11"),
             Recipe::new("windows", "aarch64", Method::Portable("FileWiz.exe"), "FileWiz-windows-arm64.zip", 6811657, "63a0af742e239f90f14ec0f3cac8423fc5d95ff6b4b1902b6ac2912b70800e50"),
+            Recipe::new("linux", "x86_64", Method::Shell("--version"), "install.sh", 8361, "b24b54e616917b5cd47a7bbad00dfc01776bd0944b3bda21a04bfa6c3c7308db"),
         ],
     },
     Release {
@@ -344,6 +347,7 @@ static RELEASES: &[Release] = &[
         recipes: &[
             Recipe::new("windows", "x86_64", Method::Portable("KeyWiz.exe"), "KeyWiz-windows-x64.zip", 6428183, "6c507a48ef26135adbe30264bd6af232df822eee7fb3fed9d1353af03a11b362"),
             Recipe::new("windows", "aarch64", Method::Portable("KeyWiz.exe"), "KeyWiz-windows-arm64.zip", 6135547, "3eb36b25cd81b149e030d23f5f816830c6e0e14e9867f2a0d71d2f241ee70765"),
+            Recipe::new("linux", "x86_64", Method::Shell("--version"), "install.sh", 8349, "6314e1f174fce0db4b23187cf89de71fe675013b1c0c0ce4a576d01da5012b62"),
         ],
     },
 ];

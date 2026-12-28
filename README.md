@@ -6,19 +6,19 @@
 
 ### Universal installer
 
-[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.21/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.21/SHA256SUMS)
+[Download StartWiz-Setup.ewz](https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz) · [Installer SHA-256](https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS)
 
 Open the file with the [ExeWiz launcher](https://batchrouter.github.io/ExeWiz/#download). You’ll need an internet connection. StartWiz supports Windows, macOS and Linux on x64 and ARM64. Available tools vary by system. You can also use the [native downloads](https://batchrouter.github.io/StartWiz/#downloads).
 
-Choose a tool, review its version and confirm the installation. StartWiz downloads the package or the tool's own install script and verifies its SHA-256 checksum. An install script checks its download against the checksum list from the same release. GitHub allows updates to published releases for ExeWiz, TaskWiz and TermWiz. StartWiz pins the file it downloads directly. If that file is a script, its later downloads and the release checksum list could change together. Each tool’s own downloads are on its GitHub releases page, linked from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads). For the Windows previews, FileWiz and KeyWiz support Windows 11 x64 and ARM64, and ShellWiz supports Windows 11 x64. The website also links Linux x64 preview packages for manual setup. Read the release notes before installing a preview.
+Choose a tool, review its version and confirm the installation. StartWiz downloads the package or the tool's own install script and verifies its SHA-256 checksum. An install script checks its download against the checksum list from the same release. GitHub allows updates to published releases for ExeWiz, TaskWiz and TermWiz. StartWiz pins the file it downloads directly. If that file is a script, its later downloads and the release checksum list could change together. Each tool’s own downloads are on its GitHub releases page, linked from the [download catalog](https://batchrouter.github.io/StartWiz/#downloads). For the Windows previews, FileWiz and KeyWiz support Windows 11 x64 and ARM64, and ShellWiz supports Windows 11 x64. On Linux x64, StartWiz offers FileWiz and KeyWiz as previews. Use the manual packages on the website for ShellWiz. Read the release notes before installing a preview.
 
 <p align="center"><img src="docs/media/startwiz-setup.png" width="500" alt="StartWiz Setup lists every Wiz tool with a checkbox, a short description and a GitHub link. Two tools are ticked."></p>
 
-Under **I want these tools**, tick every tool you want and review them together. Each row has a short description built into StartWiz and a **GitHub** link to the tool’s repository. Tools your system can’t run stay in the list, disabled, with the reason: ShellWiz, FileWiz and KeyWiz show **Windows only** on macOS and Linux. StartWiz installs the ticked tools one at a time and shows each tool’s progress. If one fails, the rest still install, and **Review and retry failed** ticks only the tools that failed.
+Under **I want these tools**, tick every tool you want and review them together. Each row has a short description built into StartWiz and a **GitHub** link to the tool’s repository. Tools your system can’t run stay in the list, disabled, with the reason: FileWiz and KeyWiz need Windows 11 or Linux x64. ShellWiz setup needs Windows 11 x64. StartWiz installs the ticked tools one at a time and shows each tool’s progress. If one fails, the rest still install, and **Review and retry failed** ticks only the tools that failed.
 
 ### Linux AppImage
 
-Download StartWiz for [x64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.21/startwiz-linux-x64.AppImage) or [ARM64](https://github.com/BatchRouter/StartWiz/releases/download/v0.2.21/startwiz-linux-arm64.AppImage), make the file executable with `chmod +x` and open it. You don't need the ExeWiz launcher. Run `./startwiz-linux-x64.AppImage startwiz` for the terminal picker. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument. AppImage tools such as [AppManager](https://github.com/kem-a/AppManager) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it to the latest release.
+Download StartWiz for [x64](https://github.com/BatchRouter/StartWiz/releases/latest/download/startwiz-linux-x64.AppImage) or [ARM64](https://github.com/BatchRouter/StartWiz/releases/latest/download/startwiz-linux-arm64.AppImage), make the file executable with `chmod +x` and open it. You don't need the ExeWiz launcher. Run `./startwiz-linux-x64.AppImage startwiz` for the terminal picker. If your system has no FUSE, add `--appimage-extract-and-run` as the first argument. AppImage tools such as [AppManager](https://github.com/kem-a/AppManager) and [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can update it to the latest release.
 
 ### Terminal picker
 
@@ -50,7 +50,7 @@ For example, select **Linux** on an x64 Debian or Ubuntu system, choose **DEB fo
 
 ### Terminal options
 
-The commands above download a temporary StartWiz picker, verify its SHA-256, and remove it when you exit. Only the tools you confirm are installed. The menu lists every Wiz tool and disables the ones your operating system or CPU can’t run. The picker labels Windows 11 previews. If one tool fails, the picker installs the rest and lists the failures at the end. Windows McpWiz and previews are portable and print the folder to open.
+The commands above download a temporary StartWiz picker, verify its SHA-256, and remove it when you exit. Only the tools you confirm are installed. The menu lists the supported tools and marks previews. It disables tools that your operating system or CPU cannot run. If one tool fails, the picker installs the rest and lists the failures at the end. On Windows, McpWiz and the desktop previews are portable and print the folder to open.
 
 For repeat use, download the [standalone picker](https://github.com/BatchRouter/StartWiz/releases/latest) and compare its SHA-256 with the release manifest. Choose x64 or ARM64 for your OS. On macOS and Linux, make the file executable with `chmod +x` and run it from its folder. These examples assume the binary is on your PATH as `startwiz`.
 
@@ -112,14 +112,14 @@ Select **GitHub Actions** as the Pages source in the repository settings. The Pa
 
 Refresh the terminal recipes with `node scripts/terminal-catalog.mjs --refresh ProductName` when changing a product pin. Omit the product name to refresh all installable products, or use `--generate` to update the Rust catalog from existing pins after a wording change. Both setup front ends read each tool’s `summary`, its picker `blurb` (40 characters at most) and its repository link from that generated catalog, so they show descriptions without a network connection. Review the asset digests and generated Rust data. Keep the launcher URLs, `package.json`, and `terminal/Cargo.toml` on the same release version.
 
-Tag the reviewed `main` commit to build the six terminal pickers and six desktop setup binaries. The release workflow checks each native binary, then uses the pinned [ExeWiz packager](https://github.com/BatchRouter/ExeWiz) to build `StartWiz-Setup.ewz`, the one installer for every tool. All installers, terminal pickers, launch scripts and the site archive are listed in `SHA256SUMS`.
+Tag the reviewed `main` commit to build the six terminal pickers and six desktop setup binaries. The release workflow checks each native binary, then uses the pinned [ExeWiz packager](https://github.com/BatchRouter/ExeWiz) to build `StartWiz-Setup.ewz`, the installer for all supported apps. All installers, terminal pickers, launch scripts and the site archive are listed in `SHA256SUMS`.
 
 After the immutable release is public, run the Pages workflow on `main`. It checks the package list, checksums and launcher bytes against the release before deploying.
 
 To reproduce the release files, put the six terminal binaries and two Linux AppImages in `release/` and the desktop binaries in `setup-binaries/`. Name each desktop binary `startwiz-setup-{windows,linux,macos}-{x64,arm64}` with an additional `.exe` on Windows. Use GNU tar and the same ExeWiz revision as the release workflow.
 
 ```sh
-EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.21 setup-binaries
+EWIZ=/path/to/ewiz bash scripts/package-site.sh v0.2.22 setup-binaries
 ```
 
 To see changes in the window while you write them, use [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) from CoreWiz.

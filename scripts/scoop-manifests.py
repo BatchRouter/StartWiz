@@ -116,6 +116,8 @@ for repo, description, commands, app, archive, prerelease in (
      ["sortwiz.exe"], "sortwiz.exe", "sortwiz-windows-{cpu}.zip", False),
     ("BootWiz", "Write and verify disk images on USB drives and memory cards.",
      [], "bootwiz.exe", "bootwiz-windows-{cpu}.zip", False),
+    ("TermWiz", "Run multiple shells in tabs and split panes.",
+     [], "termwiz.exe", "termwiz-windows-{cpu}.zip", False),
     ("StoreWiz", "Find an app, install it with one click and keep it up to date.",
      [], "storewiz.exe", "storewiz-windows-{cpu}.zip", False),
     ("ExeWiz", "Run, install and build apps packed in one .ewz file.",

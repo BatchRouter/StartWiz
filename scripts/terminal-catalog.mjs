@@ -35,7 +35,6 @@ function stableRecipe(product, [os, arch, label, target]) {
   const lower = name.toLowerCase();
   const arm64 = arch === 'aarch64';
   const windows = os === 'windows';
-  if (name === 'TermWiz' && arm64 && os !== 'macos') return null;
 
   let payload;
   let kind;
@@ -53,13 +52,7 @@ function stableRecipe(product, [os, arch, label, target]) {
   } else if (name === 'SearchWiz') {
     payload = windows ? `searchwiz-windows-${label}-setup.exe`
       : os === 'linux' ? `searchwiz-linux-${label}.tar.gz` : `searchwiz-macos-${label}.dmg`;
-  } else if (name === 'TermWiz') {
-    payload = windows ? 'termwiz-windows-x64.zip' : `termwiz-${os}-${label}.tar.gz`;
-    if (windows) {
-      kind = 'Portable';
-      detail = 'termwiz.exe';
-    }
-  } else if (['SortWiz', 'StoreWiz', 'BootWiz'].includes(name)) {
+  } else if (['SortWiz', 'StoreWiz', 'BootWiz', 'TermWiz'].includes(name)) {
     payload = windows ? `${lower}-windows-${label}-setup.exe` : `${lower}-${os}-${label}.tar.gz`;
     if (windows) kind = 'Setup';
   } else if (name === 'ExeWiz') {
@@ -93,7 +86,16 @@ const catalog = [
   })),
   ...windowsPreviews.map((product) => ({
     ...product,
-    recipes: targets.filter(([os]) => os === 'windows').flatMap(([os, arch, label]) => {
+    recipes: targets.flatMap(([os, arch, label]) => {
+      // ShellWiz replaces a desktop session. Only FileWiz and KeyWiz ship a per-user Linux installer.
+      if (os === 'linux' && arch === 'x86_64' && ['FileWiz', 'KeyWiz'].includes(product.name)) {
+        const payload = `${product.name}-linux-x64.tar.gz`;
+        for (const file of ['install.sh', payload]) {
+          if (!product.assets.some(([, name]) => name === file)) throw new Error(`${product.name} is missing ${file}`);
+        }
+        return [{ os, arch, kind: 'Shell', detail: '--version', file: 'install.sh', payload }];
+      }
+      if (os !== 'windows') return [];
       const file = `${product.name}-windows-${label}.zip`;
       if (!product.assets.some(([, name]) => name === file)) return [];
       return [{ os, arch, kind: 'Portable', detail: `${product.name}.exe`, file, payload: file }];
