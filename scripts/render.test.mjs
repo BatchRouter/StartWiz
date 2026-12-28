@@ -7,42 +7,28 @@ import { productUrls, renderMissing, renderPage } from './render.mjs';
 import { verify } from './verify-downloads.mjs';
 
 const template = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
-const { version: startWizVersion } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-const page = renderPage(template, startWizVersion);
-const startWiz = productUrls({ name: 'StartWiz', version: `v${startWizVersion}` });
+const page = renderPage(template);
 const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
 
-test('leads with the versioned universal installer and keeps both terminal commands', async () => {
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
-  const firstSection = readme.split('## Install\n')[1].split('\n## ')[0];
+test('offers StoreWiz as the installer and keeps only an archive link to old pickers', () => {
   const intro = page.slice(page.indexOf('<h1 id="intro-title">'), page.indexOf('<section class="shell downloads"'));
-  const installerUrl = startWiz.asset('StartWiz-Setup.ewz');
-  const installerLink = intro.indexOf(`href="${installerUrl}"`);
-  assert.ok(installerLink >= 0);
-  assert.ok(installerLink < intro.indexOf('id="terminal"'));
-  const installerPage = 'https://github.com/BatchRouter/StartWiz/releases/latest/download/StartWiz-Setup.ewz';
-  assert.ok(firstSection.includes(installerPage));
-  assert.ok(firstSection.indexOf(installerPage) < firstSection.indexOf('### Terminal picker'));
-  assert.ok(intro.includes(`href="${startWiz.asset('SHA256SUMS')}"`));
-  assert.ok(firstSection.includes('https://github.com/BatchRouter/StartWiz/releases/latest/download/SHA256SUMS'));
-  assert.match(intro, /Windows, macOS and Linux, on x64 and ARM64/);
-  assert.ok(intro.includes('href="https://batchrouter.github.io/ExeWiz/#download"'));
-  assert.match(intro, /Available tools vary by system/);
-  const commands = {
-    'install.ps1': 'irm https://batchrouter.github.io/StartWiz/install.ps1 | iex',
-    'install.sh': 'curl -fsSL https://batchrouter.github.io/StartWiz/install.sh | sh',
-  };
-  for (const [script, command] of Object.entries(commands)) {
-    assert.ok(intro.includes(`<code>${command}</code>`));
-    assert.ok(intro.includes(`href="./${script}"`));
-    assert.ok(firstSection.includes(command));
+  const { asset } = productUrls(products.find(p => p.id === 'store'));
+  assert.ok(intro.includes('Download StoreWiz'));
+  assert.ok(intro.includes('StoreWiz sets up'));
+  assert.ok(intro.includes('Windows, macOS and Linux, on x64 and ARM64'));
+  for (const file of ['StoreWiz-Setup.ewz', 'SHA256SUMS', 'install.ps1', 'install.sh',
+    'storewiz-windows-x64-setup.exe', 'storewiz-windows-arm64-setup.exe',
+    'storewiz-macos-universal.dmg', 'storewiz-linux-x64.deb', 'storewiz-linux-arm64.AppImage']) {
+    assert.ok(intro.includes(`href="${asset(file)}"`), file);
   }
-  assert.equal((intro.match(/data-copy-command hidden/g) ?? []).length, 2);
+  assert.ok(intro.includes(`irm ${asset('install.ps1')} | iex`));
+  assert.ok(intro.includes(`curl -fsSL ${asset('install.sh')} | sh`));
   assert.match(intro, /href="#downloads">Browse individual downloads/);
+  assert.doesNotMatch(page, /StartWiz-Setup|StartWiz\/install\.|<!-- STORE_/);
+  assert.match(page, /StartWiz\/releases">Archived downloads/);
 });
 
-test('offers one universal installer and sends each tool to its own releases page', () => {
-  assert.equal(page.split(startWiz.asset('StartWiz-Setup.ewz')).length, 2);
+test('sends each tool to its own release', () => {
   for (const product of [...products, ...windowsPreviews]) {
     const card = page.match(new RegExp(`<article class="product ${product.id}"[\\s\\S]+?</article>`))?.[0];
     assert.ok(card);
@@ -59,10 +45,6 @@ test('offers one universal installer and sends each tool to its own releases pag
       assert.ok(card.includes(`Windows 11 on ${processors}, or Linux x64.`), product.name);
     }
   }
-  const rerendered = renderPage(template, '9.8.7');
-  assert.ok(rerendered.includes('https://github.com/BatchRouter/StartWiz/releases/download/v9.8.7/StartWiz-Setup.ewz'));
-  assert.ok(rerendered.includes('https://github.com/BatchRouter/StartWiz/releases/download/v9.8.7/SHA256SUMS'));
-  assert.ok(!rerendered.includes(startWiz.asset('StartWiz-Setup.ewz')));
 });
 
 test('exposes the native platform controls and all product/platform combinations', () => {
@@ -153,8 +135,8 @@ test('links the independent Windows preview releases and developer downloads in 
   for (const [name, version] of Object.entries(expectedVersions)) {
     const card = previews.match(new RegExp(`<article class="product ${name.toLowerCase()}"[\\s\\S]+?<\\/article>`))?.[0];
     assert.ok(card);
-    assert.ok(card.includes(`<p class="version">Pre-release ${version}</p>`), name);
     const repo = `https://github.com/BatchRouter/${name}`;
+    assert.ok(card.includes(`<p class="version">Pre-release <a href="${repo}/releases/tag/${version}">${version}</a></p>`), name);
     for (const url of [
       `${repo}/releases/download/${version}/${name}-windows-x64.zip`,
       `${repo}/releases/download/${version}/${name.toLowerCase()}-linux-x64.deb`,
@@ -507,15 +489,23 @@ test('TermWiz links both architectures and its native installers on all three sy
   }
 });
 
-test('offers all six standalone StartWiz pickers and both AppImages for the selected release', () => {
-  const files = ['install.ps1', 'install.sh', 'startwiz-v9.8.7.tar.gz'];
-  for (const arch of ['x64', 'arm64']) {
-    files.push(`startwiz-windows-${arch}.exe`, `startwiz-linux-${arch}`, `startwiz-macos-${arch}`, `startwiz-linux-${arch}.AppImage`);
-  }
-  const alternate = renderPage(template, '9.8.7');
-  const { asset } = productUrls({ name: 'StartWiz', version: 'v9.8.7' });
-  assert.match(alternate, /StartWiz v9\.8\.7/);
-  for (const file of files) assert.ok(alternate.includes(`href="${asset(file)}"`), file);
+test('ranks popular tools and updates visible versions, embedded data and StoreWiz commands together', () => {
+  const entries = structuredClone(releaseCatalog);
+  entries.find(p => p.id === 'store').version = 'v9.8.7';
+  const stars = new Map([['StoreWiz', 120], ['ZipWiz', 1040], ['ShellWiz', 5], ['CopyWiz', 3],
+    ['GrepWiz', 1], ['SearchWiz', 0]]);
+  const live = renderPage(template, { entries, stars, generatedAt: '2026-12-28T10:00:00Z' });
+  assert.match(live, /StoreWiz v9\.8\.7/);
+  assert.ok(live.includes('StoreWiz/releases/download/v9.8.7/install.sh | sh'));
+  assert.ok(live.includes('"softwareVersion": "9.8.7"'));
+  assert.ok(live.includes('SearchWiz · 0 GitHub stars'));
+  assert.ok(live.includes('GrepWiz · 1 GitHub star"'));
+  assert.ok(live.includes('ZipWiz/stargazers'));
+  const popular = live.split('id="trending"')[1].split('</nav>')[0];
+  assert.deepEqual([...popular.matchAll(/href="#product-([^"]+)"/g)].map(m => m[1]), ['zip', 'shellwiz', 'copy', 'grep']);
+  assert.ok(live.indexOf('id="product-zip"') < live.indexOf('id="product-copy"'));
+  assert.ok(live.indexOf('id="product-grep"') < live.indexOf('id="product-search"'));
+  assert.doesNotMatch(page, /class="star-count"|id="trending"/);
 });
 
 test('shows every native installer and script and points to the exact product release', () => {
@@ -541,7 +531,7 @@ test('shows every native installer and script and points to the exact product re
 
 test('keeps LoginWiz in developer resources with recovery guidance before the downloads', () => {
   const card = page.match(/<article class="product loginwiz"[\s\S]+?<\/article>/)?.[0];
-  assert.ok(card && card.includes('Pre-release v0.1.0'));
+  assert.ok(card && card.includes('Pre-release <a href="https://github.com/BatchRouter/LoginWiz/releases/tag/v0.1.0">v0.1.0</a>'));
   assert.match(card, /disposable virtual machine/);
   assert.ok(card.includes('Read the recovery notes'));
   assert.ok(card.indexOf('Read the recovery notes') < card.indexOf('/releases/download/'));

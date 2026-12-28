@@ -1,4 +1,4 @@
-import { developerResources, platforms, products, scriptFor, windowsPreviews } from '../src/products.mjs';
+import { developerResources, platforms, products, releaseCatalog, scriptFor, windowsPreviews } from '../src/products.mjs';
 
 const escape = (value) => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -39,13 +39,26 @@ const taskGroups = [
   { id: 'install-tools', label: 'Install apps', title: 'Install and run apps', ids: ['store', 'exe'] },
 ];
 
-const tools = new Map(products.map((product) => [product.id, product]));
-const orderedTools = taskGroups.flatMap(({ ids }) => ids.map((id) => tools.get(id)));
-if (orderedTools.includes(undefined) || new Set(orderedTools).size !== products.length
-    || orderedTools.length !== products.length) {
-  throw new Error('Each StartWiz tool must appear in exactly one task group');
+const isPreview = (product) => windowsPreviews.some(p => p.id === product.id);
+const isResource = (product) => developerResources.some(p => p.id === product.id);
+
+function directory(entries, stars) {
+  const byId = new Map(entries.map(entry => [entry.id, { ...entry, stars: stars.get(entry.name) }]));
+  const rank = (a, b) => (b.stars ?? -1) - (a.stars ?? -1);
+  const groups = taskGroups.map(group => ({
+    ...group, items: group.ids.map(id => byId.get(id)).sort(rank),
+  }));
+  const ordered = groups.flatMap(group => group.items);
+  if (ordered.includes(undefined) || new Set(ordered).size !== products.length || ordered.length !== products.length) {
+    throw new Error('Each StartWiz tool must appear in exactly one task group');
+  }
+  const previews = windowsPreviews.map(p => byId.get(p.id)).sort(rank);
+  const resources = developerResources.map(p => byId.get(p.id)).sort(rank);
+  const catalog = [...ordered, ...previews, ...resources];
+  const popular = catalog.filter(p => p.stars > 0 && p.id !== 'store')
+    .sort((a, b) => rank(a, b) || a.name.localeCompare(b.name, 'en')).slice(0, 5);
+  return { groups, previews, resources, catalog, popular, store: byId.get('store') };
 }
-const catalog = [...orderedTools, ...windowsPreviews, ...developerResources];
 
 export function productUrls({ name, version, manual, site, downloads }) {
   const source = `https://github.com/BatchRouter/${name}`;
@@ -72,7 +85,7 @@ function renderCommand(product, platform, method, label, command) {
 function renderScoop(product, platform) {
   const { scoop } = product;
   return `
-                  <dt>Scoop</dt>
+                  <dt>Scoop${scoop.version && scoop.version !== product.version ? ' · ' + scoop.version : ''}</dt>
                   <dd>
                     <p>Requires ${escape(scoop.architecture)} and <a href="https://scoop.sh/">Scoop</a>.</p>
                     ${scoop.scope ? `<p>${escape(scoop.scope)}</p>` : ''}
@@ -135,7 +148,7 @@ function renderPackages(product) {
   if (downloads) return platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n');
 
   // Developer resources already show their first asset as the main download.
-  const packages = windowsPreviews.includes(product) ? assets : assets.slice(1);
+  const packages = isPreview(product) ? assets : assets.slice(1);
   const links = packages.map(([label, filename], index) =>
     `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
   const commands = scoop ? `
@@ -152,12 +165,11 @@ ${links.join('\n')}
 function renderProduct(product, groupTitle = '') {
   const { id, name, version, task, summary, keywords, clientSetup, checksums, related, research = [], additionalAssets = [] } = product;
   const { source, site, manual, guide, release, asset } = productUrls(product);
-  const isResource = developerResources.includes(product);
   const guideLink = id === 'loginwiz'
     ? `<a class="guide" href="${guide}">Read the recovery notes</a>`
     : `<a class="guide" href="${guide}" aria-label="Guide for ${name}">Guide</a>`;
   let download = `<a class="primary" href="${release}" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>`;
-  if (isResource) {
+  if (isResource(product)) {
     const [label, filename] = product.assets[0];
     download = `<a class="primary" href="${asset(filename)}" aria-label="Download ${name} ${escape(label)}">${escape(label)}</a>`;
   }
@@ -183,8 +195,9 @@ function renderProduct(product, groupTitle = '') {
               ${productMark(name)}
               <div class="product-title">
                 <h3 id="product-${id}" tabindex="-1"><a href="${site}">${name}</a></h3>
-                <p class="version">${product.prerelease ? 'Pre-release' : 'Release'} ${version}</p>
+                <p class="version">${product.prerelease ? 'Pre-release' : 'Release'} <a href="${release}">${version}</a></p>
               </div>
+              ${starLink(product)}
             </div>
             <p class="summary">${escape(describe(product))}</p>${warning}
             <div class="product-actions">
@@ -204,16 +217,16 @@ ${renderPackages(product)}
           </article>`;
 }
 
-function renderGroup({ id, title, ids }) {
+function renderGroup({ id, title, items }) {
   return `        <section class="catalog-group" aria-labelledby="${id}">
           <h2 id="${id}" tabindex="-1">${escape(title)}</h2>
           <div class="products">
-${ids.map((productId) => renderProduct(tools.get(productId), title)).join('\n')}
+${items.map(product => renderProduct(product, title)).join('\n')}
           </div>
         </section>`;
 }
 
-function addCatalogSchema(template) {
+function addCatalogSchema(template, catalog) {
   const script = /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/;
   if (!script.test(template)) throw new Error('Missing CollectionPage structured data');
   return template.replace(script, (_, open, contents, close) => {
@@ -228,13 +241,13 @@ function addCatalogSchema(template) {
         item: {
           '@type': ['buildwiz', 'corewiz'].includes(product.id) ? 'SoftwareSourceCode'
             : product.id === 'loginwiz' ? 'SoftwareApplication'
-            : developerResources.includes(product) ? 'WebApplication' : 'SoftwareApplication',
+            : isResource(product) ? 'WebApplication' : 'SoftwareApplication',
           name: product.name,
           description: describe(product),
           url: productUrls(product).site,
           softwareVersion: product.version.slice(1),
           operatingSystem: product.id === 'loginwiz' ? ['Windows x64', 'Linux x64']
-            : windowsPreviews.includes(product) ? [...product.processors.map((name) => `Windows 11 ${name}`), 'Linux x64']
+            : isPreview(product) ? [...product.processors.map((name) => `Windows 11 ${name}`), 'Linux x64']
             : product.downloads ? platforms.map(({ name }) => name) : undefined,
         },
       })),
@@ -281,32 +294,54 @@ export function renderMissing(template) {
 `;
 }
 
-function renderStartWizDownloads(version, asset) {
-  const downloads = [
-    ['Windows picker', 'startwiz-windows-x64.exe', 'startwiz-windows-arm64.exe'],
-    ['macOS picker', 'startwiz-macos-x64', 'startwiz-macos-arm64'],
-    ['Linux picker', 'startwiz-linux-x64', 'startwiz-linux-arm64'],
-    ['Linux AppImage', 'startwiz-linux-x64.AppImage', 'startwiz-linux-arm64.AppImage'],
-  ];
-  const rows = downloads.map(([label, intel, arm]) => `                  <dt>${label}</dt>
-                  <dd><a href="${asset(intel)}" aria-label="${label} for x64">x64</a>
-                    <a href="${asset(arm)}" aria-label="${label} for ARM64">${label === 'macOS picker' ? 'Apple silicon' : 'ARM64'}</a></dd>`);
-  return `              <details class="startwiz-downloads">
-                <summary>StartWiz v${version} · Standalone downloads</summary>
-                <dl>
-${rows.join('\n')}
-                  <dt>Launch scripts</dt>
-                  <dd><a href="${asset('install.ps1')}">PowerShell</a>
-                    <a href="${asset('install.sh')}">Linux and macOS</a></dd>
-                  <dt>Release files</dt>
-                  <dd><a href="${asset(`startwiz-v${version}.tar.gz`)}">Website archive</a>
-                    <a href="https://github.com/BatchRouter/StartWiz/releases/tag/v${version}">Release notes</a></dd>
-                </dl>
-              </details>`;
+function starCount(count) {
+  return `<span aria-hidden="true" class="star-icon">★</span> ${count.toLocaleString('en-US')}`;
 }
 
-export function renderPage(template, version) {
-  const { asset: installerAsset } = productUrls({ name: 'StartWiz', version: `v${version}` });
+function starLink({ name, stars }) {
+  if (!Number.isSafeInteger(stars) || stars < 0) return '';
+  const label = `${name} · ${stars} GitHub star${stars === 1 ? '' : 's'}`;
+  return `<a class="star-count" href="https://github.com/BatchRouter/${name}/stargazers" title="${label}" aria-label="${label}">${starCount(stars)}</a>`;
+}
+
+function renderPopular(popular, generatedAt) {
+  if (!popular.length) return '';
+  const stamp = new Date(generatedAt);
+  const date = stamp.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+  return `<nav class="shell popular" aria-labelledby="trending">
+        <div><h2 id="trending">Most starred on GitHub</h2>
+          <a href="./catalog.json">Updated <time datetime="${stamp.toISOString()}">${date} UTC</time></a>
+        </div>
+        <ol>${popular.map(p => `<li><a href="#product-${p.id}">${productMark(p.name)}${p.name}<span>${starCount(p.stars)}<span class="visually-hidden"> stars</span></span></a></li>`).join('')}</ol>
+      </nav>`;
+}
+
+function storeDownloads(store) {
+  const { asset } = productUrls(store);
+  const rows = platforms.map(({ id, name }) => {
+    const { primary, installers, portable } = store.downloads[id];
+    const files = [primary, ...installers.filter(([, file]) => !file.endsWith('.ewz'))];
+    if (id === 'linux') files.push(...portable.filter(([, file]) => file.endsWith('.AppImage')));
+    const links = files.map(([label, file]) => `<a href="${asset(file)}">${label}</a>`);
+    return `<dt>${name}</dt><dd>${links.join(' ')}</dd>`;
+  });
+  return `<details class="store-downloads">
+                  <summary class="primary installer-button">${productMark(store.name)} Download StoreWiz</summary>
+                  <dl>${rows.join('')}</dl>
+                  <a href="#product-store">Portable packages and other options</a>
+                </details>`;
+}
+
+export function renderPage(template, { entries = releaseCatalog, stars = new Map(), generatedAt } = {}) {
+  const { groups, catalog, previews, resources, popular, store } = directory(entries, stars);
+  const { asset, release } = productUrls(store);
+  const ownStars = stars.get('StartWiz');
+  if (Number.isSafeInteger(ownStars) && ownStars >= 0) {
+    template = template.replace('>GitHub</a>', `>GitHub <span class="own-stars">${starCount(ownStars)}<span class="visually-hidden"> stars</span></span></a>`);
+  }
+  for (const script of ['install.ps1', 'install.sh']) {
+    template = template.replaceAll(`<!-- STORE_${script} -->`, asset(script));
+  }
   const toolPicker = [
     ...taskGroups,
     { id: 'windows-previews', label: 'Desktop previews' },
@@ -323,14 +358,16 @@ export function renderPage(template, version) {
   )).join('\n');
 
   const substitutions = [
-    ['<!-- UNIVERSAL_INSTALLER -->', () => `                <a class="primary installer-button" href="${installerAsset('StartWiz-Setup.ewz')}">Download universal installer (.ewz)</a>`],
-    ['<!-- INSTALLER_SHA256 -->', () => `              <a class="installer-checksums" href="${installerAsset('SHA256SUMS')}">Installer SHA-256</a>`],
-    ['<!-- STARTWIZ_DOWNLOADS -->', () => renderStartWizDownloads(version, installerAsset)],
+    ['<!-- STORE_INSTALLER -->', () => storeDownloads(store)],
+    ['<!-- STORE_EWZ -->', () => `<a href="${asset('StoreWiz-Setup.ewz')}">Get the .ewz file</a>`],
+    ['<!-- INSTALLER_SHA256 -->', () => `<a class="installer-checksums" href="${asset(store.checksums)}">Installer SHA-256</a>`],
+    ['<!-- STORE_METADATA -->', () => `<span class="store-meta"><a href="${release}">StoreWiz ${store.version}</a> ${starLink(store)}</span>`],
+    ['<!-- POPULAR -->', () => renderPopular(popular, generatedAt)],
     ['<!-- TOOL_PICKER -->', () => toolPicker],
     ['<!-- PLATFORM_PICKER -->', () => picker],
-    ['<!-- PRODUCTS -->', () => taskGroups.map(renderGroup).join('\n')],
-    ['<!-- WINDOWS_PREVIEWS -->', () => windowsPreviews.map((product) => renderProduct(product)).join('\n')],
-    ['<!-- DEVELOPER_RESOURCES -->', () => developerResources.map((product) => renderProduct(product)).join('\n')],
+    ['<!-- PRODUCTS -->', () => groups.map(renderGroup).join('\n')],
+    ['<!-- WINDOWS_PREVIEWS -->', () => previews.map((product) => renderProduct(product)).join('\n')],
+    ['<!-- DEVELOPER_RESOURCES -->', () => resources.map((product) => renderProduct(product)).join('\n')],
     ['<!-- HASH_COMMANDS -->', () => hashCommands],
   ];
 
@@ -338,5 +375,5 @@ export function renderPage(template, version) {
     if (!template.includes(marker)) throw new Error(`Missing template marker ${marker}`);
     template = template.replace(marker, render);
   }
-  return addCatalogSchema(template);
+  return addCatalogSchema(template, catalog);
 }

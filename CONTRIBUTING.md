@@ -1,6 +1,6 @@
 # Contributing to StartWiz
 
-Thanks for helping improve StartWiz, the Wiz suite's installer portal and download catalog.
+Thanks for helping improve StartWiz, the Wiz download directory and repository report.
 
 ## Reporting bugs and ideas
 
@@ -10,9 +10,9 @@ Thanks for helping improve StartWiz, the Wiz suite's installer portal and downlo
 
 ## Making changes
 
-1. Fork the repository and start a branch from `dev`, the integration branch. `main` holds stable releases.
+1. Fork the repository and start a branch from `dev`, the integration branch. GitHub Pages publishes from `main`.
 2. Keep each pull request to one change, and describe what it changes and how you tested it.
-3. Run the project's checks before opening the pull request. Run `npm test` and `npm run build` from the root. Inside `terminal/`, run `cargo fmt --all -- --check`, `cargo clippy --locked --workspace --all-targets -- -D warnings` and `cargo test --locked --workspace --all-targets`.
+3. Before opening the pull request, run `npm test` and `npm run build` from the root. For catalog changes, follow the [live build instructions](README.md#build-the-website).
 4. Open the pull request against `dev`. CI must pass, and a maintainer reviews it.
 
 Contributions are licensed under the repository's license. The [shared Wiz guidelines](https://github.com/BatchRouter/CoreWiz/tree/dev/AI/instructions) describe design, development and release conventions across the suite.

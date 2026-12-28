@@ -62,11 +62,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       # Only upload a complete snapshot. A failed build leaves the last deployment live.
-      - name: Collect public Wiz repository status
+      - name: Verify GitHub releases and refresh star counts and the Wiz report
         timeout-minutes: 10
         env:
           GH_TOKEN: ${{ github.token }}
-        run: npm run report
+        run: node scripts/live-site.mjs && node scripts/standalone.mjs
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

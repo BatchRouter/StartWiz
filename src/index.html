@@ -15,13 +15,13 @@
     <script defer src="./assets/wiz-analytics.js" data-measurement-id="G-6HKJ3SD5HG"></script>
     <!-- /wiz:assets -->
     <!-- wiz:seo -->
-    <title>StartWiz | Install the Wiz tools</title>
+    <title>StartWiz | Explore the Wiz tools</title>
     <meta name="description" content="Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.">
     <link rel="canonical" href="https://batchrouter.github.io/StartWiz/">
     <meta name="robots" content="max-image-preview:large">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="StartWiz">
-    <meta property="og:title" content="StartWiz | Install the Wiz tools">
+    <meta property="og:title" content="StartWiz | Explore the Wiz tools">
     <meta property="og:description" content="Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.">
     <meta property="og:url" content="https://batchrouter.github.io/StartWiz/">
     <meta property="og:image" content="https://batchrouter.github.io/StartWiz/assets/social-card.png">
@@ -30,7 +30,7 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Find the right Wiz tool. Browse open-source tools for Windows, macOS and Linux.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="StartWiz | Install the Wiz tools">
+    <meta name="twitter:title" content="StartWiz | Explore the Wiz tools">
     <meta name="twitter:description" content="Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.">
     <meta name="twitter:image" content="https://batchrouter.github.io/StartWiz/assets/social-card.png">
     <meta name="twitter:image:alt" content="Find the right Wiz tool. Browse open-source tools for Windows, macOS and Linux.">
@@ -45,7 +45,7 @@
         "name": "BatchRouter",
         "url": "https://batchrouter.com/"
       },
-      "name": "StartWiz | Install the Wiz tools"
+      "name": "StartWiz | Explore the Wiz tools"
     }
     </script>
     <!-- /wiz:seo -->
@@ -73,14 +73,14 @@
         <div class="shell">
           <div class="installer-hero" id="installer">
             <div class="intro-copy">
-              <h1 id="intro-title">Download the <span>Wiz tools</span></h1>
-              <p>Pick one tool or several. StartWiz checks each download before installing it on your computer.</p>
+              <h1 id="intro-title">Get the <span>Wiz tools</span></h1>
+              <p>Install and update your apps with <strong>StoreWiz</strong>, or download individual tools below.</p>
               <p class="installer-platforms">Windows, macOS and Linux, on x64 and ARM64</p>
               <div class="intro-actions">
-<!-- UNIVERSAL_INSTALLER -->
+<!-- STORE_INSTALLER -->
                 <a class="catalog-button" href="#downloads">Browse individual downloads</a>
               </div>
-              <p class="installer-help" id="installer-help">Open the file with the <a href="https://batchrouter.github.io/ExeWiz/#download">ExeWiz launcher</a>. You’ll need an internet connection. Available tools vary by system.</p>
+              <p class="installer-help" id="installer-help">StoreWiz sets up <a href="https://batchrouter.github.io/ExeWiz/#download">ExeWiz</a> automatically. Already have it? <!-- STORE_EWZ --></p>
             </div>
             <div class="installer-art" aria-hidden="true">
               <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -110,15 +110,15 @@
                 <image href="./assets/zipwiz-mark.svg" x="181" y="12" width="40" height="40" transform="rotate(-9 201 32)"/>
                 <image href="./assets/copywiz-mark.svg" x="368" y="182" width="52" height="52" transform="rotate(12 394 208)"/>
                 <image href="./assets/diskwiz-mark.svg" x="395" y="28" width="54" height="54" transform="rotate(9 422 55)"/>
-                <image href="./assets/startwiz.svg" x="155" y="60" width="175" height="175"/>
+                <image href="./assets/storewiz-mark.svg" x="155" y="60" width="175" height="175"/>
               </svg>
             </div>
           </div>
           <div class="installer-options">
 <!-- INSTALLER_SHA256 -->
-<!-- STARTWIZ_DOWNLOADS -->
+<!-- STORE_METADATA -->
           <details class="terminal" id="terminal">
-            <summary>Install from the terminal</summary>
+            <summary>Install StoreWiz from the terminal</summary>
             <div class="terminal-commands">
               <section class="terminal-command" aria-labelledby="terminal-windows">
                 <div class="terminal-heading">
@@ -126,9 +126,9 @@
                   <button class="command-copy" type="button" aria-label="Copy Windows PowerShell command" data-copy-command hidden>Copy</button>
                 </div>
                 <div class="terminal-line">
-                  <code>irm https://batchrouter.github.io/StartWiz/install.ps1 | iex</code>
+                  <code>irm <!-- STORE_install.ps1 --> | iex</code>
                   <div class="terminal-script">
-                    <a href="./install.ps1" aria-label="View PowerShell script">View script</a>
+                    <a href="<!-- STORE_install.ps1 -->" aria-label="View PowerShell script">View script</a>
                     <span class="copy-feedback" role="status"></span>
                   </div>
                 </div>
@@ -139,15 +139,15 @@
                   <button class="command-copy" type="button" aria-label="Copy Linux and macOS command" data-copy-command hidden>Copy</button>
                 </div>
                 <div class="terminal-line">
-                  <code>curl -fsSL https://batchrouter.github.io/StartWiz/install.sh | sh</code>
+                  <code>curl -fsSL <!-- STORE_install.sh --> | sh</code>
                   <div class="terminal-script">
-                    <a href="./install.sh" aria-label="View Linux and macOS shell script">View script</a>
+                    <a href="<!-- STORE_install.sh -->" aria-label="View Linux and macOS shell script">View script</a>
                     <span class="copy-feedback" role="status"></span>
                   </div>
                 </div>
               </section>
             </div>
-            <p class="terminal-keys">Use the arrow keys to move, <kbd>Space</kbd> to mark tools, <kbd>Enter</kbd> to review and <kbd>Y</kbd> to install. Press <kbd>Esc</kbd> to go back or cancel.</p>
+            <p class="terminal-keys">After setup, use <code>storewiz --terminal</code> to choose apps or <code>storewiz --list</code> to browse. <a href="https://github.com/BatchRouter/StoreWiz#terminal-picker">Terminal instructions for each system</a></p>
           </details>
           </div>
           <div class="intro-links">
@@ -157,6 +157,7 @@
           </div>
         </div>
       </section>
+      <!-- POPULAR -->
       <section class="shell downloads" aria-labelledby="downloads">
         <div class="download-header">
           <h2 id="downloads" tabindex="-1">Downloads</h2>
@@ -209,9 +210,9 @@
       </section>
       <section class="shell verify" aria-labelledby="verify">
         <h2 id="verify" tabindex="-1">Verify a download</h2>
-        <p>See the <a href="https://batchrouter.github.io/DocWiz/startwiz/">StartWiz picker instructions</a> for terminal options or the <a href="https://batchrouter.github.io/DocWiz/corewiz/">CoreWiz developer guide</a> for shared Rust libraries.</p>
+        <p>See the <a href="https://batchrouter.github.io/DocWiz/startwiz/">legacy StartWiz picker instructions</a> for terminal options or the <a href="https://batchrouter.github.io/DocWiz/corewiz/">CoreWiz developer guide</a> for shared Rust libraries.</p>
         <ol>
-          <li>For the StartWiz <code>.ewz</code> installer, use the <strong>Installer SHA-256</strong> link beside the download. For a tool’s installers and archives, use its <strong>SHA-256 manifest</strong> link on the product card or the checksums on its releases page.</li>
+          <li>For StoreWiz, use the <strong>Installer SHA-256</strong> link beside the download. For a tool’s installers and archives, use its <strong>SHA-256 manifest</strong> link on the product card or the checksums on its releases page.</li>
           <li>Open a terminal in your downloads folder. Replace <code>filename</code> with the name of the installer, archive, or script you downloaded.
             <div class="hash-examples">
 <!-- HASH_COMMANDS -->
@@ -219,6 +220,7 @@
           </li>
           <li>Compare the hash against the entry for that filename in the manifest. Use the file only if the two hashes match.</li>
         </ol>
+        <p>Looking for the original StartWiz app? <a href="https://github.com/BatchRouter/StartWiz/releases">Archived downloads</a></p>
       </section>
     </main>
     <!-- wiz:footer -->
