@@ -136,6 +136,7 @@ export const products = [
     checksums: 'SHA256SUMS',
     scoop: { package: 'copywiz', architecture: 'Windows x64 or ARM64' },
     research: [
+      ['Copy methods and results', 'https://batchrouter.github.io/CopyWiz/research.html'],
       ['Benchmark reports', 'https://github.com/BatchRouter/CopyWiz/tree/main/research'],
       ['Benchmark source', 'https://github.com/BatchRouter/CopyWiz/tree/main/bench'],
     ],

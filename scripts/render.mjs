@@ -1,4 +1,4 @@
-import { developerResources, platforms, products, releaseCatalog, scriptFor, windowsPreviews } from '../src/products.mjs';
+import { developerResources, platforms, products, scriptFor, windowsPreviews } from '../src/products.mjs';
 
 const escape = (value) => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -31,12 +31,30 @@ export const sentences = {
 
 const describe = ({ name, summary }) => sentences[name] ?? summary;
 
-export function productUrls({ name, version, manual, site }) {
+const taskGroups = [
+  { id: 'find', label: 'Find files', title: 'Find files and track changes', ids: ['search', 'grep', 'watch'] },
+  { id: 'protect', label: 'Organize files', title: 'Copy, archive, verify and sort files', ids: ['copy', 'zip', 'hash', 'sort'] },
+  { id: 'storage', label: 'Drives & performance', title: 'Manage drives and check performance', ids: ['space', 'disk', 'boot', 'task', 'bench'] },
+  { id: 'integrate', label: 'Developer tools', title: 'Work with terminals, APIs and assistants', ids: ['term', 'api', 'mcp'] },
+  { id: 'install-tools', label: 'Install apps', title: 'Install and run apps', ids: ['store', 'exe'] },
+];
+
+const tools = new Map(products.map((product) => [product.id, product]));
+const orderedTools = taskGroups.flatMap(({ ids }) => ids.map((id) => tools.get(id)));
+if (orderedTools.includes(undefined) || new Set(orderedTools).size !== products.length
+    || orderedTools.length !== products.length) {
+  throw new Error('Each StartWiz tool must appear in exactly one task group');
+}
+const catalog = [...orderedTools, ...windowsPreviews, ...developerResources];
+
+export function productUrls({ name, version, manual, site, downloads }) {
   const source = `https://github.com/BatchRouter/${name}`;
+  const docs = `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
   return {
     source,
     site: site ?? `https://batchrouter.github.io/${name}/`,
-    manual: manual ?? `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`,
+    manual: manual ?? docs,
+    guide: downloads ? docs : manual ?? docs,
     release: `${source}/releases/tag/${version}`,
     asset: (filename) => `${source}/releases/download/${version}/${filename}`,
   };
@@ -111,19 +129,41 @@ function productMark(name) {
   return `<img class="glyph" src="./assets/${escape(name.toLowerCase())}-mark.svg" alt="" width="48" height="48">`;
 }
 
-function renderExeWiz(product, installerAsset) {
-  const { name, prerelease, processors } = product;
-  const { release } = productUrls(product);
-  return `            <div class="exewiz-download">
-              <a class="primary" href="${release}" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>
-              ${prerelease ? `<p class="preview-requirements">Windows 11 on ${processors.join(' or ')}, or Linux x64.</p>` : ''}
-            </div>`;
+function renderPackages(product) {
+  const { name, assets, downloads, scoop } = product;
+  const { asset } = productUrls(product);
+  if (downloads) return platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n');
+
+  // Developer resources already show their first asset as the main download.
+  const packages = windowsPreviews.includes(product) ? assets : assets.slice(1);
+  const links = packages.map(([label, filename], index) =>
+    `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
+  const commands = scoop ? `
+            <details class="options">
+              <summary>Other commands<span class="visually-hidden"> for ${name} on Windows</span></summary>
+              <dl class="alt-downloads">${renderScoop(product, platforms[0])}
+              </dl>
+            </details>` : '';
+  return `            <div class="artifact-downloads">
+${links.join('\n')}
+            </div>${commands}`;
 }
 
-function renderProduct(product, installerAsset) {
+function renderProduct(product, groupTitle = '') {
   const { id, name, version, task, summary, keywords, clientSetup, checksums, related, research = [], additionalAssets = [] } = product;
-  const { source, site, manual, release, asset } = productUrls(product);
-  const glyph = productMark(name);
+  const { source, site, manual, guide, release, asset } = productUrls(product);
+  const isResource = developerResources.includes(product);
+  const guideLink = id === 'loginwiz'
+    ? `<a class="guide" href="${guide}">Read the recovery notes</a>`
+    : `<a class="guide" href="${guide}" aria-label="Guide for ${name}">Guide</a>`;
+  let download = `<a class="primary" href="${release}" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>`;
+  if (isResource) {
+    const [label, filename] = product.assets[0];
+    download = `<a class="primary" href="${asset(filename)}" aria-label="Download ${name} ${escape(label)}">${escape(label)}</a>`;
+  }
+  const actions = id === 'loginwiz' ? [guideLink, download] : [download, guideLink];
+  const note = product.processors ? `Windows 11 on ${product.processors.join(' or ')}, or Linux x64.` : product.note;
+  const warning = note ? `\n            <p class="preview-requirements">${escape(note)}</p>` : '';
   const setupLink = clientSetup
     ? `\n              <a href="${escape(clientSetup)}" aria-label="Client setup for ${name}">Client setup</a>`
     : '';
@@ -133,63 +173,44 @@ function renderProduct(product, installerAsset) {
     : '';
   const extraLinks = additionalAssets.map(([label, filename]) =>
     `\n              <a href="${asset(filename)}">${escape(label)}</a>`).join('');
+  const options = product.downloads
+    ? platforms.map(({ id, name }) => `<span class="platform-label ${id}">${name} </span>`).join('') + 'packages &amp; source'
+    : 'Packages &amp; source';
+  const search = [name, task, summary, keywords, describe(product), groupTitle].join(' ');
 
-  return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, task, summary, keywords].join(' '))}">
-            <div class="product-top">
-              ${glyph}
-              <div class="product-title">
-                <h3 id="product-${id}" tabindex="-1">${name}</h3>
-                <p class="version">Release ${version}</p>
-              </div>
-            </div>
-            <p class="summary">${escape(describe(product))}</p>
-${renderExeWiz(product, installerAsset)}
-${platforms.map((platform) => renderPlatform(product, platform, asset)).join('\n')}
-            <div class="product-links">
-              <a href="${site}">About ${name}</a>${setupLink}${extraLinks}
-              <a href="${manual}">${name} manual</a>
-              <a href="${source}" aria-label="Source for ${name}">Source</a>
-              <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
-              <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256 manifest</a>${evidence}${relatedLink}
-            </div>
-          </article>`;
-}
-
-function renderArtifact(product, installerAsset) {
-  const { id, name, version, summary, keywords, assets, prerelease, checksums, guide = '' } = product;
-  const { source, site, manual, release, asset } = productUrls(product);
-  const links = assets.map(([label, filename], index) =>
-    `              <a${index === 0 ? ' class="primary"' : ''} href="${asset(filename)}" aria-label="${escape(`Download ${name} ${label}`)}">${escape(label)}</a>`);
-  const manualLink = product.id === 'loginwiz' ? '' : `\n              <a href="${manual}">${name} manual</a>`;
-  const recovery = product.id === 'loginwiz' ? ` <a href="${manual}">Read the recovery notes</a>` : '';
-  const note = product.note ? `\n            <p class="preview-requirements">${escape(product.note)}${recovery}</p>` : '';
-  const scoop = product.scoop ? `
-            <details class="options">
-              <summary>Other commands<span class="visually-hidden"> for ${name} on Windows</span></summary>
-              <dl class="alt-downloads">${renderScoop(product, platforms[0])}
-              </dl>
-            </details>` : '';
-
-  return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape([name, summary, keywords].join(' '))}">
+  return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape(search)}">
             <div class="product-top">
               ${productMark(name)}
               <div class="product-title">
-              <h3 id="product-${id}" tabindex="-1">${name}</h3>
-              <p class="version">${prerelease ? 'Pre-release' : 'Release'} ${version}</p>
+                <h3 id="product-${id}" tabindex="-1"><a href="${site}">${name}</a></h3>
+                <p class="version">${product.prerelease ? 'Pre-release' : 'Release'} ${version}</p>
               </div>
             </div>
-            <p class="summary">${escape(describe(product))}</p>${note}
-${installerAsset ? renderExeWiz(product, installerAsset) : ''}
-            <div class="artifact-downloads">
-${links.join('\n')}
-            </div>${scoop}
+            <p class="summary">${escape(describe(product))}</p>${warning}
+            <div class="product-actions">
+              ${actions.join('\n              ')}
+            </div>
+            <details class="product-options">
+              <summary>${options}<span class="visually-hidden"> for ${name}</span></summary>
+${renderPackages(product)}
             <div class="product-links">
-              <a href="${site}${guide}">${name} ${guide ? 'gallery' : site === source ? 'repository' : 'website'}</a>${manualLink}
+              <a href="${site}${product.guide ?? ''}">${product.guide ? `${name} gallery` : site === source ? 'Source' : `About ${name}`}</a>${setupLink}${extraLinks}
+              ${manual === guide ? '' : `<a href="${manual}">${name} manual</a>`}
               ${site === source ? '' : `<a href="${source}" aria-label="Source for ${name}">Source</a>`}
               <a href="${release}" aria-label="Release notes for ${name} ${version}">Release notes</a>
-              <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256 manifest</a>
+              <a href="${asset(checksums)}" aria-label="SHA-256 manifest for ${name} ${version}">SHA-256 manifest</a>${evidence}${relatedLink}
             </div>
+            </details>
           </article>`;
+}
+
+function renderGroup({ id, title, ids }) {
+  return `        <section class="catalog-group" aria-labelledby="${id}">
+          <h2 id="${id}" tabindex="-1">${escape(title)}</h2>
+          <div class="products">
+${ids.map((productId) => renderProduct(tools.get(productId), title)).join('\n')}
+          </div>
+        </section>`;
 }
 
 function addCatalogSchema(template) {
@@ -200,8 +221,8 @@ function addCatalogSchema(template) {
     schema.mainEntity = {
       '@type': 'ItemList',
       name: 'Wiz tools',
-      numberOfItems: releaseCatalog.length,
-      itemListElement: releaseCatalog.map((product, index) => ({
+      numberOfItems: catalog.length,
+      itemListElement: catalog.map((product, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         item: {
@@ -286,9 +307,11 @@ ${rows.join('\n')}
 
 export function renderPage(template, version) {
   const { asset: installerAsset } = productUrls({ name: 'StartWiz', version: `v${version}` });
-  const toolPicker = products.map(({ id, name, task }) => (
-    `              <li><a href="#product-${id}"><strong>${escape(name)}</strong><span>${escape(task)}</span></a></li>`
-  )).join('\n');
+  const toolPicker = [
+    ...taskGroups,
+    { id: 'windows-previews', label: 'Desktop previews' },
+    { id: 'developer-resources', label: 'Resources' },
+  ].map(({ id, label }) => `              <li><a href="#${id}">${escape(label)}</a></li>`).join('\n');
 
   const picker = platforms.map(({ id, name }, index) => `              <label class="platform">
                 <input type="radio" name="platform" id="platform-${id}" value="${id}"${index === 0 ? ' checked' : ''}>
@@ -305,9 +328,9 @@ export function renderPage(template, version) {
     ['<!-- STARTWIZ_DOWNLOADS -->', () => renderStartWizDownloads(version, installerAsset)],
     ['<!-- TOOL_PICKER -->', () => toolPicker],
     ['<!-- PLATFORM_PICKER -->', () => picker],
-    ['<!-- PRODUCTS -->', () => products.map((product) => renderProduct(product, installerAsset)).join('\n')],
-    ['<!-- WINDOWS_PREVIEWS -->', () => windowsPreviews.map((product) => renderArtifact(product, installerAsset)).join('\n')],
-    ['<!-- DEVELOPER_RESOURCES -->', () => developerResources.map((product) => renderArtifact(product)).join('\n')],
+    ['<!-- PRODUCTS -->', () => taskGroups.map(renderGroup).join('\n')],
+    ['<!-- WINDOWS_PREVIEWS -->', () => windowsPreviews.map((product) => renderProduct(product)).join('\n')],
+    ['<!-- DEVELOPER_RESOURCES -->', () => developerResources.map((product) => renderProduct(product)).join('\n')],
     ['<!-- HASH_COMMANDS -->', () => hashCommands],
   ];
 

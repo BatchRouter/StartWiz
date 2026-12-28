@@ -67,7 +67,9 @@ Use Windows PowerShell 5.1 or PowerShell 7 with curl.exe, or a POSIX shell with 
 
 ## Quick start
 
-Use the web catalog to reach a tool’s releases page or pick a native package, architecture, or portable archive.
+[Browse by task](https://batchrouter.github.io/StartWiz/#downloads) or search for a tool by name. For example, [find files and changes](https://batchrouter.github.io/StartWiz/#find) groups SearchWiz, GrepWiz and WatchWiz together. [Drives and performance](https://batchrouter.github.io/StartWiz/#storage) includes BenchWiz and TaskWiz.
+
+Choose your operating system to see its packages. Each card links to the product’s releases and guide.
 
 1. Choose the installer or archive for your operating system and processor.
 2. Use **Installer SHA-256** for the StartWiz .ewz file or the product card’s **SHA-256 manifest** for a native package. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
