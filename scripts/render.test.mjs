@@ -63,7 +63,7 @@ const directoryGroups = {
   find: ['search', 'grep', 'watch'],
   protect: ['copy', 'zip', 'hash', 'sort'],
   storage: ['space', 'disk', 'boot', 'task', 'bench'],
-  integrate: ['term', 'api', 'mcp'],
+  integrate: ['term', 'api', 'mcp', 'note'],
   'install-tools': ['store', 'exe'],
   'windows-previews': windowsPreviews.map(({ id }) => id),
   'developer-resources': developerResources.map(({ id }) => id),
@@ -91,7 +91,7 @@ test('links every task to its group and shows each release once with or without 
     assert.ok(options.includes(productUrls(product).asset(product.checksums)), id);
     assert.ok(options.includes(productUrls(product).source), id);
     if (product.downloads) {
-      assert.ok(visible.includes(`href="https://batchrouter.github.io/DocWiz/${product.name.toLowerCase()}/"`));
+      assert.ok(visible.includes(`href="${product.walkthrough ?? `https://batchrouter.github.io/DocWiz/${product.name.toLowerCase()}/`}"`));
       for (const { id } of platforms) assert.ok(options.includes(`class="platform-label ${id}"`));
     }
   }
@@ -432,7 +432,7 @@ test('the installer links the published manuals plus the picker and workspace gu
   for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
     const url = name === 'TermWiz' ? 'https://github.com/BatchRouter/TermWiz/blob/v0.1.3/docs/features.md'
       : name === 'LoginWiz' ? 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.0/docs/releases/0.1.0.md'
-      : ['SortWiz', 'StoreWiz', 'TaskWiz', 'BootWiz', 'BuildWiz'].includes(name) ? `https://github.com/BatchRouter/${name}#readme`
+      : ['SortWiz', 'StoreWiz', 'TaskWiz', 'BootWiz', 'BuildWiz', 'NoteWiz'].includes(name) ? `https://github.com/BatchRouter/${name}#readme`
         : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
     assert.equal(page.includes(`href="${url}"`), true, url);
   }
@@ -474,6 +474,18 @@ test('builds a missing page whose links work at any depth', () => {
   assert.ok(missing.includes('href="/StartWiz/assets/wiz-shell.css"'));
   assert.ok(missing.includes('href="/StartWiz/#downloads"'));
   assert.doesNotMatch(missing, /(href|src)="(\.\/|#(?!main"))/);
+});
+
+test('NoteWiz links the writing guide and ExeWiz package and indexes encrypted sync', () => {
+  const product = products.find(({ name }) => name === 'NoteWiz');
+  const card = page.match(/<article class="product note"[\s\S]+?<\/article>/)?.[0];
+  assert.ok(card);
+  assert.match(card, /id="product-note"/);
+  assert.match(card, /data-search="NoteWiz .*Markdown.*backlinks.*automatic.*encrypted/);
+  assert.ok(card.includes('href="https://batchrouter.github.io/NoteWiz/#write"'));
+  assert.ok(card.includes(productUrls(product).asset('NoteWiz-Setup.ewz')));
+  assert.ok(card.includes('notewiz-mark.svg'));
+  assert.doesNotMatch(card, /Local preview|DocWiz\/notewiz/);
 });
 
 test('TermWiz links both architectures and its native installers on all three systems', () => {
