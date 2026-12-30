@@ -104,6 +104,7 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 .store-downloads dd { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0; }
 .store-downloads a { color: var(--text); font-size: .88rem; }
 .store-downloads a:hover { color: var(--catalog-accent); }
+.store-downloads > a { display: block; width: fit-content; margin-block: .35rem; }
 .store-meta { display: inline-flex; gap: .5rem; flex-wrap: wrap; align-items: baseline; }
 .fresh {
   display: inline-block;
@@ -472,6 +473,23 @@ main :focus-visible { outline: 2px solid var(--catalog-accent); outline-offset: 
 }
 
 .platform-label { display: none; }
+
+.tool-choices {
+  margin-block: 1rem;
+  color: var(--muted);
+}
+
+.tool-choices summary {
+  width: fit-content;
+  max-width: 100%;
+  color: var(--catalog-accent);
+  font-weight: 610;
+  cursor: pointer;
+}
+
+.tool-choices ul { max-width: 78ch; padding-left: 1.25rem; }
+.tool-choices li { margin-top: .65rem; }
+.tool-choices a { color: var(--text); text-decoration: underline; }
 
 .products {
   display: flex;

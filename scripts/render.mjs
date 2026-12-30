@@ -179,7 +179,7 @@ function renderProduct(product, groupTitle = '') {
   const { source, site, manual, guide, release, asset } = productUrls(product);
   const guideLink = id === 'loginwiz'
     ? `<a class="guide" href="${guide}">Read the recovery notes</a>`
-    : `<a class="guide" href="${guide}" aria-label="Guide for ${name}">Guide</a>`;
+    : `<a class="guide" href="${guide}">${name} guide</a>`;
   let download = `<a class="primary" href="${release}" aria-label="Download ${name} from its GitHub releases">Download ${name}</a>`;
   if (isResource(product)) {
     const [label, filename] = product.assets[0];
@@ -198,9 +198,10 @@ function renderProduct(product, groupTitle = '') {
   const extraLinks = additionalAssets.map(([label, filename]) =>
     `\n              <a href="${asset(filename)}">${escape(label)}</a>`).join('');
   const options = product.downloads
-    ? platforms.map(({ id, name }) => `<span class="platform-label ${id}">${name} </span>`).join('') + 'packages &amp; source'
-    : 'Packages &amp; source';
-  const search = [name, task, summary, keywords, describe(product), groupTitle].join(' ');
+    ? platforms.map(({ id, name }) => `<span class="platform-label ${id}">${name} </span>`).join('') + 'Downloads and checksums'
+    : 'Downloads and checksums';
+  const systems = product.downloads ? 'windows mac macos linux' : isPreview(product) ? 'windows linux' : '';
+  const search = [name, task, summary, keywords, describe(product), groupTitle, systems].join(' ');
 
   return `          <article class="product ${id}" aria-labelledby="product-${id}" data-search="${escape(search)}">
             <div class="product-top">
@@ -341,6 +342,7 @@ function storeDownloads(store) {
                   <summary class="primary installer-button">${productMark(store.name)} Download StoreWiz</summary>
                   <p class="installer-platforms">Windows, macOS and Linux, on x64 and ARM64</p>
                   <dl>${rows.join('')}</dl>
+                  <a href="${asset(store.checksums)}">StoreWiz SHA-256 manifest</a>
                   <a href="#product-store">Portable packages and other options</a>
                 </details>`;
 }
