@@ -16,7 +16,9 @@ StartWiz is now the web directory. The [archived desktop and terminal downloads]
 
 [Browse by task](https://batchrouter.github.io/StartWiz/#downloads) or search for a tool by name. For example, [find files and changes](https://batchrouter.github.io/StartWiz/#find) groups SearchWiz, GrepWiz and WatchWiz together. [Drives and performance](https://batchrouter.github.io/StartWiz/#storage) includes BenchWiz and TaskWiz.
 
-Choose your operating system to see its packages. Each card links to the product’s releases and guide.
+Open [Which file tool do I need?](https://batchrouter.github.io/StartWiz/#compare) for step-by-step guides to finding, checking and recovering files. Try a search such as `duplicate files on Linux`.
+
+Choose your operating system to see its packages. **Download** opens the GitHub release for an app. Expand **Downloads and checksums** on the card for direct platform downloads and the matching SHA-256 manifest.
 
 1. Choose the installer or archive for your operating system and processor.
 2. Open the **SHA-256 manifest** on the product card for the release you downloaded. On Linux, run `sha256sum 'filename'` in your downloads folder using the installer’s actual name. [Windows and macOS commands](https://batchrouter.github.io/StartWiz/#verify)
@@ -71,7 +73,7 @@ For a Linux source build, use the maintained branch with `cargo build --locked -
 
 ## Wiz report
 
-[Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Compare file contents separately from commit counts. A merge can add a commit without changing any files.
+[Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Use the [comparison guide](https://batchrouter.github.io/DocWiz/startwiz/#release-status) to interpret the columns. The offline snapshot links back to the public guide and downloads when you have internet access. Compare file contents separately from commit counts. A merge can add a commit without changing any files.
 
 [Other branches](https://batchrouter.github.io/StartWiz/report/?view=other) opens on **Active**. It shows branches with an open PR and branches with unmerged commits and no matching PR. Select **Open PR** to see only the former. **All branches** also includes merged branches, closed PRs and unknown results. Compare a branch with the exact `main` or `dev` commit from that snapshot using the links in its row.
 
