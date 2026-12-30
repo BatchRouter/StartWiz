@@ -58,7 +58,10 @@ export async function verifyRelease(product, release, request, { automatic = fal
     if (release.tag_name !== product.version || draft !== false || !release.published_at) {
       throw new Error('Expected a published release for this tag');
     }
-    if (release.immutable !== true && !mutableReleases.has(product.name)) {
+    // The developer preview is mutable. Its downloads still need a complete
+    // checksum manifest and matching GitHub digests on every refresh.
+    const mailPreview = product.name === 'MailWiz' && product.prerelease === true && release.prerelease === true;
+    if (release.immutable !== true && !mutableReleases.has(product.name) && !mailPreview) {
       throw new Error('Expected an immutable release');
     }
     for (const file of [...files, checksums]) {

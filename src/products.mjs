@@ -252,8 +252,7 @@ export const products = [
     version: 'v0.1.1',
     task: 'Sort files into folders',
     summary: 'Sorts a folder full of photos, music, films and documents into folders by what is in them. It shows every move first and can put everything back.',
-    // The repository links the instructions for this version.
-    manual: 'https://github.com/BatchRouter/SortWiz#readme',
+    manual: 'https://batchrouter.github.io/DocWiz/sortwiz/',
     blurb: 'Sort files into folders',
     keywords: 'file organizer rename photos exif music tags films series documents duplicates downloads folder cleanup metadata undo',
     related: ['copy', 'Copy folders with CopyWiz'],
@@ -300,6 +299,19 @@ export const products = [
     },
   },
   {
+    id: 'mail',
+    name: 'MailWiz',
+    version: 'v0.2.0',
+    prerelease: true,
+    task: 'Read email and plan your day',
+    summary: 'Read mail from several accounts, search downloaded messages and review calendar invitations.',
+    note: 'Developer preview. Try the sample inbox first. Browser sign-in for Gmail and Outlook requires a registered desktop app.',
+    keywords: 'email inbox imap smtp gmail outlook mail calendar appointments invitations ics mailbox contacts agenda preview',
+    site: 'https://github.com/BatchRouter/MailWiz',
+    checksums: 'SHA256SUMS',
+    downloads: buildFiles('MailWiz', { archive: system => `MailWiz-${system}` }),
+  },
+  {
     id: 'note',
     name: 'NoteWiz',
     version: 'v0.2.2',
@@ -341,8 +353,7 @@ export const products = [
     version: 'v0.1.1',
     task: 'Find and update apps',
     summary: 'Find apps packed as .ewz files, install them with one click and keep them up to date. StoreWiz sets up ExeWiz by itself.',
-    // The repository links the instructions for this version.
-    manual: 'https://github.com/BatchRouter/StoreWiz#readme',
+    manual: 'https://batchrouter.github.io/DocWiz/storewiz/',
     blurb: 'Find, install and update apps',
     keywords: 'app store package manager software library download update remove uninstall ewz',
     related: ['exe', 'Pack your own app with ExeWiz'],
@@ -464,7 +475,7 @@ export const products = [
     blurb: 'Create a bootable USB drive',
     keywords: 'bootable usb flash drive memory card iso linux windows installer raspberry pi disk image write verify',
     related: ['disk', 'Inspect disks with DiskWiz'],
-    manual: 'https://github.com/BatchRouter/BootWiz#readme',
+    manual: 'https://batchrouter.github.io/DocWiz/bootwiz/',
     checksums: 'SHA256SUMS',
     scoop: {
       package: 'bootwiz',
@@ -551,8 +562,7 @@ export const products = [
     version: 'v0.3.1',
     task: 'Monitor running processes',
     summary: 'Compare CPU, memory and disk activity by process on your desktop or in a terminal.',
-    // The repository links the instructions for this version.
-    manual: 'https://github.com/BatchRouter/TaskWiz#readme',
+    manual: 'https://batchrouter.github.io/DocWiz/taskwiz/',
     blurb: 'Monitor running processes',
     keywords: 'task manager monitor process list cpu memory disk io activity',
     windowsLaunch: cli('taskwiz'),
@@ -662,13 +672,13 @@ export const windowsPreviews = [
 export const developerResources = [{
   id: 'loginwiz',
   name: 'LoginWiz',
-  version: 'v0.1.0',
+  version: 'v0.1.1',
   summary: 'Test a Linux lock screen and greeter or an extra Windows sign-in method in a disposable virtual machine.',
   note: 'Experimental. A setup error can lock you out. Take a VM snapshot, keep the original sign-in method and read the recovery notes first.',
   keywords: 'developer login logon sign in prototype test authentication lock screen windows linux',
   guide: '',
   site: 'https://github.com/BatchRouter/LoginWiz',
-  manual: 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.0/docs/releases/0.1.0.md',
+  manual: 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.1/docs/releases/0.1.1.md',
   checksums: 'SHA256SUMS',
   prerelease: true,
   assets: [
@@ -679,16 +689,16 @@ export const developerResources = [{
 }, {
   id: 'buildwiz',
   name: 'BuildWiz',
-  version: 'v1.8.1',
+  version: 'v1.8.2',
   summary: 'Test Wiz applications, build packages and publish verified downloads from a shared set of GitHub Actions workflows.',
   note: 'For developers. This ZIP contains the shared workflows and packaging scripts.',
   keywords: 'developer release workflow github actions app packaging build tests checksums ci source archive',
   guide: '',
   site: 'https://github.com/BatchRouter/BuildWiz',
-  manual: 'https://github.com/BatchRouter/BuildWiz#readme',
+  manual: 'https://batchrouter.github.io/DocWiz/buildwiz/',
   checksums: 'SHA256SUMS',
   prerelease: false,
-  assets: [['Source ZIP', 'BuildWiz-1.8.1.zip']],
+  assets: [['Source ZIP', 'BuildWiz-1.8.2.zip']],
 }, {
   id: 'corewiz',
   name: 'CoreWiz',
@@ -734,5 +744,5 @@ export const developerResources = [{
 }];
 
 // New web listings have no recipes in the archived desktop and terminal pickers.
-export const archivedProducts = products.filter(product => product.id !== 'contextwiz');
+export const archivedProducts = products.filter(product => !['contextwiz', 'mail'].includes(product.id));
 export const releaseCatalog = [...products, ...windowsPreviews, ...developerResources];

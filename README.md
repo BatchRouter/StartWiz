@@ -63,6 +63,8 @@ The [Pages workflow](https://github.com/BatchRouter/StartWiz/actions/workflows/p
 
 Scoop manifests have their own pins. Generate one from a Windows archive with `python scripts/scoop-manifests.py --write PRODUCT --version vX.Y.Z`. Review the downloaded archive digest and SHA-256 manifest before committing the change.
 
+MailWiz appears in the web directory as a developer preview. Check the release notes and preview label before downloading. Keep new web listings out of the archived picker catalog. The site checks each release’s filenames, GitHub asset digests and checksum list before it updates the links.
+
 The archived picker sources live in `terminal/` and `desktop/`. Their catalog, launcher URLs and version in `package.json` identify the last native release. CI checks the launcher syntax and runs the native builds when those sources change.
 
 ## Wiz report
