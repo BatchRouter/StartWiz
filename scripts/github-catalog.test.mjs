@@ -187,7 +187,7 @@ test('missing verified releases never roll back the source or a previously publi
 });
 
 test('only repositories with reviewed exceptions allow mutable releases, with digest checks', async () => {
-  for (const name of ['ExeWiz', 'StoreWiz']) {
+  for (const name of ['ExeWiz', 'MailWiz', 'StoreWiz']) {
     const product = byName(name);
     const next = fixture(product, 'v1.0.0', { immutable: false });
     const options = {
@@ -200,7 +200,7 @@ test('only repositories with reviewed exceptions allow mutable releases, with di
     } else {
       assert.equal((await resolveCatalog([product], options))[0].version, 'v1.0.0');
       next.row.assets[0].digest = null;
-      await assert.rejects(resolveCatalog([product], options), /No verified ExeWiz/);
+      await assert.rejects(resolveCatalog([product], options), new RegExp('No verified ' + name));
     }
   }
 });
