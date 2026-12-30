@@ -67,6 +67,8 @@ Keep new web listings out of the archived picker catalog. MailWiz follows the de
 
 The archived picker sources live in `terminal/` and `desktop/`. Their catalog, launcher URLs and version in `package.json` identify the last native release. CI checks the launcher syntax and runs the native builds when those sources change.
 
+For a Linux source build, use the maintained branch with `cargo build --locked --manifest-path desktop/Cargo.toml`. Its lockfile includes fixes for three D-Bus advisories ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html), [RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740.html), [RUSTSEC-2026-0741](https://rustsec.org/advisories/RUSTSEC-2026-0741.html)). The v0.2.22 archive retains the dependencies it shipped with. Use StoreWiz for current installs.
+
 ## Wiz report
 
 [Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Compare file contents separately from commit counts. A merge can add a commit without changing any files.
