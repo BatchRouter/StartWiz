@@ -175,6 +175,33 @@ async function releaseInfo(api, path, releasesByName, name) {
   };
 }
 
+// A path hint describes the comparison, never the contents of a built package.
+// Keep the allowlist narrow. Scripts, build inputs and unfamiliar layouts need review.
+function docsOrSite(path) {
+  return /^(?:README|CONTRIBUTING|SECURITY|CHANGELOG|CODE_OF_CONDUCT)\.md$/.test(path)
+    || /^docs\/(?:releases\/)?[a-zA-Z0-9._-]+\.md$/.test(path)
+    || /^(?:docs|site)\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9._-]+\.(?:html|css|svg|png|webp|jpg)$/.test(path);
+}
+
+function releaseChanges(diff) {
+  const files = diff?.files;
+  // GitHub compares from the merge base and returns at most 300 files on page one.
+  if (diff?.behind_by !== 0 || !Array.isArray(files) || !files.length || files.length >= 300) return {};
+  const valid = path => typeof path === 'string' && path.length > 0;
+  if (!files.every(file => valid(file?.filename))) return {};
+  const paths = files.map(file => file.filename);
+  const names = [...paths];
+  for (const file of files) {
+    if (file.status === 'renamed') {
+      if (!valid(file.previous_filename)) return { paths };
+      names.push(file.previous_filename);
+    } else if (!['added', 'removed', 'modified'].includes(file.status) || file.previous_filename !== undefined) {
+      return { paths };
+    }
+  }
+  return { paths, pathScope: names.every(docsOrSite) ? 'docs-site' : 'other' };
+}
+
 async function repository(api, name, releasesByName, budget) {
   const path = 'repos/' + owner + '/' + name;
   const refs = await pages(api, path + '/branches');
@@ -195,13 +222,9 @@ async function repository(api, name, releasesByName, budget) {
     behind = diff?.behind_by ?? null;
   }
   const release = await releaseInfo(api, path, releasesByName, name);
-  // The GitHub comparison starts at the merge base. List paths only if that base
-  // is the release itself and the file list is below GitHub's 300-file cap.
   if (main && release?.tree && main.tree !== release.tree) {
     const diff = await api(path + '/compare/' + release.sha + '...' + main.sha + '?per_page=1', { optional: [404] });
-    if (diff?.behind_by === 0 && diff.files?.length && diff.files.length < 300) {
-      release.paths = diff.files.map(file => file.filename);
-    }
+    Object.assign(release, releaseChanges(diff));
   }
   const { prs, matches } = await pullRequests(api, name, path, refs);
   const branches = await otherBranches(api, path, refs, matches, { main, dev, ahead, behind }, budget);
