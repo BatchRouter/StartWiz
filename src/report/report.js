@@ -136,6 +136,16 @@ function branchComparisons(row) {
   return row.bases.length ? links : '—';
 }
 
+// Old snapshots have paths but lack rename evidence. Never infer a scope from those.
+function releaseScope(release) {
+  const paths = release.paths;
+  if (Array.isArray(paths) && paths.length && paths.length < 300) {
+    if (release.pathScope === 'docs-site') return 'Docs/site only';
+    if (release.pathScope === 'other') return 'Other paths';
+  }
+  return 'Scope unknown';
+}
+
 function collect(repos) {
   const branches = [], all = [], other = [];
   for (const repo of repos) {
@@ -152,6 +162,7 @@ function collect(repos) {
     all.push(...requests);
     branches.push({
       ...repo, project, shared, files, released, history: historyLabel(repo),
+      scope: released === 'Different' ? releaseScope(release) : '',
       open: open.length, total: requests.length, merged: requests.filter(pr => pr.state === 'merged').length,
       promotions: open.filter(pr => pr.head === 'dev' && pr.base === 'main').map(pr => '#' + pr.number).join(' '),
       updated: requests[0]?.updatedAt, tag: release?.tag,
@@ -254,6 +265,15 @@ function showDetails(r) {
       const diff = r.project + '/compare/' + release.sha + '..' + r.main.sha;
       entry(version, 'Release vs main', link(r.released === 'Same' ? 'Matching files' : 'Compare files', diff));
     }
+    if (r.scope) {
+      entry(version, 'Changed paths', r.scope);
+      const explanation = r.scope === 'Docs/site only'
+        ? 'Only recognized documentation and static website paths changed.'
+        : r.scope === 'Other paths'
+          ? 'At least one path falls outside the documentation and static website list. Renames include both names in this check.'
+          : 'This snapshot could not classify the full list of changes.';
+      content.append(element('p', explanation + ' Check the comparison before deciding whether a new build is needed.'));
+    }
     if (release.paths?.length) {
       content.append(element('h3', 'Files changed since ' + r.tag + ' (' + release.paths.length + ')'));
       const paths = element('ul');
@@ -281,6 +301,7 @@ function releaseCell(r) {
   comparison.className = r.released === 'Different' ? 'sub different' : 'sub';
   comparison.title = 'Compare the latest release with main';
   item.append(comparison);
+  if (r.scope) item.append(element('span', r.scope, 'sub'));
   return item;
 }
 
@@ -319,7 +340,7 @@ const requestColumns = [
 const views = {
   branches: {
     placeholder: 'Search repo, release or commit…',
-    note: 'File matches include all tracked files. Ahead and behind count commits on dev relative to main.',
+    note: 'Release comparisons include docs and websites. A difference alone doesn’t mean an app needs a new build. Ahead and behind count commits on dev relative to main.',
     filters: {
       'Different': r => r.files === 'Different',
       'Same': r => r.files === 'Same',
@@ -330,6 +351,9 @@ const views = {
       'Missing branch': r => !r.dev || !r.main,
       'Release matches': r => r.released === 'Same',
       'Release differs': r => r.released === 'Different',
+      'Docs/site only': r => r.scope === 'Docs/site only',
+      'Other paths': r => r.scope === 'Other paths',
+      'Scope unknown': r => r.scope === 'Scope unknown',
       'Preview': r => r.release?.preview,
       'No release': r => !r.release && !r.shared,
     },
@@ -516,7 +540,7 @@ function exportRow(r) {
     ...base, Files: r.files, History: r.history, 'Dev ahead': r.ahead, 'Dev behind': r.behind,
     'Dev SHA': r.dev?.sha, 'Main SHA': r.main?.sha, Default: r.defaultBranch,
     Open: r.open, 'Open dev to main': r.promotions, Merged: r.merged, 'Closed unmerged': r.total - r.open - r.merged,
-    'All PRs': r.total, 'PR updated UTC': r.updated, Release: r.tag, 'Release vs main': r.released,
+    'All PRs': r.total, 'PR updated UTC': r.updated, Release: r.tag, 'Release vs main': r.released, 'Release change scope': r.scope,
     Preview: r.release?.preview, 'Published UTC': r.release?.publishedAt, Assets: r.release?.assets,
     'Tag commit': r.release?.sha, 'Changed paths': r.release?.paths?.join(' | '), URL: r.project,
   };
