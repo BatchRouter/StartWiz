@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { developerResources, platforms, products, releaseCatalog, scriptFor, windowsPreviews } from '../src/products.mjs';
+import { archivedProducts, developerResources, platforms, products, releaseCatalog, scriptFor, windowsPreviews } from '../src/products.mjs';
 import { productUrls, renderMissing, renderPage } from './render.mjs';
 import { verify } from './verify-downloads.mjs';
 
@@ -34,13 +34,13 @@ test('sends each tool to its own release', () => {
     assert.ok(card);
     const releases = productUrls(product).release;
     const button = card.indexOf(`href="${releases}"`);
-    const native = card.indexOf(product.prerelease ? 'class="artifact-downloads"' : 'class="platform-download windows"');
+    const native = card.indexOf(product.assets ? 'class="artifact-downloads"' : 'class="platform-download windows"');
     assert.ok(native > button && button >= 0, product.name);
     assert.ok(card.includes(`aria-label="Download ${product.name} from its GitHub releases"`));
     assert.ok(card.includes(`>Download ${product.name}</a>`));
     const ewz = productUrls(product).asset(`${product.name}-Setup.ewz`);
     assert.ok(card.includes(`href="${ewz}"`), product.name);
-    if (product.prerelease) {
+    if (product.processors) {
       const processors = product.name === 'ShellWiz' ? 'x64' : 'x64 or ARM64';
       assert.ok(card.includes(`Windows 11 on ${processors}, or Linux x64.`), product.name);
     }
@@ -63,7 +63,7 @@ const directoryGroups = {
   find: ['search', 'grep', 'watch'],
   protect: ['copy', 'zip', 'hash', 'sort', 'contextwiz'],
   storage: ['space', 'disk', 'boot', 'task', 'bench'],
-  integrate: ['term', 'api', 'mcp', 'note'],
+  integrate: ['term', 'api', 'mcp', 'note', 'mail'],
   'install-tools': ['store', 'exe'],
   'windows-previews': windowsPreviews.map(({ id }) => id),
   'developer-resources': developerResources.map(({ id }) => id),
@@ -430,8 +430,7 @@ test('links each checked-in Scoop pin from the matching product release', async 
 
 test('the installer links the published manuals plus the picker and workspace guides', () => {
   for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
-    const url = name === 'LoginWiz' ? 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.0/docs/releases/0.1.0.md'
-      : ['SortWiz', 'StoreWiz', 'TaskWiz', 'BootWiz', 'BuildWiz'].includes(name) ? `https://github.com/BatchRouter/${name}#readme`
+    const url = name === 'LoginWiz' ? 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.1/docs/releases/0.1.1.md'
         : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
     assert.equal(page.includes(`href="${url}"`), true, url);
   }
@@ -487,6 +486,22 @@ test('ContextWiz lists its published archives and ExeWiz package without install
   assert.ok(card.includes('contextwiz-mark.svg'));
   assert.ok(card.includes('https://batchrouter.github.io/DocWiz/contextwiz/'));
   assert.doesNotMatch(card, /install\.(ps1|sh)|scoop install|windows-arm64|linux-arm64/);
+});
+
+test('MailWiz is a web-only cross-platform preview with reviewed account setup', () => {
+  const product = products.find(({ name }) => name === 'MailWiz');
+  const card = page.match(/<article class="product mail"[\s\S]+?<\/article>/)?.[0];
+  assert.ok(card);
+  assert.match(card, /Pre-release /);
+  assert.match(card, /Browser sign-in for Gmail and Outlook requires a registered desktop app/);
+  assert.ok(product.prerelease);
+  assert.ok(!archivedProducts.some(({ name }) => name === 'MailWiz'));
+  for (const file of ['MailWiz-Setup.ewz', 'MailWiz-windows-arm64.zip', 'MailWiz-macos-apple-silicon.tar.gz',
+    'MailWiz-linux-x64.tar.gz', 'mailwiz-macos-universal.pkg', 'mailwiz-linux-arm64.AppImage']) {
+    assert.ok(card.includes(productUrls(product).asset(file)), file);
+  }
+  assert.ok(card.includes(productUrls(product).guide));
+  assert.doesNotMatch(card, /scoop install|StartWiz-Setup/);
 });
 
 test('NoteWiz links the writing guide and ExeWiz package and indexes encrypted sync', () => {
@@ -561,13 +576,13 @@ test('shows every native installer and script and points to the exact product re
 
 test('keeps LoginWiz in developer resources with recovery guidance before the downloads', () => {
   const card = page.match(/<article class="product loginwiz"[\s\S]+?<\/article>/)?.[0];
-  assert.ok(card && card.includes('Pre-release <a href="https://github.com/BatchRouter/LoginWiz/releases/tag/v0.1.0">v0.1.0</a>'));
+  assert.ok(card && card.includes('Pre-release <a href="https://github.com/BatchRouter/LoginWiz/releases/tag/v0.1.1">v0.1.1</a>'));
   assert.match(card, /disposable virtual machine/);
   assert.ok(card.includes('Read the recovery notes'));
   assert.ok(card.indexOf('Read the recovery notes') < card.indexOf('/releases/download/'));
   assert.ok(card.indexOf('Read the recovery notes') < card.indexOf('class="artifact-downloads"'));
   assert.doesNotMatch(card, /platform-download|scoop install|exewiz-download|install\.ps1/);
-  assert.equal((card.match(/releases\/download\/v0\.1\.0\//g) ?? []).length, 4);
+  assert.equal((card.match(/releases\/download\/v0\.1\.1\//g) ?? []).length, 4);
   assert.ok(!products.some(({ name }) => name === 'LoginWiz'));
   assert.ok(!windowsPreviews.some(({ name }) => name === 'LoginWiz'));
 });
