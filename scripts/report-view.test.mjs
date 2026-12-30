@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const script = await readFile(new URL('../src/report/report.js', import.meta.url), 'utf8');
 
-function report(search) {
+function report(search, repos) {
   const elements = new Map();
   class Control {
     constructor(textContent, value = '') {
@@ -40,7 +40,7 @@ function report(search) {
   const branches = ['open', 'unmerged', 'closed', 'merged', undefined].map((status, i) => ({
     name: 'branch-' + i, status, sha: String(i).repeat(40), prNumber: i === 1 ? undefined : i + 10,
   }));
-  page.render({ version: 1, generatedAt: new Date().toISOString(), repos: [
+  page.render({ version: 1, generatedAt: new Date().toISOString(), repos: repos ?? [
     { name: 'ApiWiz', prs: [], branches: branches.slice(2) },
     { name: 'DesignWiz', main: { sha: 'abc' }, dev: { sha: 'def' }, prs: [], branches: branches.slice(0, 2) },
   ] });
@@ -71,4 +71,28 @@ test('scoped branch counts, closed requests and older snapshots remain accessibl
   assert.deepEqual(report('?view=other&state=closed&q=%2312').statuses(), ['Closed PR']);
   assert.deepEqual(report('?view=other&state=unknown').statuses(), ['Unknown']);
   assert.deepEqual(report('?view=other&state=merged').statuses(), ['Merged']);
+});
+
+test('release scope filters preserve the exact tree result and round trip through CSV and URL state', () => {
+  const repos = [
+    ['DocsWiz', { paths: ['README.md'], pathScope: 'docs-site' }],
+    ['BuildWiz', { paths: ['.github/workflows/build.yml'], pathScope: 'other' }],
+    ['OldWiz', { paths: ['README.md'] }],
+    ['LargeWiz', {}],
+    ['SameWiz', { tree: 'same' }],
+    ['MissingWiz', null],
+  ].map(([name, extra]) => ({
+    name, main: { sha: 'b', tree: 'same' }, dev: { sha: 'c', tree: 'same' }, prs: [], branches: [],
+    release: extra && { sha: 'a', tree: 'base', tag: 'v1', ...extra },
+  }));
+  function records(state) {
+    const { page } = report('?view=branches&state=' + encodeURIComponent(state), repos);
+    return Array.from(report(page.query, repos).page.records(), row => [row.Repository, row['Release vs main'], row['Release change scope']]);
+  }
+  assert.deepEqual(records('Docs/site only'), [['DocsWiz', 'Different', 'Docs/site only']]);
+  assert.deepEqual(records('Other paths'), [['BuildWiz', 'Different', 'Other paths']]);
+  assert.deepEqual(records('Scope unknown'), [['LargeWiz', 'Different', 'Scope unknown'], ['OldWiz', 'Different', 'Scope unknown']]);
+  assert.equal(records('Release differs').length, 4);
+  assert.deepEqual(records('Release matches'), [['SameWiz', 'Same', '']]);
+  assert.deepEqual(records('No release'), [['MissingWiz', 'No release', '']]);
 });

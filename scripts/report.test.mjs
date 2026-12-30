@@ -198,3 +198,31 @@ test('limits ancestry requests per snapshot and reuses a comparison for identica
   assert.equal(repo.branches.filter(b => b.status === 'unknown').length, 6);
   assert.equal(repo.branches.at(-1).status, 'unmerged');
 });
+
+test('release path scope requires complete comparisons and checks both names of a rename', async () => {
+  const file = (filename, status = 'modified') => ({ filename, status, patch: 'omit this' });
+  const readme = file('README.md');
+  for (const [files, expected, behind = 0] of [
+    [[readme, file('docs/releases/1.2.3.md', 'added'), file('site/assets/mark.svg', 'removed'), file('docs/index.html')], 'docs-site'],
+    [[{ ...file('README.md', 'renamed'), previous_filename: 'docs/guide.md' }], 'docs-site'],
+    [[{ ...file('README.md', 'renamed'), previous_filename: 'src/main.rs' }], 'other'],
+    [[file('README.md', 'renamed')], undefined],
+    [[file('README.md', 'unknown')], undefined],
+    [[null], undefined], [[], undefined], [[readme], undefined, 1],
+    [Array(300).fill(readme), undefined],
+    ...['.github/workflows/pages.yml', 'packaging/app.toml', 'docs/build.py', 'site/install.sh',
+      'site/app.js', 'src/main.rs', 'Cargo.lock', 'bucket/app.json', 'unknown.md', 'docs/../README.md']
+      .map(path => [[readme, file(path)], 'other']),
+  ]) {
+    const { repos: [repo] } = await snapshot({
+      ...fixture,
+      [route + '/branches']: [branch('main', 'b')],
+      [route + '/commits/b']: commit('b'),
+      [route + '/releases']: [{ published_at: '2026-01-03', tag_name: 'v1', assets: [] }],
+      [route + '/commits/refs%2Ftags%2Fv1']: commit('a'),
+      [route + '/compare/a...b']: { behind_by: behind, files },
+    });
+    assert.equal(repo.release.pathScope, expected);
+    assert.ok(!JSON.stringify(repo).includes('omit this'));
+  }
+});

@@ -75,6 +75,14 @@ For a Linux source build, use the maintained branch with `cargo build --locked -
 
 [Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Use the [comparison guide](https://batchrouter.github.io/DocWiz/startwiz/#release-status) to interpret the columns. The offline snapshot links back to the public guide and downloads when you have internet access. Compare file contents separately from commit counts. A merge can add a commit without changing any files.
 
+In **Dev vs main**, filter by [Release differs](https://batchrouter.github.io/StartWiz/report/?view=branches&state=Release+differs) to see every tag whose tracked files differ from main. The scope labels also appear in **Details** and the CSV export.
+
+- **Docs/site only** covers recognized root manuals, Markdown in `docs/` or `docs/releases/`, and static HTML, CSS and images under `docs/` or `site/`.
+- **Other paths** includes source, scripts, packaging, workflows and any path outside that list. A rename checks both names.
+- **Scope unknown** includes older snapshots, incomplete rename evidence, divergent history and comparisons at GitHub’s 300-file limit.
+
+These labels describe file paths. Use the exact comparison in **Details** to review changes before deciding whether the app needs a new release. Package contents and deployment status require separate checks.
+
 [Other branches](https://batchrouter.github.io/StartWiz/report/?view=other) opens on **Active**. It shows branches with an open PR and branches with unmerged commits and no matching PR. Select **Open PR** to see only the former. **All branches** also includes merged branches, closed PRs and unknown results. Compare a branch with the exact `main` or `dev` commit from that snapshot using the links in its row.
 
 The report matches PRs by repository, branch name and current commit. A matching PR merged into `main` or `dev` counts as merged, including squash merges. For branches without a matching open or merged PR, the report checks whether either branch contains the commit. Changes copied under a different commit can still appear as unmerged. When GitHub cannot confirm ancestry or the comparison budget runs out, branches without matching PRs appear under **Unknown**.
