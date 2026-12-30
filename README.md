@@ -73,7 +73,7 @@ For a Linux source build, use the maintained branch with `cargo build --locked -
 
 ## Wiz report
 
-[Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Compare file contents separately from commit counts. A merge can add a commit without changing any files.
+[Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Use the [comparison guide](https://batchrouter.github.io/DocWiz/startwiz/#release-status) to interpret the columns. The offline snapshot links back to the public guide and downloads when you have internet access. Compare file contents separately from commit counts. A merge can add a commit without changing any files.
 
 [Other branches](https://batchrouter.github.io/StartWiz/report/?view=other) opens on **Active**. It shows branches with an open PR and branches with unmerged commits and no matching PR. Select **Open PR** to see only the former. **All branches** also includes merged branches, closed PRs and unknown results. Compare a branch with the exact `main` or `dev` commit from that snapshot using the links in its row.
 

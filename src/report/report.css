@@ -79,6 +79,8 @@ svg { flex-shrink: 0; width: 1.15rem; height: 1.15rem; fill: none; stroke: curre
 .top { margin-block: 2rem 1.5rem; }
 h1 { font-size: clamp(2.15rem, 3.8vw, 3.25rem); letter-spacing: -.055em; font-weight: 695; line-height: 1.12; }
 .snapshot { gap: 1rem; }
+.report-help { margin-bottom: 1.25rem; color: var(--muted); }
+.report-help a { color: var(--gold); text-decoration: underline; }
 .freshness { color: var(--subtle); font-size: .8rem; text-align: right; }
 #updated { font-weight: 590; color: var(--ink); }
 #updated::before { content: ''; display: inline-block; vertical-align: .1em; background: var(--good); width: .48rem; height: .48rem; margin-right: .42rem; border-radius: 50%; }
