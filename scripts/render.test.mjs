@@ -14,6 +14,8 @@ test('offers StoreWiz as the installer and keeps only an archive link to old pic
   const intro = page.slice(page.indexOf('<h1 id="intro-title">'), page.indexOf('<section class="shell downloads"'));
   const { asset } = productUrls(products.find(p => p.id === 'store'));
   assert.ok(intro.includes('Download StoreWiz'));
+  const installers = intro.split('class="store-downloads">')[1].split('</details>')[0];
+  assert.ok(installers.includes(`href="${asset('SHA256SUMS')}">StoreWiz SHA-256 manifest`));
   assert.match(intro, /<summary>More options<\/summary>[\s\S]*StoreWiz sets up[\s\S]*Installer SHA-256[\s\S]*Install from the terminal/);
   assert.ok(intro.includes('Windows, macOS and Linux, on x64 and ARM64'));
   for (const file of ['StoreWiz-Setup.ewz', 'SHA256SUMS', 'install.ps1', 'install.sh',
@@ -26,6 +28,23 @@ test('offers StoreWiz as the installer and keeps only an archive link to old pic
   assert.match(intro, /href="#downloads">Browse apps/);
   assert.doesNotMatch(page, /StartWiz-Setup|StartWiz\/install\.|<!-- STORE_/);
   assert.match(page, /StartWiz\/releases">Archived downloads/);
+});
+
+test('offers descriptive file workflows and package choices without relying on search scripts', () => {
+  const paths = ['searchwiz/#quick-start', 'grepwiz/#context', 'spacewiz/#quick-start',
+    'hashwiz/#duplicate-files', 'copywiz/#quick-start', 'zipwiz/#extract-members'];
+  const choices = page.split('id="compare">')[1].split('</details>')[0];
+  for (const path of paths) {
+    assert.ok(choices.includes(`href="https://batchrouter.github.io/DocWiz/${path}"`), path);
+  }
+  for (const product of releaseCatalog) {
+    const card = page.split(`<article class="product ${product.id}"`)[1].split('</article>')[0];
+    assert.ok(card.includes('Downloads and checksums'), product.name);
+    if (product.id !== 'loginwiz') assert.ok(card.includes(`>${product.name} guide</a>`));
+    const search = card.split('data-search="')[1].split('"')[0];
+    if (product.downloads) assert.match(search, /windows mac macos linux$/);
+    if (product.processors) assert.match(search, /windows linux$/);
+  }
 });
 
 test('sends each tool to its own release', () => {

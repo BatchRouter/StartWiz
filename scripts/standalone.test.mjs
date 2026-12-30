@@ -15,3 +15,13 @@ test('the offline download is self-contained and keeps untrusted PR text inert',
   assert.ok(!page.includes('rel="stylesheet"') && !page.includes('<script defer'));
   assert.ok(page.includes('https://batchrouter.github.io/StartWiz/report/data.json'));
 });
+
+test('the offline snapshot points to the canonical report, comparison guide and app downloads', async () => {
+  const page = await standalone({});
+  const report = 'https://batchrouter.github.io/StartWiz/report/';
+  assert.ok(page.includes(`rel="canonical" href="${report}"`));
+  assert.ok(page.includes(`property="og:url" content="${report}"`));
+  assert.ok(page.includes('name="twitter:image:alt"'));
+  assert.ok(page.includes('href="https://batchrouter.github.io/DocWiz/startwiz/#release-status"'));
+  assert.ok(page.includes('href="https://batchrouter.github.io/StartWiz/#downloads"'));
+});
