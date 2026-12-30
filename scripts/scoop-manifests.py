@@ -125,11 +125,11 @@ for repo, description, commands, app, archive, prerelease in (
     ("ExeWiz", "Run, install and build apps packed in one .ewz file.",
      ["ewiz.exe"], "ExeWiz.exe", "ExeWiz-{version}-windows-{cpu}.zip", False),
     ("FileWiz", "Open folders in tabs, preview files and stay on the keyboard.",
-     ["filewiz.exe"], "filewiz.exe", "FileWiz-windows-{cpu}.zip", True),
+     ["filewiz.exe"], "filewiz.exe", "FileWiz-windows-{cpu}.zip", False),
     ("KeyWiz", "Give the ShellWiz actions you use most a shortcut of their own.",
      [], "keywiz.exe", "KeyWiz-windows-{cpu}.zip", True),
     ("ShellWiz", "Replace the Windows taskbar with one you can arrange yourself.",
-     [], "ShellWiz.exe", "ShellWiz-windows-{cpu}.zip", True),
+     [], "ShellWiz.exe", "ShellWiz-windows-{cpu}.zip", False),
 ):
     # ShellWiz has no ARM64 build.
     cpus = {"64bit": "x64"} if repo == "ShellWiz" else {"64bit": "x64", "arm64": "arm64"}
@@ -210,6 +210,10 @@ def verify_release(product, spec, requested_tag, temp):
     if requested_tag and not re.fullmatch(r"v\d+\.\d+\.\d+", requested_tag):
         raise ValueError(f"{repo}: expected a vX.Y.Z release tag")
     prerelease = spec.get("prerelease", False)
+    # Legacy picks can refer to previews, even after the first stable release.
+    first_stable = {"FileWiz": (0, 3, 0), "ShellWiz": (0, 1, 19)}.get(repo)
+    if first_stable and requested_tag:
+        prerelease = tuple(map(int, requested_tag[1:].split("."))) < first_stable
     if prerelease and not requested_tag:
         raise ValueError(f"{repo}: name the preview with --version, as GitHub's latest skips it")
     release_ref = f"tags/{requested_tag}" if requested_tag else "latest"

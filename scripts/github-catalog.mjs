@@ -17,7 +17,6 @@ function compare(a, b) {
 function atRelease(product, tag) {
   const updated = structuredClone(product);
   updated.version = tag;
-  if (updated.scoop) updated.scoop.version = product.version;
   const updateVersion = value => value.replaceAll(product.version.slice(1), tag.slice(1));
   for (const key of ['manual', 'unixInstallUrl']) {
     if (updated[key]) updated[key] = updateVersion(updated[key]);

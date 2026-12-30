@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 export const platforms = [
   { id: 'windows', name: 'Windows', hashCommand: "Get-FileHash -Algorithm SHA256 -LiteralPath 'filename'" },
   { id: 'macos', name: 'macOS', hashCommand: "shasum -a 256 'filename'" },
@@ -746,3 +748,13 @@ export const developerResources = [{
 // New web listings have no recipes in the archived desktop and terminal pickers.
 export const archivedProducts = products.filter(product => !['contextwiz', 'mail'].includes(product.id));
 export const releaseCatalog = [...products, ...windowsPreviews, ...developerResources];
+
+// Scoop releases advance after a separate Windows archive check. The desktop
+// picker's original recipes and web release floors never move with these pins.
+for (const { scoop } of releaseCatalog) {
+  if (!scoop) continue;
+  const path = new URL('../bucket/' + scoop.package + '.json', import.meta.url);
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error('Invalid Scoop version for ' + scoop.package);
+  scoop.version = 'v' + manifest.version;
+}
