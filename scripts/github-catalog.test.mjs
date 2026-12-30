@@ -56,7 +56,7 @@ test('all catalog layouts advance together without changing native pins, options
     const original = before[index];
     assert.equal(product.name, original.name);
     assert.equal(product.version, 'v10.11.12');
-    if (product.scoop) assert.equal(product.scoop.version, original.version);
+    if (product.scoop) assert.equal(product.scoop.version, original.scoop.version);
     assert.ok(!JSON.stringify({ ...product, scoop: undefined }).includes(original.version.slice(1)));
     if (!product.downloads) continue;
     for (const { id } of platforms) {
@@ -84,7 +84,7 @@ test('FileWiz and ShellWiz switch channels without promoting later previews or r
     const [after] = await resolve([newerPreview.row, stable.row, pinned.row]);
     assert.equal(after.version, tag);
     assert.equal(after.prerelease, false);
-    assert.equal(after.scoop.version, product.version);
+    assert.equal(after.scoop.version, product.scoop.version);
     await assert.rejects(resolve([pinned.row, newerPreview.row], tag), /No verified/);
   }
 });
