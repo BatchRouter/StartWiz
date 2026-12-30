@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { onlineReport, standalone } from './standalone.mjs';
 
 const script = await readFile(new URL('../src/report/report.js', import.meta.url), 'utf8');
 
-function report(search, repos) {
+function report(search, repos, marks = {}) {
   const elements = new Map();
   class Control {
     constructor(textContent, value = '') {
@@ -15,7 +16,7 @@ function report(search, repos) {
     dataset = {};
     classList = { add() {} };
     append() {}
-    prepend() {}
+    prepend(child) { this.firstChild = child; }
     add(option) { this.options.push(option); }
     replaceChildren(...options) { this.options = options; }
     setAttribute() {}
@@ -26,6 +27,7 @@ function report(search, repos) {
     if (!elements.has(selector)) elements.set(selector, new Control());
     return elements.get(selector);
   }
+  find('#marks').textContent = JSON.stringify(marks);
   const document = {
     querySelector: find, querySelectorAll: () => [], documentElement: new Control(),
     createElement: () => new Control(), createDocumentFragment: () => new Control(),
@@ -36,7 +38,7 @@ function report(search, repos) {
     matchMedia: () => ({}), setInterval() {}, fetch: () => new Promise(() => {}),
     history: { replaceState(_, __, query) { page.query = query; } },
   };
-  runInNewContext(script + '\nthis.render = apply; this.records = () => filtered.map(exportRow);', page);
+  runInNewContext(script + '\nthis.repository = repository; this.render = apply; this.records = () => filtered.map(exportRow);', page);
   const branches = ['open', 'unmerged', 'closed', 'merged', undefined].map((status, i) => ({
     name: 'branch-' + i, status, sha: String(i).repeat(40), prNumber: i === 1 ? undefined : i + 10,
   }));
@@ -95,4 +97,27 @@ test('release scope filters preserve the exact tree result and round trip throug
   assert.equal(records('Release differs').length, 4);
   assert.deepEqual(records('Release matches'), [['SameWiz', 'Same', '']]);
   assert.deepEqual(records('No release'), [['MissingWiz', 'No release', '']]);
+});
+
+test('online and standalone reports only load marks from the bundled assets', async () => {
+  const files = (await readdir(new URL('../src/assets/', import.meta.url)))
+    .filter(name => name === 'startwiz.svg' || name.endsWith('-mark.svg')).sort();
+  for (const [html, inline] of [[await onlineReport(), false], [await standalone({}), true]]) {
+    const marks = JSON.parse(html.match(/<script id="marks" type="application\/json">(.*?)<\/script>/)[1]);
+    assert.deepEqual(Object.keys(marks).sort(), files);
+    const { page } = report('', undefined, marks);
+    for (const [name, file] of [['SearchWiz', 'searchwiz-mark.svg'], ['StartWiz', 'startwiz.svg'],
+      ['batchrouter.github.io', 'startwiz.svg']]) {
+      const icon = page.repository(name).firstChild;
+      assert.equal(icon.src, marks[file]);
+      if (inline) assert.match(icon.src, /^data:image\/svg\+xml;base64,/);
+      else assert.equal(icon.src, '../assets/' + file);
+    }
+    for (const name of ['UnknownFutureWiz', 'Future-ToolWiz', 'Future.ToolWiz']) {
+      const initial = page.repository(name).firstChild;
+      assert.equal(initial.className, 'initial');
+      assert.equal(initial.textContent, name[0]);
+      assert.equal(initial.src, undefined);
+    }
+  }
 });

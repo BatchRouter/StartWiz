@@ -4,7 +4,7 @@ const $ = selector => document.querySelector(selector);
 const github = 'https://github.com/BatchRouter/';
 const local = location.protocol === 'file:';
 const endpoint = local ? 'https://batchrouter.github.io/StartWiz/report/data.json' : './data.json';
-const marks = local ? JSON.parse($('#marks')?.textContent || '{}') : {};
+const marks = JSON.parse($('#marks')?.textContent || '{}');
 const pageSize = 50;
 const number = new Intl.NumberFormat('en');
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
@@ -40,12 +40,17 @@ function badge(text, tone = '') {
 function repository(name) {
   const item = link(name, github + encodeURIComponent(name), 'repo');
   const id = name.toLowerCase();
-  const file = /^[a-z0-9]+wiz$/.test(id) && id !== 'startwiz' ? id + '-mark.svg' : 'startwiz.svg';
+  const file = id === 'startwiz' || id === 'batchrouter.github.io' ? 'startwiz.svg' : id + '-mark.svg';
+  const initial = () => element('span', name[0], 'initial');
+  if (!Object.hasOwn(marks, file)) {
+    item.prepend(initial());
+    return item;
+  }
   const img = element('img');
   img.alt = '';
   img.width = img.height = 24;
-  img.onerror = () => img.replaceWith(element('span', name[0], 'initial'));
-  img.src = Object.hasOwn(marks, file) ? marks[file] : '../assets/' + file;
+  img.onerror = () => img.replaceWith(initial());
+  img.src = marks[file];
   item.prepend(img);
   return item;
 }
