@@ -99,7 +99,7 @@ Run the [live build](#build-the-website) to preview [the report locally](http://
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
 - [SortWiz](https://batchrouter.github.io/SortWiz/) sorts files into folders by what is in them.
 - [ContextWiz](https://batchrouter.github.io/ContextWiz/) previews right-click menus for compatible apps. Download a portable archive or open the EWZ package in ExeWiz.
-- [MailWiz](https://github.com/BatchRouter/MailWiz) is a developer preview for reading mail and reviewing invitations. Use `--demo` to open a local message in memory before you sign in.
+- [MailWiz](https://batchrouter.github.io/MailWiz/) is a developer preview for reading mail and reviewing invitations. Use `--demo` to open a local message in memory before you sign in.
 - [NoteWiz](https://batchrouter.github.io/NoteWiz/) links local Markdown notes and can sync encrypted copies through your own account.
 - [TermWiz](https://batchrouter.github.io/TermWiz/) runs multiple shells in tabs and split panes.
 - [StoreWiz](https://batchrouter.github.io/StoreWiz/) finds, installs and updates apps from a public library.
@@ -116,7 +116,7 @@ Run the [live build](#build-the-website) to preview [the report locally](http://
 - [WatchWiz](https://batchrouter.github.io/WatchWiz/) reports file and folder changes as they happen.
 - [BenchWiz](https://batchrouter.github.io/BenchWiz/) offers 27 CPU, GPU, memory and storage benchmarks, including 3D scenes and repeat runs.
 - [TaskWiz](https://batchrouter.github.io/TaskWiz/) shows running processes and what they use.
-- [ShellWiz](https://batchrouter.github.io/ShellWiz/) replaces the taskbar and arranges windows.
+- [ShellWiz](https://batchrouter.github.io/ShellWiz/) replaces the taskbar and arranges windows. Its EWZ opens the Windows 11 x64 preview. Choose a native package for Linux.
 - [FileWiz](https://batchrouter.github.io/FileWiz/) browses folders in tabs and previews files.
 - [KeyWiz](https://batchrouter.github.io/KeyWiz/) sets keyboard shortcuts for ShellWiz.
 - [DesignWiz](https://batchrouter.github.io/DesignWiz/) has the shared icons, colors and web controls.
