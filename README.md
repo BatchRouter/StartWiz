@@ -39,6 +39,12 @@ On Windows, expand **Other downloads and commands** for the supported architectu
 
 See the [SearchWiz performance methodology](https://github.com/BatchRouter/SearchWiz/blob/main/docs/performance.md), the [CopyWiz benchmark reports](https://github.com/BatchRouter/CopyWiz/tree/main/research) and [benchmark harness](https://github.com/BatchRouter/CopyWiz/tree/main/bench), the [SpaceWiz scanning and cleanup sources](https://github.com/BatchRouter/SpaceWiz/tree/main/docs), and the [ZipWiz compression methods and benchmark data](https://batchrouter.github.io/ZipWiz/research/).
 
+## Follow releases
+
+Copy the [Release feed](https://batchrouter.github.io/StartWiz/releases.atom) link into an Atom reader. Readers that discover feeds can also use the [StartWiz home page](https://batchrouter.github.io/StartWiz/). Each entry opens the exact GitHub release. Previews are labeled.
+
+The feed shows the current verified release for each tool or resource with a valid GitHub publication date, newest first. It is a snapshot. A reader that checks infrequently can miss intermediate versions. The [Wiz report](https://batchrouter.github.io/StartWiz/report/) also covers repositories outside the download directory.
+
 ## Build the website
 
 Use Node.js 22 or newer. The local build runs offline with the versions in `src/products.mjs`.
@@ -57,7 +63,9 @@ node scripts/standalone.mjs
 
 Run `python3 -m http.server 8080 --directory dist` and [open the local catalog](http://localhost:8080/).
 
-The [Pages workflow](https://github.com/BatchRouter/StartWiz/actions/workflows/pages.yml) publishes from `main`. The [refresh workflow](https://github.com/BatchRouter/StartWiz/actions/workflows/report.yml) requests an update every 30 minutes from `dev`. GitHub schedules can run late. A successful build updates the directory, star counts and report together. Website changes need no native release.
+The [Pages workflow](https://github.com/BatchRouter/StartWiz/actions/workflows/pages.yml) publishes from `main`. The [refresh workflow](https://github.com/BatchRouter/StartWiz/actions/workflows/report.yml) requests an update every 30 minutes from `dev`. GitHub schedules can run late. A successful build updates the directory, release feed, star counts and report together. Website changes need no native release.
+
+The live build writes `dist/releases.atom` from the same verified entries as `dist/catalog.json`. Its latest publication timestamp and version-specific IDs stay unchanged across routine refreshes. The offline build links readers to the public feed and generates no local feed. To check a live build, compare [the local feed](http://localhost:8080/releases.atom) with the catalog and run `node --test scripts/release-feed.test.mjs`.
 
 ### Catalog maintenance
 
