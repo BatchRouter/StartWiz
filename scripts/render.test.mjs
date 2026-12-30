@@ -304,8 +304,7 @@ test('links the seven versioned archives and their positional installer commands
   for (const name of ['DiskWiz', 'ApiWiz', 'GrepWiz', 'HashWiz', 'WatchWiz', 'BenchWiz', 'TaskWiz']) {
     const product = products.find((entry) => entry.name === name);
     const lower = name.toLowerCase();
-    const { version } = JSON.parse(await readFile(new URL(`../bucket/${lower}.json`, import.meta.url), 'utf8'));
-    assert.equal(product.version, `v${version}`);
+    const version = product.version.slice(1);
     const pin = `https://github.com/BatchRouter/${name}/releases/download/v${version}/`;
     const prefix = `${pin}${lower}-${version}-`;
     const card = page.match(new RegExp(`<article class="product ${product.id}"[\\s\\S]+?</article>`))?.[0];
@@ -390,10 +389,10 @@ test('pins McpWiz Scoop to both catalog ZIPs with both CLI names and a desktop s
   const manifest = JSON.parse(await readFile(new URL('../bucket/mcpwiz.json', import.meta.url), 'utf8'));
   const product = products.find(({ name }) => name === 'McpWiz');
   const { portable } = product.downloads.windows;
-  const { asset, site } = productUrls(product);
+  const { site } = productUrls(product);
 
   assert.deepEqual(Object.keys(manifest).sort(), ['architecture', 'bin', 'description', 'homepage', 'license', 'shortcuts', 'version']);
-  assert.equal(manifest.version, product.version.slice(1));
+  assert.equal(manifest.version, product.scoop.version.slice(1));
   assert.equal(manifest.homepage, site);
   assert.equal(manifest.license, 'Apache-2.0');
   assert.deepEqual(manifest.bin, ['mwz.exe', 'mcpwiz.exe']);
@@ -402,7 +401,8 @@ test('pins McpWiz Scoop to both catalog ZIPs with both CLI names and a desktop s
   for (const [architecture, [, filename]] of [['64bit', portable[0]], ['arm64', portable[1]]]) {
     const pin = manifest.architecture[architecture];
     assert.deepEqual(Object.keys(pin).sort(), ['hash', 'url']);
-    assert.equal(pin.url, asset(filename));
+    const filenameAtPin = filename.replace(product.version.slice(1), manifest.version);
+    assert.equal(pin.url, productUrls({ ...product, version: product.scoop.version }).asset(filenameAtPin));
     assert.match(pin.hash, /^[a-f0-9]{64}$/);
   }
 });
@@ -416,11 +416,15 @@ test('links each checked-in Scoop pin from the matching product release', async 
   );
   for (const product of listed) {
     const manifest = JSON.parse(await readFile(new URL(`${product.scoop.package}.json`, bucket), 'utf8'));
-    assert.equal(manifest.version, product.version.slice(1));
-    const { asset } = productUrls(product);
+    assert.equal(product.scoop.version, 'v' + manifest.version);
+    const card = page.match(new RegExp('<article class="product ' + product.id + '"[\\s\\S]+?</article>'))?.[0];
+    const label = product.scoop.version === product.version ? 'Scoop' : 'Scoop · ' + product.scoop.version;
+    assert.ok(card?.includes('<dt>' + label + '</dt>'), product.name);
+    const { asset } = productUrls({ ...product, version: product.scoop.version });
     const { primary, portable = [] } = product.downloads?.windows ?? {};
     const files = product.assets ?? [primary, ...portable];
-    const archives = files.map(([, filename]) => asset(filename));
+    const archives = files.map(([, filename]) =>
+      asset(filename.replaceAll(product.version.slice(1), manifest.version)));
     for (const { url, hash } of Object.values(manifest.architecture)) {
       assert.ok(archives.includes(url), url);
       assert.match(hash, /^[a-f0-9]{64}$/);

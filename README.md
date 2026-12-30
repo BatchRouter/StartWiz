@@ -61,9 +61,9 @@ The [Pages workflow](https://github.com/BatchRouter/StartWiz/actions/workflows/p
 
 `src/products.mjs` defines the package names, supported systems and minimum version for each tool. The live build checks GitHub releases on the appropriate stable or preview channel. It verifies assets and checksums before publishing newer versions and keeps the previous published version as a lower bound. If a release changes its file layout, update the product entry and run `npm run verify:downloads` against the catalog pins.
 
-Scoop manifests have their own pins. Generate one from a Windows archive with `python scripts/scoop-manifests.py --write PRODUCT --version vX.Y.Z`. Review the downloaded archive digest and SHA-256 manifest before committing the change.
+Scoop manifests have their own pins. Generate one from a Windows archive with `python scripts/scoop-manifests.py --write PRODUCT --version vX.Y.Z`. Review the downloaded archive digest and SHA-256 manifest before committing the change. The web builder reads the verified Scoop versions directly from the bucket. A different Scoop version is shown next to its command. Keep the archived installer versions in the source catalog. FileWiz and ShellWiz use stable downloads starting with v0.3.0 and v0.1.19 respectively. KeyWiz still requires an explicit preview tag.
 
-MailWiz appears in the web directory as a developer preview. Check the release notes and preview label before downloading. Keep new web listings out of the archived picker catalog. The site checks each release’s filenames, GitHub asset digests and checksum list before it updates the links.
+Keep new web listings out of the archived picker catalog. MailWiz follows the developer preview channel. Its release needs the same filename, digest and checksum checks as stable releases.
 
 The archived picker sources live in `terminal/` and `desktop/`. Their catalog, launcher URLs and version in `package.json` identify the last native release. CI checks the launcher syntax and runs the native builds when those sources change.
 
@@ -87,6 +87,7 @@ Run the [live build](#build-the-website) to preview [the report locally](http://
 - [ZipWiz](https://batchrouter.github.io/ZipWiz/) creates, inspects, verifies, and extracts archives.
 - [SortWiz](https://batchrouter.github.io/SortWiz/) sorts files into folders by what is in them.
 - [ContextWiz](https://batchrouter.github.io/ContextWiz/) previews right-click menus for compatible apps. Download a portable archive or open the EWZ package in ExeWiz.
+- [MailWiz](https://github.com/BatchRouter/MailWiz) is a developer preview for reading mail and reviewing invitations. Try the sample inbox first.
 - [NoteWiz](https://batchrouter.github.io/NoteWiz/) links local Markdown notes and can sync encrypted copies through your own account.
 - [TermWiz](https://batchrouter.github.io/TermWiz/) runs multiple shells in tabs and split panes.
 - [StoreWiz](https://batchrouter.github.io/StoreWiz/) finds, installs and updates apps from a public library.
