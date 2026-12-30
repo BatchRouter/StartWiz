@@ -2,7 +2,7 @@ import { verifyRelease } from './verify-downloads.mjs';
 
 // Wiz publishes vX.Y.Z on both channels. The release's prerelease flag
 // determines which channel may serve it, even for an ordinary numeric tag.
-function versionParts(tag) {
+export function versionParts(tag) {
   if (typeof tag !== 'string' || !/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(tag)) return null;
   const parts = tag.slice(1).split('.').map(Number);
   return parts.every(Number.isSafeInteger) ? parts : null;
@@ -29,7 +29,7 @@ function atRelease(product, tag) {
   return updated;
 }
 
-function publicationTime(value) {
+export function publicationTime(value) {
   // GitHub timestamps are UTC. Date.parse alone also accepts partial dates
   // and normalizes impossible dates such as February 30.
   if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value)) return NaN;

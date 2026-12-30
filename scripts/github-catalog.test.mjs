@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { platforms, releaseCatalog, scriptFor } from '../src/products.mjs';
+import { releaseFeed } from './release-feed.mjs';
 import { resolveCatalog } from './github-catalog.mjs';
 
 const byName = name => releaseCatalog.find(product => product.name === name);
@@ -166,6 +167,9 @@ test('partial uploads, bad checksums and inconsistent metadata fall back to a ve
     assert.equal(result.version, 'v2.0.0');
     assert.equal(result.publishedAt, '2026-10-12T10:30:45.000Z');
     assert.equal(result.firstPublishedAt, result.publishedAt);
+    const feed = releaseFeed([result], '2026-12-28T12:00:00Z');
+    assert.ok(feed.includes('<id>https://github.com/BatchRouter/BuildWiz/releases/tag/v2.0.0</id>'));
+    assert.doesNotMatch(feed, /v2\.0\.1/);
     assert.equal(warnings.length, 1);
     assert.match(warnings[0], /BuildWiz v2\.0\.1 skipped/);
   }

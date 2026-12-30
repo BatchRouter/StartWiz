@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { releaseCatalog } from '../src/products.mjs';
 import { collect } from './report.mjs';
 import { resolveCatalog } from './github-catalog.mjs';
+import { releaseFeed } from './release-feed.mjs';
 import { renderPage } from './render.mjs';
 
 // The previous Pages deployment sets a floor even when GitHub is between releases.
@@ -31,11 +32,13 @@ export async function publishCatalog(report, releasesByName, previousVersions) {
   const tools = entries.map(({ name, version, prerelease, publishedAt, firstPublishedAt }) => ({
     name, version, stars: stars.get(name), preview: Boolean(prerelease), publishedAt, firstPublishedAt,
   }));
+  const feed = releaseFeed(entries, generatedAt);
   const template = await readFile('src/index.html', 'utf8');
   const html = renderPage(template, { entries, stars, generatedAt });
   await mkdir('dist/report', { recursive: true });
   await Promise.all([
     writeFile('dist/index.html', html),
+    writeFile('dist/releases.atom', feed),
     writeFile('dist/catalog.json', JSON.stringify({ schema: 1, generatedAt, tools }) + '\n'),
     writeFile('dist/report/data.json', JSON.stringify(report) + '\n'),
   ]);
