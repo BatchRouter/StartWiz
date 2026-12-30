@@ -271,15 +271,15 @@ export const products = [
     id: 'contextwiz',
     name: 'ContextWiz',
     icon: 'contextwiz-mark.svg',
-    version: 'v0.2.0',
+    version: 'v0.2.2',
     task: 'Edit right-click menus',
     summary: 'Pin commands and preview right-click menus for files and folders in compatible apps. Save a profile without changing Explorer or Finder.',
     blurb: 'Preview right-click menus',
     keywords: 'context menu shortcut file manager folders actions commands profiles editor studio selection rules submenu right click',
     checksums: 'SHA256SUMS',
     additionalAssets: [
-      ['Rust crate', 'contextwiz-0.2.0.crate'],
-      ['Icon pack', 'contextwiz-icons-0.2.0.zip'],
+      ['Rust crate', 'contextwiz-0.2.2.crate'],
+      ['Icon pack', 'contextwiz-icons-0.2.2.zip'],
     ],
     downloads: {
       windows: {
@@ -303,11 +303,11 @@ export const products = [
   {
     id: 'mail',
     name: 'MailWiz',
-    version: 'v0.2.0',
+    version: 'v0.2.2',
     prerelease: true,
     task: 'Read email and plan your day',
     summary: 'Read mail from several accounts, search downloaded messages and review calendar invitations.',
-    note: 'Developer preview. Try the sample inbox first. Browser sign-in for Gmail and Outlook requires a registered desktop app.',
+    note: 'Developer preview. Use --demo to open a local message before you sign in. Browser sign-in for Gmail and Outlook requires a registered desktop app.',
     keywords: 'email inbox imap smtp gmail outlook mail calendar appointments invitations ics mailbox contacts agenda preview',
     site: 'https://github.com/BatchRouter/MailWiz',
     checksums: 'SHA256SUMS',
@@ -691,7 +691,7 @@ export const developerResources = [{
 }, {
   id: 'buildwiz',
   name: 'BuildWiz',
-  version: 'v1.8.2',
+  version: 'v1.8.3',
   summary: 'Test Wiz applications, build packages and publish verified downloads from a shared set of GitHub Actions workflows.',
   note: 'For developers. This ZIP contains the shared workflows and packaging scripts.',
   keywords: 'developer release workflow github actions app packaging build tests checksums ci source archive',
@@ -700,11 +700,11 @@ export const developerResources = [{
   manual: 'https://batchrouter.github.io/DocWiz/buildwiz/',
   checksums: 'SHA256SUMS',
   prerelease: false,
-  assets: [['Source ZIP', 'BuildWiz-1.8.2.zip']],
+  assets: [['Source ZIP', 'BuildWiz-1.8.3.zip']],
 }, {
   id: 'corewiz',
   name: 'CoreWiz',
-  version: 'v0.4.0',
+  version: 'v0.4.2',
   summary: 'Inspect mounted filesystems from Rust with the wiz-mounts crate. The CoreWiz repository also contains wiz-base utilities for settings, file saves and terminal output.',
   note: 'For developers. Add the source crate to a Rust project or open the developer package with ExeWiz.',
   keywords: 'developer rust crate source library wiz-base wiz-mounts workspace sdk',
@@ -713,25 +713,25 @@ export const developerResources = [{
   prerelease: false,
   assets: [
     ['CoreWiz developer package', 'CoreWiz-Setup.ewz'],
-    ['wiz-mounts crate', 'wiz-mounts-0.4.0.crate'],
+    ['wiz-mounts crate', 'wiz-mounts-0.4.2.crate'],
   ],
 }, {
   id: 'docwiz',
   name: 'DocWiz',
-  version: 'v0.2.4',
+  version: 'v0.2.6',
   summary: 'Find install steps, examples and manuals for the Wiz suite. Keep the offline ZIP for use without a connection.',
   keywords: 'docs documentation manuals guides help offline mcp clients',
   guide: '',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Offline manuals ZIP', 'docwiz-v0.2.4.zip'],
+    ['Offline manuals ZIP', 'docwiz-v0.2.6.zip'],
     ['Open manuals with ExeWiz', 'DocWiz-Setup.ewz'],
   ],
 }, {
   id: 'designwiz',
   name: 'DesignWiz',
-  version: 'v0.9.0',
+  version: 'v0.9.2',
   summary: 'Browse Wiz Sunset icons and product marks. Explore palettes, accessible web controls and Settings patterns.',
   keywords: 'developer design system css web patterns typography themes accessibility sunset icons windows ico svg',
   guide: '#wiz-sunset',
@@ -739,9 +739,9 @@ export const developerResources = [{
   prerelease: false,
   assets: [
     ['Open the gallery with ExeWiz', 'DesignWiz-Setup.ewz'],
-    ['Windows icons and SVGs', 'Wiz-Sunset-0.9.0.zip'],
-    ['Offline gallery ZIP', 'DesignWiz-gallery-0.9.0.zip'],
-    ['npm package tarball', 'batchrouter-designwiz-0.9.0.tgz'],
+    ['Windows icons and SVGs', 'Wiz-Sunset-0.9.2.zip'],
+    ['Offline gallery ZIP', 'DesignWiz-gallery-0.9.2.zip'],
+    ['npm package tarball', 'batchrouter-designwiz-0.9.2.tgz'],
   ],
 }];
 

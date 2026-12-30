@@ -157,12 +157,12 @@ test('links the independent Windows preview releases and developer downloads in 
   const designWiz = 'https://github.com/BatchRouter/DesignWiz/releases';
   for (const url of [
     'https://batchrouter.github.io/DesignWiz/#wiz-sunset',
-    `${designWiz}/tag/v0.9.0`,
-    `${designWiz}/download/v0.9.0/Wiz-Sunset-0.9.0.zip`,
-    `${designWiz}/download/v0.9.0/DesignWiz-gallery-0.9.0.zip`,
-    `${designWiz}/download/v0.9.0/batchrouter-designwiz-0.9.0.tgz`,
-    `${designWiz}/download/v0.9.0/DesignWiz-Setup.ewz`,
-    `${designWiz}/download/v0.9.0/SHA256SUMS`,
+    `${designWiz}/tag/v0.9.2`,
+    `${designWiz}/download/v0.9.2/Wiz-Sunset-0.9.2.zip`,
+    `${designWiz}/download/v0.9.2/DesignWiz-gallery-0.9.2.zip`,
+    `${designWiz}/download/v0.9.2/batchrouter-designwiz-0.9.2.tgz`,
+    `${designWiz}/download/v0.9.2/DesignWiz-Setup.ewz`,
+    `${designWiz}/download/v0.9.2/SHA256SUMS`,
   ]) assert.ok(resources.includes(`href="${url}"`), url);
   const buildWiz = developerResources.find(({ name }) => name === 'BuildWiz');
   const buildUrls = productUrls(buildWiz);
@@ -248,7 +248,7 @@ test('verifies preview and developer downloads against their release checksums',
   const docWiz = developerResources.find(({ name }) => name === 'DocWiz');
   assert.equal(await verify(docWiz, fixture(docWiz)), docWiz.assets.length);
   await assert.rejects(verify(docWiz, fixture(docWiz, { prerelease: true })), /Expected a stable release/);
-  const omitHash = 'batchrouter-designwiz-0.9.0.tgz';
+  const omitHash = 'batchrouter-designwiz-0.9.2.tgz';
   await assert.rejects(verify(designWiz, fixture(designWiz, { omitHash })), { message: 'Missing SHA-256 entries: ' + omitHash });
 });
 
@@ -484,7 +484,7 @@ test('ContextWiz lists its published archives and ExeWiz package without install
   const card = page.match(/<article class="product contextwiz"[\s\S]+?<\/article>/)[0];
   for (const file of ['contextwiz-windows-x64.zip', 'contextwiz-linux-x64.tar.gz',
     'contextwiz-macos-apple-silicon.tar.gz', 'contextwiz-macos-intel.tar.gz',
-    'ContextWiz-Setup.ewz', 'contextwiz-icons-0.2.0.zip', 'contextwiz-0.2.0.crate', 'SHA256SUMS']) {
+    'ContextWiz-Setup.ewz', 'contextwiz-icons-0.2.2.zip', 'contextwiz-0.2.2.crate', 'SHA256SUMS']) {
     assert.ok(card.includes(asset(file)), file);
   }
   assert.ok(card.includes('contextwiz-mark.svg'));
@@ -497,6 +497,8 @@ test('MailWiz is a web-only cross-platform preview with reviewed account setup',
   const card = page.match(/<article class="product mail"[\s\S]+?<\/article>/)?.[0];
   assert.ok(card);
   assert.match(card, /Pre-release /);
+  assert.match(card, /--demo to open a local message/);
+  assert.doesNotMatch(card, /sample inbox/);
   assert.match(card, /Browser sign-in for Gmail and Outlook requires a registered desktop app/);
   assert.ok(product.prerelease);
   assert.ok(!archivedProducts.some(({ name }) => name === 'MailWiz'));
