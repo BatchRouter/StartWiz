@@ -14,13 +14,23 @@ function payload(id, data) {
     JSON.stringify(data).replaceAll('<', '\\u003c') + '</script>';
 }
 
-export async function standalone(snapshot) {
+async function reportMarks(embedded) {
   const marks = {};
   for (const name of await readdir(assets)) {
     if (name.endsWith('-mark.svg') || name === 'startwiz.svg') {
-      marks[name] = await inline(name, 'image/svg+xml');
+      marks[name] = embedded ? await inline(name, 'image/svg+xml') : '../assets/' + name;
     }
   }
+  return marks;
+}
+
+export async function onlineReport() {
+  const marks = await reportMarks(false);
+  return (await read('report/index.html')).replace('</head>', () => '  ' + payload('marks', marks) + '\n</head>');
+}
+
+export async function standalone(snapshot) {
+  const marks = await reportMarks(true);
   const styles = (await read('assets/wiz-shell.css')).replace('./wiz-inter.woff2',
     await inline('wiz-inter.woff2', 'font/woff2'));
   const fontLicense = await read('assets/Inter-LICENSE.txt');

@@ -75,6 +75,8 @@ For a Linux source build, use the maintained branch with `cargo build --locked -
 
 [Open the report](https://batchrouter.github.io/StartWiz/report/) to search public Wiz projects and the shared website. Use the [comparison guide](https://batchrouter.github.io/DocWiz/startwiz/#release-status) to interpret the columns. The offline snapshot links back to the public guide and downloads when you have internet access. Compare file contents separately from commit counts. A merge can add a commit without changing any files.
 
+The online report and its downloadable copy show a project's initial when its icon is missing. To add an icon, put the lowercase repository name followed by `-mark.svg` in `src/assets/` and rebuild both reports.
+
 In **Dev vs main**, filter by [Release differs](https://batchrouter.github.io/StartWiz/report/?view=branches&state=Release+differs) to see every tag whose tracked files differ from main. The scope labels also appear in **Details** and the CSV export.
 
 - **Docs/site only** covers recognized root manuals, Markdown in `docs/` or `docs/releases/`, and static HTML, CSS and images under `docs/` or `site/`.

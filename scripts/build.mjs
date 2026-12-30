@@ -1,3 +1,4 @@
+import { onlineReport } from './standalone.mjs';
 import { launchers } from './launchers.mjs';
 import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { renderMissing, renderPage } from './render.mjs';
@@ -15,7 +16,8 @@ await Promise.all([
   copyFile(new URL('platform.js', source), new URL('platform.js', target)),
   copyFile(new URL('catalog.js', source), new URL('catalog.js', target)),
   copyFile(new URL('sitemap.xml', source), new URL('sitemap.xml', target)),
-  ...['index.html', 'report.css', 'report.js'].map(file =>
+  writeFile(new URL('report/index.html', target), await onlineReport()),
+  ...['report.css', 'report.js'].map(file =>
     copyFile(new URL('report/' + file, source), new URL('report/' + file, target))),
   cp(new URL('assets/', source), new URL('assets/', target), { recursive: true }),
   copyFile(new URL('../LICENSE', import.meta.url), new URL('LICENSE', target)),
