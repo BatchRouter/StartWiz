@@ -1,6 +1,6 @@
 import { developerResources, platforms, products, releaseCatalog, scriptFor, windowsPreviews } from '../src/products.mjs';
 
-const escape = (value) => value.replace(/[&<>"']/g, (character) => ({
+export const escape = (value) => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
 
