@@ -151,6 +151,8 @@ test('links the independent Windows preview releases and developer downloads in 
   assert.ok(previews && resources);
   assert.match(resources, /Wiz Sunset icons and product marks/);
   assert.match(previews, /Windows 11 and Linux desktop apps/);
+  assert.ok(page.includes('The ShellWiz .ewz opens a Windows 11 x64 preview.'));
+  assert.ok(page.includes('Windows 11 x64 preview for ExeWiz'));
   const expectedVersions = { ShellWiz: 'v0.1.18', FileWiz: 'v0.2.2', KeyWiz: 'v0.2.2' };
   assert.equal((previews.match(/<p class="version">Pre-release /g) ?? []).length, Object.keys(expectedVersions).length);
   for (const [name, version] of Object.entries(expectedVersions)) {
@@ -453,7 +455,7 @@ test('links each checked-in Scoop pin from the matching product release', async 
 
 test('the installer links the published manuals plus the picker and workspace guides', () => {
   for (const { name } of [...releaseCatalog, { name: 'StartWiz' }, { name: 'CoreWiz' }]) {
-    const url = name === 'LoginWiz' ? 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.1/docs/releases/0.1.1.md'
+    const url = name === 'LoginWiz' ? 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.2/docs/releases/0.1.2.md'
         : `https://batchrouter.github.io/DocWiz/${name.toLowerCase()}/`;
     assert.equal(page.includes(`href="${url}"`), true, url);
   }
@@ -503,7 +505,7 @@ test('ContextWiz lists its published archives and ExeWiz package without install
   const card = page.match(/<article class="product contextwiz"[\s\S]+?<\/article>/)[0];
   for (const file of ['contextwiz-windows-x64.zip', 'contextwiz-linux-x64.tar.gz',
     'contextwiz-macos-apple-silicon.tar.gz', 'contextwiz-macos-intel.tar.gz',
-    'ContextWiz-Setup.ewz', 'contextwiz-icons-0.2.2.zip', 'contextwiz-0.2.2.crate', 'SHA256SUMS']) {
+    'ContextWiz-Setup.ewz', 'contextwiz-icons-0.2.3.zip', 'contextwiz-0.2.3.crate', 'SHA256SUMS']) {
     assert.ok(card.includes(asset(file)), file);
   }
   assert.ok(card.includes('contextwiz-mark.svg'));
@@ -521,6 +523,10 @@ test('MailWiz is a web-only cross-platform preview with reviewed account setup',
   assert.match(card, /Browser sign-in for Gmail and Outlook requires a registered desktop app/);
   assert.ok(product.prerelease);
   assert.ok(!archivedProducts.some(({ name }) => name === 'MailWiz'));
+  assert.ok(card.includes('href="https://batchrouter.github.io/MailWiz/">MailWiz</a>'));
+  assert.ok(card.includes('href="https://batchrouter.github.io/DocWiz/mailwiz/"'));
+  assert.ok(card.includes('href="https://github.com/BatchRouter/MailWiz"'));
+  assert.ok(page.includes('href="https://batchrouter.github.io/MailWiz/">MailWiz</a></li>'));
   for (const file of ['MailWiz-Setup.ewz', 'MailWiz-windows-arm64.zip', 'MailWiz-macos-apple-silicon.tar.gz',
     'MailWiz-linux-x64.tar.gz', 'mailwiz-macos-universal.pkg', 'mailwiz-linux-arm64.AppImage']) {
     assert.ok(card.includes(productUrls(product).asset(file)), file);
@@ -601,13 +607,13 @@ test('shows every native installer and script and points to the exact product re
 
 test('keeps LoginWiz in developer resources with recovery guidance before the downloads', () => {
   const card = page.match(/<article class="product loginwiz"[\s\S]+?<\/article>/)?.[0];
-  assert.ok(card && card.includes('Pre-release <a href="https://github.com/BatchRouter/LoginWiz/releases/tag/v0.1.1">v0.1.1</a>'));
+  assert.ok(card && card.includes('Pre-release <a href="https://github.com/BatchRouter/LoginWiz/releases/tag/v0.1.2">v0.1.2</a>'));
   assert.match(card, /disposable virtual machine/);
   assert.ok(card.includes('Read the recovery notes'));
   assert.ok(card.indexOf('Read the recovery notes') < card.indexOf('/releases/download/'));
   assert.ok(card.indexOf('Read the recovery notes') < card.indexOf('class="artifact-downloads"'));
   assert.doesNotMatch(card, /platform-download|scoop install|exewiz-download|install\.ps1/);
-  assert.equal((card.match(/releases\/download\/v0\.1\.1\//g) ?? []).length, 4);
+  assert.equal((card.match(/releases\/download\/v0\.1\.2\//g) ?? []).length, 4);
   assert.ok(!products.some(({ name }) => name === 'LoginWiz'));
   assert.ok(!windowsPreviews.some(({ name }) => name === 'LoginWiz'));
 });

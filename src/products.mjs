@@ -271,15 +271,15 @@ export const products = [
     id: 'contextwiz',
     name: 'ContextWiz',
     icon: 'contextwiz-mark.svg',
-    version: 'v0.2.2',
+    version: 'v0.2.3',
     task: 'Edit right-click menus',
     summary: 'Pin commands and preview right-click menus for files and folders in compatible apps. Save a profile without changing Explorer or Finder.',
     blurb: 'Preview right-click menus',
     keywords: 'context menu shortcut file manager folders actions commands profiles editor studio selection rules submenu right click',
     checksums: 'SHA256SUMS',
     additionalAssets: [
-      ['Rust crate', 'contextwiz-0.2.2.crate'],
-      ['Icon pack', 'contextwiz-icons-0.2.2.zip'],
+      ['Rust crate', 'contextwiz-0.2.3.crate'],
+      ['Icon pack', 'contextwiz-icons-0.2.3.zip'],
     ],
     downloads: {
       windows: {
@@ -303,13 +303,12 @@ export const products = [
   {
     id: 'mail',
     name: 'MailWiz',
-    version: 'v0.2.2',
+    version: 'v0.2.3',
     prerelease: true,
     task: 'Read email and plan your day',
     summary: 'Read mail from several accounts, search downloaded messages and review calendar invitations.',
     note: 'Developer preview. Use --demo to open a local message before you sign in. Browser sign-in for Gmail and Outlook requires a registered desktop app.',
     keywords: 'email inbox imap smtp gmail outlook mail calendar appointments invitations ics mailbox contacts agenda preview',
-    site: 'https://github.com/BatchRouter/MailWiz',
     checksums: 'SHA256SUMS',
     downloads: buildFiles('MailWiz', { archive: system => `MailWiz-${system}` }),
   },
@@ -621,7 +620,7 @@ const windowsPreview = ({ setup = true, ...product }) => ({
     ['Linux x64 DEB', 'shellwiz-linux-x64.deb'],
     ['Linux x64 RPM', 'shellwiz-linux-x64.rpm'],
     ['Arch Linux x64 package', 'shellwiz-linux-x64.pkg.tar.zst'],
-    ['EWZ for ExeWiz', `${product.name}-Setup.ewz`],
+    ['Windows 11 x64 preview for ExeWiz', `${product.name}-Setup.ewz`],
   ],
 });
 
@@ -674,13 +673,13 @@ export const windowsPreviews = [
 export const developerResources = [{
   id: 'loginwiz',
   name: 'LoginWiz',
-  version: 'v0.1.1',
+  version: 'v0.1.2',
   summary: 'Test a Linux lock screen and greeter or an extra Windows sign-in method in a disposable virtual machine.',
   note: 'Experimental. A setup error can lock you out. Take a VM snapshot, keep the original sign-in method and read the recovery notes first.',
   keywords: 'developer login logon sign in prototype test authentication lock screen windows linux',
   guide: '',
   site: 'https://github.com/BatchRouter/LoginWiz',
-  manual: 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.1/docs/releases/0.1.1.md',
+  manual: 'https://github.com/BatchRouter/LoginWiz/blob/v0.1.2/docs/releases/0.1.2.md',
   checksums: 'SHA256SUMS',
   prerelease: true,
   assets: [
@@ -691,7 +690,7 @@ export const developerResources = [{
 }, {
   id: 'buildwiz',
   name: 'BuildWiz',
-  version: 'v1.8.3',
+  version: 'v1.8.4',
   summary: 'Test Wiz applications, build packages and publish verified downloads from a shared set of GitHub Actions workflows.',
   note: 'For developers. This ZIP contains the shared workflows and packaging scripts.',
   keywords: 'developer release workflow github actions app packaging build tests checksums ci source archive',
@@ -700,11 +699,11 @@ export const developerResources = [{
   manual: 'https://batchrouter.github.io/DocWiz/buildwiz/',
   checksums: 'SHA256SUMS',
   prerelease: false,
-  assets: [['Source ZIP', 'BuildWiz-1.8.3.zip']],
+  assets: [['Source ZIP', 'BuildWiz-1.8.4.zip']],
 }, {
   id: 'corewiz',
   name: 'CoreWiz',
-  version: 'v0.4.2',
+  version: 'v0.4.3',
   summary: 'Inspect mounted filesystems from Rust with the wiz-mounts crate. The CoreWiz repository also contains wiz-base utilities for settings, file saves and terminal output.',
   note: 'For developers. Add the source crate to a Rust project or open the developer package with ExeWiz.',
   keywords: 'developer rust crate source library wiz-base wiz-mounts workspace sdk',
@@ -713,19 +712,19 @@ export const developerResources = [{
   prerelease: false,
   assets: [
     ['CoreWiz developer package', 'CoreWiz-Setup.ewz'],
-    ['wiz-mounts crate', 'wiz-mounts-0.4.2.crate'],
+    ['wiz-mounts crate', 'wiz-mounts-0.4.3.crate'],
   ],
 }, {
   id: 'docwiz',
   name: 'DocWiz',
-  version: 'v0.2.6',
+  version: 'v0.2.7',
   summary: 'Find install steps, examples and manuals for the Wiz suite. Keep the offline ZIP for use without a connection.',
   keywords: 'docs documentation manuals guides help offline mcp clients',
   guide: '',
   checksums: 'SHA256SUMS',
   prerelease: false,
   assets: [
-    ['Offline manuals ZIP', 'docwiz-v0.2.6.zip'],
+    ['Offline manuals ZIP', 'docwiz-v0.2.7.zip'],
     ['Open manuals with ExeWiz', 'DocWiz-Setup.ewz'],
   ],
 }, {
