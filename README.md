@@ -8,7 +8,13 @@
 
 [Get StoreWiz](https://batchrouter.github.io/StoreWiz/) to install several tools together, check for updates and remove apps. StoreWiz sets up [ExeWiz](https://batchrouter.github.io/ExeWiz/) automatically when needed. Use a native StoreWiz installer on a new computer or open [StoreWiz-Setup.ewz](https://github.com/BatchRouter/StoreWiz/releases/latest/download/StoreWiz-Setup.ewz) with ExeWiz.
 
-From a terminal, run `storewiz --list` to see the library or `storewiz --terminal` to choose apps by number and review them before installing. [StoreWiz instructions for each system](https://github.com/BatchRouter/StoreWiz#install)
+On Windows, after the per-user install, open the [StoreWiz terminal picker](https://github.com/BatchRouter/StoreWiz#terminal-picker) in PowerShell. Use the full path and wait for the prompts.
+
+```powershell
+Start-Process -Wait -NoNewWindow -FilePath "$env:LOCALAPPDATA\Programs\StoreWiz\storewiz.exe" -ArgumentList '--terminal'
+```
+
+On Linux and macOS, if `storewiz` is on your `PATH`, run `storewiz --list` to see the library or `storewiz --terminal` to choose apps by number and review them before installing. Otherwise, use the path to the executable. [StoreWiz installation instructions](https://github.com/BatchRouter/StoreWiz#install)
 
 StartWiz is now the web directory. The [archived desktop and terminal downloads](https://github.com/BatchRouter/StartWiz/releases/tag/v0.2.22) and the existing [PowerShell](https://batchrouter.github.io/StartWiz/install.ps1) and [shell](https://batchrouter.github.io/StartWiz/install.sh) launchers use the catalog bundled with that release. Use StoreWiz for current versions.
 
@@ -74,6 +80,8 @@ The live build writes `dist/releases.atom` from the same verified entries as `di
 Scoop manifests have their own pins. Generate one from a Windows archive with `python scripts/scoop-manifests.py --write PRODUCT --version vX.Y.Z`. Review the downloaded archive digest and SHA-256 manifest before committing the change. The web builder reads the verified Scoop versions directly from the bucket. A different Scoop version is shown next to its command. Keep the archived installer versions in the source catalog. FileWiz and ShellWiz use stable downloads starting with v0.3.0 and v0.1.19 respectively. KeyWiz still requires an explicit preview tag.
 
 Keep new web listings out of the archived picker catalog. MailWiz follows the developer preview channel. Its release needs the same filename, digest and checksum checks as stable releases.
+
+Add each public project to the `wiz:footer` block in `src/index.html`. Run `npm test` to check the catalog links on both the home page and the 404 page. BuildWiz links to GitHub. Keep the experimental LoginWiz entry in developer resources only.
 
 The archived picker sources live in `terminal/` and `desktop/`. Their catalog, launcher URLs and version in `package.json` identify the last native release. CI checks the launcher syntax and runs the native builds when those sources change.
 
