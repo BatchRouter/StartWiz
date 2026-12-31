@@ -25,6 +25,8 @@ test('offers StoreWiz as the installer and keeps only an archive link to old pic
   }
   assert.ok(intro.includes(`irm ${asset('install.ps1')} | iex`));
   assert.ok(intro.includes(`curl -fsSL ${asset('install.sh')} | sh`));
+  assert.match(intro, /href="https:\/\/github\.com\/BatchRouter\/StoreWiz#terminal-picker">[^<]*PowerShell/);
+  assert.match(intro, /Linux and macOS.*PATH.*storewiz --terminal.*storewiz --list/);
   assert.match(intro, /href="#downloads">Browse apps/);
   assert.doesNotMatch(page, /StartWiz-Setup|StartWiz\/install\.|<!-- STORE_/);
   assert.match(page, /StartWiz\/releases">Archived downloads/);
@@ -491,6 +493,20 @@ test('the public report is reachable from StartWiz, deep 404s and the sitemap', 
   assert.ok(sitemap.includes('<loc>' + snapshot + '</loc>'));
   assert.ok(report.includes('<link rel="canonical" href="' + snapshot + '">'));
 });
+
+for (const [file, html] of [['index.html', page], ['404.html', renderMissing(template)]]) {
+  test(`${file} links every public catalog project from the footer`, () => {
+    const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+    const projects = footer?.match(/<nav aria-label="Wiz projects">[\s\S]*?<\/nav>/)?.[0];
+    assert.ok(projects);
+    // LoginWiz is a sign-in experiment for disposable virtual machines.
+    assert.doesNotMatch(projects, /LoginWiz/);
+    for (const product of releaseCatalog) {
+      if (product.id === 'loginwiz') continue;
+      assert.ok(projects.includes(`href="${productUrls(product).site}">${product.name}</a>`), product.name);
+    }
+  });
+}
 
 test('builds a missing page whose links work at any depth', () => {
   const missing = renderMissing(template);
